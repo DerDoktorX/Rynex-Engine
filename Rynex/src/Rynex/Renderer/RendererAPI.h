@@ -12,7 +12,7 @@ namespace Rynex {
 		None = 0,
 		Front,
 		Back,
-		FrontBacke
+		FrontBack
 	};
 
 	class RendererAPI
@@ -28,9 +28,9 @@ namespace Rynex {
 
 		virtual void Init() = 0;
 
-		virtual void ActivePolyGunMode(bool aktiv) = 0;
-		virtual void SetDethTest(bool aktiv) = 0;
-		virtual void SetFace(CallFace calolFace) = 0;
+		virtual void ActivePolyGunMode(bool activ) = 0;
+		virtual void SetDephtTest(bool activ) = 0;
+		virtual void SetFace(CallFace callFace) = 0;
 
 		virtual void SetMode(int mode) = 0;
 		virtual void SetModeForce(int mode) = 0;
@@ -42,7 +42,7 @@ namespace Rynex {
 
 		virtual void CreateComputePipline(glm::vec3& size) = 0;
 
-		virtual void SetViewPort(uint32_t x, uint32_t y, uint32_t withe, uint32_t heigth) = 0;
+		virtual void SetViewPort(uint32_t x, uint32_t y, uint32_t withe, uint32_t height) = 0;
 
 		virtual void SetClearColor(const glm::vec4& color) = 0;
 		virtual void Clear() = 0;

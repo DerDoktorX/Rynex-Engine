@@ -3,7 +3,7 @@
 #include <Rynex/Renderer/RendererAPI.h>
 
 namespace Rynex {
-	class AktiveBindlesTexture;
+	class ActiveBindlessTexture;
 	class OpenGLRendererAPI : public RendererAPI
 	{
 	public:
@@ -46,7 +46,7 @@ namespace Rynex {
 		virtual void BindStorageBufferSlot(uint32_t slot, uint32_t renderID);
 
 		virtual void SetFace(CallFace callface = CallFace::None) override;
-		virtual void SetDethTest(bool aktiv = true) override;
+		virtual void SetDephtTest(bool aktiv = true) override;
 		virtual void SetBiasGPU(float factor, float units) override;
 		virtual void DisableBiasGPU() override;
 

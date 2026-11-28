@@ -35,17 +35,17 @@ namespace Rynex {
 
     namespace Utils {
 
-        template<typename Buffer, size_t Index, bool StoreHash, typename Interface>
+        template<typename Buffer, size_t Index,  BufferFlagGPU GpuFlag,  bool StoreHash, typename Interface>
         static Ref<Buffer> CreateBufferUnique(const Span<const Byte>& dataBuffer, const Interface& source, CachedBufferRegister& cache)
         {
-            BufferLayout layout = source.GetBufferLayout(Index);
-            auto [hash, buffer] = cache.template AcquireUniqueBuffer<Buffer>(dataBuffer);
+            BufferLayout layout = source.template GetBufferLayout<Index>();
+            auto [hash, buffer] = cache.template AcquireUniqueBuffer<Buffer>(dataBuffer, layout, GpuFlag);
             if constexpr (StoreHash)
                 source.SetHash<Index>(hash);
             return buffer;
         }
 
-        template<typename Buffer, size_t Index, typename Interface>
+        template<typename Buffer, size_t Index, BufferFlagGPU GpuFlag, typename Interface>
         static Ref<Buffer> AcquireBufferSourceUniqueCachedHash(Interface& source, BuildContext& context)
         {
             Hash64 hash = source.template GetHash<Index>();
@@ -56,10 +56,10 @@ namespace Rynex {
                     return buffer;
             }
             Span<const Byte> dataBuffer = source.template GetBufferData<Index>();
-            return CreateBufferUnique<Buffer, Index, true>(dataBuffer, source, context, context.m_Cache);
+            return CreateBufferUnique<Buffer, Index, GpuFlag, true>(dataBuffer, source, context, context.m_Cache);
         }
 
-        template<typename Buffer, CacheBufferMode Mode, size_t Index, typename Interface>
+        template<typename Buffer, CacheBufferMode Mode, size_t Index, BufferFlagGPU GpuFlag, typename Interface>
         static Ref<Buffer> AcquireBufferSource(Interface& source, BuildContext& context)
         {
             if constexpr(CacheBufferMode::None == Mode)
@@ -68,18 +68,18 @@ namespace Rynex {
             }
             else if constexpr (CacheBufferMode::UniqueCachedHash == Mode)
             {
-                return AcquireBufferSourceUniqueCachedHash<Buffer, Index, Interface>(source, context);
+                return AcquireBufferSourceUniqueCachedHash<Buffer, Index, GpuFlag, Interface>(source, context);
             }
             else
             {
-                Span<const Byte> dataBuffer = source.GetBufferData(Index);
+                Span<const Byte> dataBuffer = source.template GetBufferData<Index>();
                 if constexpr (CacheBufferMode::AcquireBuffer == Mode)
                 {
-                    return context.m_Cache.template AcquireBuffer<Buffer>(dataBuffer);
+                    return context.m_Cache.template AcquireBuffer<Buffer>(dataBuffer, GpuFlag);
                 }
                 if constexpr (CacheBufferMode::UniqueNoCache == Mode)
                 {
-                    return CreateBufferUnique<Buffer, Index, false>(dataBuffer, source, context.m_Cache);
+                    return CreateBufferUnique<Buffer, Index, GpuFlag, false>(dataBuffer, source, context.m_Cache);
                 }
             }
 
@@ -164,18 +164,33 @@ namespace Rynex {
         }
     };
 #else
-    template<size_t Slot, size_t Index, CacheBufferMode Mode, typename Buffer, BindingKind Kind>
+    template<size_t Slot, size_t Index, CacheBufferMode Mode, BufferFlagGPU GpuFlag, typename Buffer, BindingKind Kind>
     struct BindingGenericBufferCollect
     {
         static constexpr BindingKind s_Kind = Kind;
         static constexpr uint64_t s_Bit = 1ull << Index;
-
+        static constexpr BufferFlagGPU s_GpuFlag = GpuFlag;
 
         template<typename Interface, typename Element>
         static void Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
         {
-            Ref<Buffer> buffer = Utils:: template AcquireBufferSource<Buffer, Mode, Index, Interface>(source, context);
-            elementSpan[Slot] = Element{ buffer };
+            Ref<Buffer> buffer = Utils::template AcquireBufferSource<Buffer, Mode, Index, s_GpuFlag, Interface>(source, context);
+            Element& bufferSlot = elementSpan[Slot];
+
+            if constexpr (BindingKind::Vertex == s_Kind && CacheBufferMode::AcquireBuffer == Mode)
+            {
+                RY_CORE_ASSERT(!bufferSlot, "buffer slot is already in use!");
+                const BufferLayout& layout = source.template GetBufferLayout<Index>();
+                bufferSlot = Element{ layout, buffer };
+            }
+            else
+            {
+                RY_CORE_ASSERT(!bufferSlot, "buffer slot is already in use!");
+                bufferSlot = Element{ buffer };
+            }
+
+
+
         }
 
         template<typename Interface>
@@ -185,17 +200,18 @@ namespace Rynex {
         }
     };
 
-    template<size_t Slot, size_t Index, CacheBufferMode Mode, typename Buffer, BindingKind Kind>
+    template<size_t Slot, size_t Index, BufferFlagGPU GpuFlag, CacheBufferMode Mode,  typename Buffer, BindingKind Kind>
     struct BindingGenericBufferApply
     {
         static constexpr BindingKind s_Kind = Kind;
         static constexpr uint64_t s_Bit = 1ull << Index;
+        static constexpr BufferFlagGPU s_GpuFlag = GpuFlag;
 
         using Element = Ref<Buffer>;
         template<typename Interface>
         static void Apply(Interface& source, BuildContext& context)
         {
-            Ref<Buffer> buffer = Utils::AcquireBufferSource<Buffer, Mode, Index, Interface>(source, context);
+            Ref<Buffer> buffer = Utils::AcquireBufferSource<Buffer, Mode, Index, GpuFlag, Interface>(source, context);
             if constexpr (std::is_same_v<Buffer, StorageBuffer> || std::is_same_v<Buffer, BindlessTextureArray> )
                 context.m_Draw.GetBindStorage()[Slot] = buffer;
             if constexpr (std::is_same_v<Buffer, UniformBuffer>)
@@ -209,17 +225,17 @@ namespace Rynex {
         }
     };
 
-    template<size_t Slot, CacheBufferMode Mode, size_t Index = 0ull>
-    using BindingVertex = BindingGenericBufferCollect<Slot, Index, Mode, VertexBuffer, BindingKind::Vertex>;
+    template<size_t Slot, CacheBufferMode Mode, size_t Index = 0ull, BufferFlagGPU GpuFlag = BufferFlag::BufferFlagBit::None>
+    using BindingVertex = BindingGenericBufferCollect<Slot, Index, Mode, GpuFlag, VertexBuffer, BindingKind::Vertex>;
 
-    template<CacheBufferMode Mode, size_t Index = 0ull>
-    using BindingIndex = BindingGenericBufferCollect<0ull, Index, Mode, IndexBuffer, BindingKind::Index>;
+    template<CacheBufferMode Mode, size_t Index = 0ull, BufferFlagGPU GpuFlag = BufferFlag::BufferFlagBit::None>
+    using BindingIndex = BindingGenericBufferCollect<0ull, Index, Mode, GpuFlag, IndexBuffer, BindingKind::Index>;
 
-    template<size_t Slot, CacheBufferMode Mode, size_t Index = 0ull>
-    using BindingUniform = BindingGenericBufferApply<Slot, Index, Mode, UniformBuffer, BindingKind::Uniform>;
+    template<size_t Slot, CacheBufferMode Mode, size_t Index = 0ull, BufferFlagGPU GpuFlag = BufferFlag::BufferFlagBit::Dynamic>
+    using BindingUniform = BindingGenericBufferApply<Slot, Index, GpuFlag, Mode, UniformBuffer, BindingKind::Uniform>;
 
-    template<size_t Slot, CacheBufferMode Mode, size_t Index = 0ull>
-    using BindingStorage = BindingGenericBufferApply<Slot, Index, Mode, StorageBuffer, BindingKind::Storage>;
+    template<size_t Slot, CacheBufferMode Mode, size_t Index = 0ull, BufferFlagGPU GpuFlag = BufferFlag::BufferFlagBit::None>
+    using BindingStorage = BindingGenericBufferApply<Slot, Index, GpuFlag, Mode, StorageBuffer, BindingKind::Storage>;
 
     template<size_t Slot, CacheBufferMode Mode, size_t Index = 0ull>
     struct BindingTexture
@@ -372,6 +388,7 @@ namespace Rynex {
         void CollectVertexBuffer(Span<VertexArray::VertexElements>& elements)
         {
             (CollectOne<Bindings, Span<VertexArray::VertexElements>, BindingKind::Vertex>(elements), ...);
+
         }
 
         void CollectIndexBuffer(Span<Ref<IndexBuffer>>& elements)
@@ -387,8 +404,15 @@ namespace Rynex {
         template<typename Binding, typename ElementSpan, BindingKind Kind>
         void CollectOne(ElementSpan& elements)
         {
+
             if constexpr (Kind == Binding::s_Kind)
+            {
+                const uint32_t count = elements.size() - 1;
+                const uint32_t highestBit = BIT(count);
+                RY_CORE_ASSERT(Binding::s_Bit <= highestBit, "not enough space!");
                 Binding::template Collect<Interface>(m_Interface, m_Context, elements);
+            }
+
         }
 
         template<typename Binding>

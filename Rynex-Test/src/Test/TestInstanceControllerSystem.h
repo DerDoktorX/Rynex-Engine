@@ -15,9 +15,14 @@ protected:
     using BuildInstanceType         = Rynex::Control::InstanceDefault::Build;
     using ControllerInstanceType    = Rynex::ControlDescriptor<InterfaceInstanceType, BuildInstanceType>;
     using ControlSlotInstanceType   = Rynex::ControlSlot<ControllerInstanceType>;
+    using SourceInstanceType        = Rynex::Control::InstanceDefault::Source;
+
+    SourceInstanceType GetSourceInstance(int entityID = 30);
 
     void SetUp() override;
     void TearDown() override;
+
+
 
 // protected member variable ----------------------------------------------------------------------------------------------
     Rynex::Ref<Rynex::CachedBufferRegister> m_Cache;

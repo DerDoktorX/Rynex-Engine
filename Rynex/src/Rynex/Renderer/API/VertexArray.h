@@ -12,13 +12,13 @@ namespace Rynex {
 			BufferLayout		m_UseLayout;
 			Ref<VertexBuffer>	m_Buffer;
 
-		    explicit VertexElements(const Ref<VertexBuffer>& buffer)
+            explicit VertexElements(const Ref<VertexBuffer>& buffer)
                 : m_UseLayout(buffer->GetLayout())
                 , m_Buffer(buffer)
 		    {
 		    }
 
-		    explicit VertexElements(const BufferLayout& layout, const Ref<VertexBuffer>& buffer)
+		    VertexElements(const BufferLayout& layout, const Ref<VertexBuffer>& buffer)
 		        : m_UseLayout(layout)
 		        , m_Buffer(buffer)
 		    {
@@ -28,6 +28,11 @@ namespace Rynex {
 		    VertexElements(const VertexElements&) = default;
 		    VertexElements(VertexElements&&)= default;
 		    VertexElements& operator=(const VertexElements&) = default;
+
+		    explicit operator bool() const
+		    {
+		        return nullptr != m_Buffer;
+		    }
 		};
 	// enum ------------------------------------------------------------------------------------------------------------------
 		enum class Primitive //Triangle

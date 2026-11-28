@@ -40,6 +40,7 @@ namespace Rynex {
          */
         SectionFill AddOnInterface(const Source& source)
         {
+            RY_CORE_ASSERT(!Interface::IsSourceEmpty(source), "no empty data!");
             return m_Interface.AddStorage(source);
         }
 

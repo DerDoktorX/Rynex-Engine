@@ -180,9 +180,7 @@ namespace Rynex::Control  {
 
         using Build = DeclaredBuild<
             Interface
-            , BindingTexture<0ull, CacheBufferMode::None, 0ull>
-            , BindingUniform<1ull, CacheBufferMode::None, 0ull>
-            , BindingRenderMode<0ull>
+            , BindingVertex<1ull, CacheBufferMode::AcquireBuffer, 0ull>
         >;
 
         using DefaultCommand = ControlDescriptor<Interface, Build>;

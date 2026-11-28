@@ -310,7 +310,7 @@ namespace Rynex {
 			m_CurentMode |= RenderMode::CallFace_Back;
 
 			break;
-		case  CallFace::FrontBacke:
+		case  CallFace::FrontBack:
 			glEnable(GL_CULL_FACE);
 			glCullFace(GL_FRONT_AND_BACK);
 			m_CurentMode |= RenderMode::CallFace_FrontBack;
@@ -338,7 +338,7 @@ namespace Rynex {
 
 	
 
-	void OpenGLRendererAPI::SetDethTest(bool aktiv)
+	void OpenGLRendererAPI::SetDephtTest(bool aktiv)
 	{
 		if (aktiv)
 			glEnable(GL_DEPTH_TEST);

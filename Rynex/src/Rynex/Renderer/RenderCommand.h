@@ -36,7 +36,7 @@ namespace Rynex {
 
 		inline static void SetDethTest(bool active = true)
 		{
-			s_RendererAPI->SetDethTest(active);
+			s_RendererAPI->SetDephtTest(active);
 		};
 
 		inline static void SetBiasGPU(float factor, float units)
@@ -161,7 +161,7 @@ namespace Rynex {
 			s_RendererAPI->DrawPatches(vertexArray, indexCount);
 		};
 
-		inline static void DispatcheCompute(const glm::vec<3, uint32_t>& groups)
+		inline static void DispatchCompute(const glm::vec<3, uint32_t>& groups)
 		{
 			s_RendererAPI->DispatchCompute(groups);
 		};

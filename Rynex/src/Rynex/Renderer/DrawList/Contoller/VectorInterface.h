@@ -180,14 +180,14 @@ namespace Rynex {
         }
 
         template<size_t Index>
-        TextureSpecification GetTextureSpecification()
+        static TextureSpecification GetTextureSpecification()
         {
             using Policy = PolicyAt<Index>;
             return Policy::GetTextureSpecification();
         }
 
         template<size_t Index>
-        BufferLayout GetBufferLayout()
+        static BufferLayout GetBufferLayout()
         {
             using Policy = PolicyAt<Index>;
             return Policy::GetBufferLayout();
@@ -279,16 +279,16 @@ namespace Rynex {
         template<size_t Index>
         Span<const Byte> GetBufferData() const
         {
-            using U = typename VectorInterface::Section;
-            U& section = this->Current();
-            const Span<const Byte> spanByteData = section.template GetBytes<Index>();
+
+            const VectorSection<Source, Policy...>& sectionVector = this->Current();
+            const Span<const Byte> spanByteData = sectionVector.template GetBytes<Index>();
             return spanByteData;
         }
 
         template<size_t Index>
         static BufferLayout GetBufferLayout()
         {
-            return VectorInterface::GetBufferLayout<Index>();
+            return VectorSection<Source, Policy...>::template GetBufferLayout<Index>();
         }
 
         template<size_t Index>

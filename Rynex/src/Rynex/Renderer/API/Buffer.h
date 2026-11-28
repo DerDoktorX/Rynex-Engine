@@ -17,8 +17,8 @@ namespace Rynex {
 		HalfFloat,						// Single 16-bit half-precision float per component. (For GL_RGB: [R0(16f), G0(16f), B0(16f), R1(16f), ...])
 		Float,							// Single 32-bit single-precision float per component. (For GL_RGBA: [R0(32f), G0(32f), B0(32f), A0(32f), ...])
 		UnsignedByte,					// Single unsigned 8-bit integer per component. (For GL_RGBA: [R0, G0, B0, A0, R1, G1, ...])
-		UnsignedByte_3_3_2,			// 8 bits total: 3 bits Red, 3 bits Green, 2 bits Blue.  (For GL_RGB: [Byte: 0bRRRGGGBB, ...])
-		UnsignedByte_2_3_3_Rev,		// 8 bits total: Reversed order of 3_3_2.  (For GL_RGB: [Byte: 0bBBGGGRRR, ...])
+		UnsignedByte_3_3_2,			    // 8 bits total: 3 bits Red, 3 bits Green, 2 bits Blue.  (For GL_RGB: [Byte: 0bRRRGGGBB, ...])
+		UnsignedByte_2_3_3_Rev,		    // 8 bits total: Reversed order of 3_3_2.  (For GL_RGB: [Byte: 0bBBGGGRRR, ...])
 
 		UnsignedShort,					// Single unsigned 16-bit integer per component. (For GL_RGB: [R0(16b), G0(16b), R1(16b), ...])
 		UnsignedShort_5_6_5,			// 16 bits total: 5 bits Red, 6 bits Green, 5 bits Blue. (For GL_RG: [Short: 0bRRRRRGGGGGGBBBBB, ...] or [{ Byte: 0bRRRRRGGG, Byte: 0bGGGBBBBB }, ... ])
@@ -31,8 +31,8 @@ namespace Rynex {
 		UnsignedInt,					// Single signed 32-bit integer per component.. (For GL_RED: [R0(32b), R1(32b), ...])
 		UnsignedInt_8_8_8_8,			// 32 bits total: 8 bits each for Red, Green, Blue, Alpha. (Int: 0xRRGGBBAA (in memory: [RR, GG, BB, AA, ... ]))
 		UnsignedInt_8_8_8_8_Rev,		// 32 bits total: Reversed component order (often BGRA). (Int: 0xRRGGBBAA (in memory: [AA, BB, GG, RR, ... ]))
-		UnsignedInt_10_10_10_2,		// 32 bits total: 10 bits each for R,G,B, 2 bits for Alpha. (For GL_RGBA: [Int: 0bRRRRRRRRRRGGGGGGGGGGBBBBBBBBBBAA, ...] or [{Byte: 0bRRRRRRRR, Byte: 0bRRGGGGGG, Byte: GGGGBBBB, Byte: BBBBBBAA}, ... ])
-		UnsignedInt_2_10_10_10_Rev,	// 32 bits total: Reversed order (2 bit Alpha, then 10-bit B,G,R). (For GL_RGBA:[Int: 0bAABBBBBBBBBBGGGGGGGGGGRRRRRRRRRR] or [{Byte: 0b AABBBBBB, Byte: 0bBBBBGGGG, Byte: 0bGGGGGGRR, Byte: 0bRRRRRRRR}, ... ])
+		UnsignedInt_10_10_10_2,		    // 32 bits total: 10 bits each for R,G,B, 2 bits for Alpha. (For GL_RGBA: [Int: 0bRRRRRRRRRRGGGGGGGGGGBBBBBBBBBBAA, ...] or [{Byte: 0bRRRRRRRR, Byte: 0bRRGGGGGG, Byte: GGGGBBBB, Byte: BBBBBBAA}, ... ])
+		UnsignedInt_2_10_10_10_Rev,	    // 32 bits total: Reversed order (2 bit Alpha, then 10-bit B,G,R). (For GL_RGBA:[Int: 0bAABBBBBBBBBBGGGGGGGGGGRRRRRRRRRR] or [{Byte: 0b AABBBBBB, Byte: 0bBBBBGGGG, Byte: 0bGGGGGGRR, Byte: 0bRRRRRRRR}, ... ])
 		
 	};
 
@@ -73,15 +73,55 @@ namespace Rynex {
 	};
     using BufferFlagGPU = uint8_t;
 	namespace BufferFlag {
+
+	    /**
+         * [OpenGL Definition]:
+         * @GL_DYNAMIC_STORAGE_BIT == @Dynamic
+         * The contents of the data store may be updated after creation through calls to @SetData [glBufferSubData].
+         * If this bit is not set, the buffer content may not be directly updated by the client.
+         * The data argument may be used to specify the initial content of the buffer's data store regardless of the presence of the @Dynamic [GL_DYNAMIC_STORAGE_BIT].
+         * Regardless of the presence of this bit, buffers may always be updated with server-side calls such as @AddCopyData [glCopyBufferSubData] and [glClearBufferSubData].
+	     *
+	     * @GL_MAP_READ_BIT == @Read
+         * The data store may be mapped by the client for read access and a pointer in the client's address space obtained that may be read from.
+         *
+	     * @GL_MAP_WRITE_BIT == @Write
+         * The data store may be mapped by the client for write access and a pointer in the client's address space obtained that may be written through.
+         *
+	     * @GL_MAP_PERSISTENT_BIT == @Persistence
+         * The client may request that the server read from or write to the buffer while it is mapped.
+         * The client's pointer to the data store remains valid so long as the data store is mapped, even during execution of drawing or dispatch commands.
+         *
+	     * @GL_MAP_COHERENT_BIT == @Coherent
+         * Shared access to buffers that are simultaneously mapped for client access and are used by the server will be coherent, so long as that mapping is
+         * performed using [glMapBufferRange]. That is, data written to the store by either the client or server will be immediately visible to the other
+         * with no further action taken by the application. In particular,
+         *    - If @Coherent [GL_MAP_COHERENT_BIT] is not set and the client performs a write followed by a call to the [glMemoryBarrier] command with the
+         *      [GL_CLIENT_MAPPED_BUFFER_BARRIER_BIT] set, then in subsequent commands the server will see the writes.
+         *    - If @Coherent [GL_MAP_COHERENT_BIT] is set and the client performs a write, then in subsequent commands the server will see the writes.
+         *    - If @Coherent [GL_MAP_COHERENT_BIT] is not set and the server performs a write, the application must call [glMemoryBarrier] with the
+         *      [GL_CLIENT_MAPPED_BUFFER_BARRIER_BIT] set and then call @IsTransferd [glFenceSync with GL_SYNC_GPU_COMMANDS_COMPLETE] (or glFinish)].
+         *      Then the CPU will see the writes after the sync is complete.
+         *    - If @Coherent [GL_MAP_COHERENT_BIT] is set and the server does a write, the app must call @IsTransferd [glFenceSync with GL_SYNC_GPU_COMMANDS_COMPLETE]
+         *      (or glFinish)]. Then the CPU will see the writes after the sync is complete.
+	     *
+	     * @GL_CLIENT_STORAGE_BIT  == @Client
+         * When all other criteria for the buffer storage allocation are met, this bit may be used by an implementation to determine whether to use storage
+         * that is local to the server or to the client to serve as the backing store for the buffer.
+         *
+	     * The allowed combinations of flags are subject to certain restrictions. They are as follows:
+	     * - If flags contains @Persistence [GL_MAP_PERSISTENT_BIT], it must also contain at least one of @Read [GL_MAP_READ_BIT] or @Write [GL_MAP_WRITE_BIT].
+	     * - If flags contains @Coherent [GL_MAP_COHERENT_BIT], it must also contain @Persistence [GL_MAP_PERSISTENT_BIT].
+	    */
 		enum BufferFlagBit : Rynex::BufferFlagGPU
 		{
 			None = 0, // None is like Static, like no changes Optimize flag
-			Dynamic = BIT(0),
-			Read = BIT(1),
+            Dynamic = BIT(0),
+            Read = BIT(1),
 			Write = BIT(2),
-			Persistence = BIT(3),
-			Coherent = BIT(4),
-			Client = BIT(5)
+            Persistence = BIT(3),
+            Coherent = BIT(4),
+            Client = BIT(5)
 		};
 		inline static constexpr const size_t COUNT = 7;
 	}
@@ -271,11 +311,12 @@ namespace Rynex {
 		bool AutoCompress() const { return m_EnabelAutoCompress; }
 		void SetAutoCompress(bool autoCompres) { m_EnabelAutoCompress = autoCompres;}
 		uint32_t GetInstastancIncreas() const { return m_InstanceIncreas; }
-		bool operator==(const BufferElement& elemnet) const
+
+	    bool operator==(const BufferElement& element) const
 		{
-			for(const BufferElement& elements : m_Elements)
+			for(const BufferElement& thisElement : m_Elements)
 			{
-				if (elements == elemnet)
+				if (thisElement == element)
 					return true;
 			}
 			return false;
@@ -296,9 +337,9 @@ namespace Rynex {
 			return result;
 		}
 
-		void AddBufferElement(BufferElement& ellement)
+		void AddBufferElement(BufferElement& element)
 		{
-			m_Elements.emplace_back(ellement);
+			m_Elements.emplace_back(element);
 			CaculateOffsetAndStride();
 		}
 
