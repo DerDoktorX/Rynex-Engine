@@ -1,5 +1,5 @@
 #include <rypch.h>
-#include "CastSafeTest.h"
+#include "../CastSafeTest.h"
 
 
 void CastSafeTest::SetUp()

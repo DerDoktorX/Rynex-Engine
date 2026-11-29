@@ -1,6 +1,6 @@
 // TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #include <rypch.h>
-#include "TestGeometryControllerSystem.h"
+#include "../TestGeometryControllerSystem.h"
 
 #include <Rynex/Asset/Base/AssetManager.h>
 #include <Rynex/Renderer/DrawList/Contoller/Geomtry/MeshGeometry.h>
@@ -69,7 +69,7 @@ TEST_F(TestGeometryControllerSystem, InitializaedControllerShoudBeEmpty)
     using Unit = ControlSlotGeometryType::Unit;
     using Section = InterfaceGeometryType::Section;
     ControlSlotGeometryType controlSlot{};
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE( controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_ASSERT(const Section& geometrySection = controlSlot.Current());
@@ -86,7 +86,7 @@ TEST_F(TestGeometryControllerSystem, UploadCacheOnInterfaceWithOutOpenSection)
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
     );
     EXPECT_ASSERT(controlSlot.UploadCacheOnInterface());
-    EXPECT_EQ(controlSlot.IsEmpty(), true);
+    EXPECT_TRUE(controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
     EXPECT_ASSERT(uint32_t count = controlSlot.GetSectionCount());
 }
@@ -199,6 +199,8 @@ TEST_F(TestGeometryControllerSystem, CollectIndexBuffer)
     EXPECT_EQ(nullptr, indexBufferArray[0]);
     build.CollectIndexBuffer(indexBufferSpan);
     EXPECT_NE(nullptr, indexBufferArray[0]);
+
+    EXPECT_NO_ASSERT(EXPECT_TRUE(drawResource.IsEmpty()));
 }
 
 TEST_F(TestGeometryControllerSystem, BindVertexBuffer)
@@ -218,6 +220,7 @@ TEST_F(TestGeometryControllerSystem, BindVertexBuffer)
 
 
     build.BindCommand();
+    EXPECT_NO_ASSERT(EXPECT_TRUE(drawResource.IsEmpty()));
 }
 
 TEST_F(TestGeometryControllerSystem, SetOnInterfaceParmeterNullptr)
@@ -253,6 +256,7 @@ TEST_F(TestGeometryControllerSystem, UploadeEmptyCachedData)
 
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
     EXPECT_ASSERT( controlSlot.UploadCacheOnInterface(); );
+
 }
 
 TEST_F(TestGeometryControllerSystem, CallUplaodeForTwoDifferentSections)
@@ -265,20 +269,20 @@ TEST_F(TestGeometryControllerSystem, CallUplaodeForTwoDifferentSections)
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
     );
 
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE( controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE(controlSlot.IsEmpty());
     EXPECT_EQ(1ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE(controlSlot.IsEmpty());
     EXPECT_EQ(2ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 
@@ -294,19 +298,19 @@ TEST_F(TestGeometryControllerSystem, CallUplaodeForOneSections)
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
     );
 
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE(controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE(controlSlot.IsEmpty());
     EXPECT_EQ(1ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE(controlSlot.IsEmpty());
     EXPECT_EQ(1ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 }

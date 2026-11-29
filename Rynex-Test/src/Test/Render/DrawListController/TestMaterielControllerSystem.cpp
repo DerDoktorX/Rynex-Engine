@@ -1,6 +1,6 @@
 // TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #include <rypch.h>
-#include "TestMaterielControllerSystem.h"
+#include "../TestMaterielControllerSystem.h"
 
 #include <Rynex/Asset/Base/AssetManager.h>
 #include <Rynex/Renderer/DrawList/Contoller/Geomtry/MeshGeometry.h>
@@ -67,7 +67,7 @@ TEST_F(TestMaterielControllerSystem, InitializaedControllerShoudBeEmpty)
     using Unit = ControlSlotMaterialType::Unit;
     using Section = InterfaceMaterialType::Section;
     ControlSlotMaterialType controlSlot{};
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE(  controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_ASSERT(const Section& geometrySection = controlSlot.Current());
@@ -123,7 +123,7 @@ TEST_F(TestMaterielControllerSystem, BeforUpladeClear)
     controlSlot.Clear();
     EXPECT_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE( controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_ASSERT(
@@ -172,6 +172,8 @@ TEST_F(TestMaterielControllerSystem, CollectVertexBuffer)
     EXPECT_EQ(nullptr, vertexElementsArray[0].m_Buffer);
     build.CollectVertexBuffer(vertexElementsSpan);
     EXPECT_EQ(nullptr, vertexElementsArray[0].m_Buffer);
+
+    EXPECT_NO_ASSERT(EXPECT_TRUE(drawResource.IsEmpty()));
 }
 
 TEST_F(TestMaterielControllerSystem, CollectIndexBuffer)
@@ -196,6 +198,8 @@ TEST_F(TestMaterielControllerSystem, CollectIndexBuffer)
     EXPECT_EQ(nullptr, indexBufferArray[0]);
     build.CollectIndexBuffer(indexBufferSpan);
     EXPECT_EQ(nullptr, indexBufferArray[0]);
+
+    EXPECT_NO_ASSERT(EXPECT_TRUE(drawResource.IsEmpty()));
 }
 
 TEST_F(TestMaterielControllerSystem, BindVertexBuffer)
@@ -215,6 +219,23 @@ TEST_F(TestMaterielControllerSystem, BindVertexBuffer)
 
 
     build.BindCommand();
+    EXPECT_NO_ASSERT(EXPECT_FALSE(drawResource.IsEmpty()));
+
+    Rynex::TextureBindArray& textureBindArray = drawResource.GetBindTextures();
+    Rynex::TextureVariants textureVariants = textureBindArray.at(0);
+    EXPECT_NO_ASSERT(
+        Rynex::Ref<Rynex::Texture> texture = std::get<Rynex::Ref<Rynex::Texture>>(textureVariants);
+        EXPECT_NE(nullptr, texture);
+    );
+
+    Rynex::UniformBindArray& uniformBufferArray = drawResource.GetBindUniform();
+    Rynex::Ref<Rynex::UniformBuffer> uniformBuffer = uniformBufferArray.at(2);
+    EXPECT_NO_ASSERT(
+        EXPECT_NE(nullptr, uniformBuffer);
+    );
+
+    EXPECT_NE(0u, drawResource.m_RenderMode);
+
 }
 
 TEST_F(TestMaterielControllerSystem, SetOnInterfaceParmeterNullptr)
@@ -262,20 +283,20 @@ TEST_F(TestMaterielControllerSystem, CallUplaodeForTwoDifferentSections)
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
     );
 
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE( controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE( controlSlot.IsEmpty());
     EXPECT_EQ(1ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE( controlSlot.IsEmpty());
     EXPECT_EQ(2ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 
@@ -291,19 +312,19 @@ TEST_F(TestMaterielControllerSystem, CallUplaodeForOneSections)
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
     );
 
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE( controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE( controlSlot.IsEmpty());
     EXPECT_EQ(1ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 
     EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
 
-    EXPECT_EQ(false, controlSlot.IsEmpty());
+    EXPECT_FALSE( controlSlot.IsEmpty());
     EXPECT_EQ(1ull, controlSlot.Count());
     EXPECT_EQ(1ull, controlSlot.GetSectionCount());
 }

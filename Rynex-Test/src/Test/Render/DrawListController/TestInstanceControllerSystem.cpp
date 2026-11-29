@@ -1,6 +1,6 @@
 // TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #include <rypch.h>
-#include "TestInstanceControllerSystem.h"
+#include "../TestInstanceControllerSystem.h"
 
 #include <Rynex/Asset/Base/AssetManager.h>
 #include <Rynex/Renderer/DrawList/Contoller/Geomtry/MeshGeometry.h>
@@ -66,7 +66,7 @@ TEST_F(TestInstanceControllerSystem, InitializaedControllerShoudBeEmpty)
     using Unit = ControlSlotInstanceType::Unit;
     using Section = InterfaceInstanceType::Section;
     ControlSlotInstanceType controlSlot{};
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE( controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_ASSERT(const Section& instanceSection = controlSlot.Current());
@@ -85,7 +85,7 @@ TEST_F(TestInstanceControllerSystem, AddOnInterfaceWithOutOpenSection)
         EXPECT_EQ(Rynex::SectionFill::Full, split);
     );
 
-    EXPECT_EQ(controlSlot.IsEmpty(), true);
+    EXPECT_TRUE(controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
     EXPECT_ASSERT(uint32_t count = controlSlot.GetSectionCount());
 }
@@ -101,7 +101,7 @@ TEST_F(TestInstanceControllerSystem, OpenSectionThenAdd)
         EXPECT_EQ(Rynex::SectionFill::HasRoom, split);
     );
 
-    EXPECT_EQ(controlSlot.IsEmpty(), false);
+    EXPECT_FALSE(controlSlot.IsEmpty());
     EXPECT_EQ(1ull, controlSlot.Count());
     EXPECT_NO_ASSERT(
         uint32_t count = controlSlot.GetSectionCount();
@@ -122,7 +122,7 @@ TEST_F(TestInstanceControllerSystem, BeforAddOnInterfaceClear)
         EXPECT_EQ(Rynex::SectionFill::HasRoom, split);
     );
 
-    EXPECT_EQ(true, controlSlot.IsEmpty());
+    EXPECT_TRUE( controlSlot.IsEmpty());
     EXPECT_EQ(0ull, controlSlot.Count());
 
     EXPECT_ASSERT(
@@ -193,25 +193,23 @@ TEST_F(TestInstanceControllerSystem, CollectVertexBuffer)
     EXPECT_NO_ASSERT(
         const Rynex::BufferLayout& layoutBuffer = vertexElementsArray[1].m_Buffer->GetLayout();
         const Rynex::BufferLayout& layoutUse = vertexElementsArray[1].m_UseLayout;
-
-
-
         EXPECT_NE(layoutBuffer, layoutUse);
-
     );
+
+    EXPECT_NO_ASSERT(EXPECT_TRUE(drawResource.IsEmpty()));
 }
 
-#if 0
+
 TEST_F(TestInstanceControllerSystem, CollectIndexBuffer)
 {
     ControlSlotInstanceType controlSlot{};
-    const Rynex::Ref<Rynex::Instance>& Instance = GetInstance();
-    EXPECT_NO_ASSERT(
-        Rynex::DrawSplit split = controlSlot.SetOnInterface(Instance);
-        EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
-    );
+    SourceInstanceType source = GetSourceInstance(45);
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
-    EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
+    EXPECT_NO_ASSERT(
+        Rynex::SectionFill split = controlSlot.AddOnInterface(source);
+        EXPECT_EQ(Rynex::SectionFill::HasRoom, split);
+    );
+
 
     Rynex::ShaderDrawResource drawResource;
     Rynex::CachedBufferRegister& cachedBufferRegister = *(m_Cache.get());
@@ -221,30 +219,45 @@ TEST_F(TestInstanceControllerSystem, CollectIndexBuffer)
     Rynex::Span<Rynex::Ref<Rynex::IndexBuffer>> indexBufferSpan{
         indexBufferArray.data(), indexBufferArray.size()
     };
-    EXPECT_EQ(nullptr, indexBufferArray[0]);
-    build.CollectIndexBuffer(indexBufferSpan);
-    EXPECT_EQ(nullptr, indexBufferArray[0]);
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(nullptr, indexBufferArray[0]);
+        build.CollectIndexBuffer(indexBufferSpan);
+        EXPECT_EQ(nullptr, indexBufferArray[0]);
+    );
+
+    EXPECT_NO_ASSERT(EXPECT_TRUE(drawResource.IsEmpty()));
 }
+
 
 TEST_F(TestInstanceControllerSystem, BindVertexBuffer)
 {
     ControlSlotInstanceType controlSlot{};
-    const Rynex::Ref<Rynex::Instance>& Instance = GetInstance();
-    EXPECT_NO_ASSERT(
-        Rynex::DrawSplit split = controlSlot.SetOnInterface(Instance);
-        EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
-    );
+    SourceInstanceType source = GetSourceInstance(45);
     EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
-    EXPECT_NO_ASSERT( controlSlot.UploadCacheOnInterface(); );
+    EXPECT_NO_ASSERT(
+        Rynex::SectionFill fill = controlSlot.AddOnInterface(source);
+        EXPECT_EQ(Rynex::SectionFill::HasRoom, fill);
+    );
+
+
 
     Rynex::ShaderDrawResource drawResource;
     Rynex::CachedBufferRegister& cachedBufferRegister = *(m_Cache.get());
     BuildInstanceType build = controlSlot.CreateBuild(drawResource, cachedBufferRegister);
 
 
-    build.BindCommand();
+    EXPECT_NO_ASSERT(
+        build.BindCommand();
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_TRUE(drawResource.IsEmpty())
+    );
+
+
+
 }
 
+#if 0
 TEST_F(TestInstanceControllerSystem, SetOnInterfaceParmeterNullptr)
 {
     ControlSlotInstanceType controlSlot{};

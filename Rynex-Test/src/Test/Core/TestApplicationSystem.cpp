@@ -1,6 +1,6 @@
 // CachedBufferRegister created in Project Rynex-Rendering on 22/10/2026.
 #include <rypch.h>
-#include "TestApplicationSystem.h"
+#include "../TestApplicationSystem.h"
 
 #include <Rynex/Core/Application.h>
 #include <Rynex/Renderer/Rendering/Renderer.h>
@@ -13,26 +13,31 @@ namespace {
 }
 
 
+TestApplicationSystem::TestApplicationSystem()
+    : FilesSystemTest()
+    , m_Application(nullptr)
+    , m_WindowProps("Rynex Test Window", 1, 1)
+{
+    m_WindowProps.m_Visible = false;
+}
 
 void TestApplicationSystem::SetUp()
 {
 
     using namespace Rynex;
-    constexpr std::string_view windowName = "Rynex Test Window";
-    std::string_view windowWidthNameStr = "--WindowWidth";
-    std::string_view windowHeightNameStr = "--WindowHeight";
-    std::string_view windowVisibilityNameStr = "--WindowVisibility";
-    std::string_view threadPoolNameStr = "--ThreadPoolCount";
-    std::string_view windowVisibilityValueStr = "false";
-    std::string_view windowSizeValueStr = "1";
-    std::string_view threadPoolValueStr = "0";
+
     constexpr int appCommandLineArgsCount = 8;
+    constexpr const char* windowVisibilityValueTrue = "true";
+    constexpr const char* windowVisibilityValueFalse = "false";
+
+    const std::string windowHeightValueString = std::to_string(m_WindowProps.m_Height);
+    const std::string windowWidthValueString = std::to_string(m_WindowProps.m_Width);
 
 
     char const* args[] = {
-        "--WindowWidth", "1"
-        , "--WindowHeight", "1"
-        , "--WindowVisibility", "false"
+        "--WindowWidth", windowWidthValueString.c_str()
+        , "--WindowHeight", windowHeightValueString.c_str()
+        , "--WindowVisibility", m_WindowProps.m_Visible ? windowVisibilityValueTrue : windowVisibilityValueFalse
         , "--ThreadPoolCount", "0"
     };
 
@@ -42,8 +47,7 @@ void TestApplicationSystem::SetUp()
     };
 
     ApplicationSpecification spec{
-        windowName, "", appCommandLineArgs
-
+        m_WindowProps.m_Title, "", appCommandLineArgs
     };
 
 
