@@ -119,16 +119,49 @@ namespace Rynex {
 		GL_CHECK_LOOP();
 	}
 
-	void OpenGLShaderStorageBuffer::ResizeData(uint32_t target, uint32_t byteSize)
+    void OpenGLShaderStorageBuffer::ResizeData(uint32_t target, uint32_t byteSize)
+    {
+	    m_Data.resize(byteSize);
+	    m_ByteSize = byteSize;
+
+	    InvalideData(target);
+    }
+
+    void OpenGLShaderStorageBuffer::ResizeData(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags)
+    {
+	    CopyMemoryData(dataPtr, byteSize);
+	    m_Flags = flags;
+	    InvalideData(target);
+    }
+
+    void OpenGLShaderStorageBuffer::ResizeDataSoft(uint32_t target, uint32_t byteSize)
 	{
+#ifdef RY_GRAFIC_BUFFER_COPY_MEMORY_DATA_ONLY_LARGER_DATA
+	    CopyMemoryData(data.data(), data.size());
+#else
+	    if (m_Data.size() < byteSize)
+	    {
+	        m_Data.resize(byteSize);
+	        m_ByteSize = byteSize;
+	    }
+#endif
+
 		InvalideData(target);
 	}
 
-	void OpenGLShaderStorageBuffer::ResizeData(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags)
+	void OpenGLShaderStorageBuffer::ResizeDataSoft(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags)
 	{
 		m_Flags = flags;
-
-		CopyMemoryData(dataPtr, byteSize);
+#ifdef RY_GRAFIC_BUFFER_COPY_MEMORY_DATA_ONLY_LARGER_DATA
+	    CopyMemoryData(data.data(), data.size());
+#else
+	    if (m_Data.size() < byteSize)
+	    {
+	        m_Data.resize(byteSize);
+	        m_ByteSize = byteSize;
+	    }
+	    CopyOffsetMemoryData(dataPtr, 0u, byteSize);
+#endif
 		InvalideData(target);
 
 
@@ -181,7 +214,6 @@ namespace Rynex {
 		GL_CHECK();
 
 		RY_CORE_ASSERT(0u == m_RendererID, "Not Removed!");
-
 	}
 
 	void OpenGLShaderStorageBuffer::InvalideData(uint32_t target)
@@ -227,12 +259,20 @@ namespace Rynex {
 
 	void OpenGLShaderStorageBuffer::CopyMemoryData(const uint8_t* data, uint32_t byteSize)
 	{
+	    RY_CORE_WARN_IF(byteSize <= m_Data.size(), "in the past we woude not resize all the data!");
+#ifdef RY_GRAFIC_BUFFER_COPY_MEMORY_DATA_ONLY_LARGER_DATA
 		if (m_Data.size() < byteSize)
 		{
+#else
+	    RY_CORE_WARN_IF(byteSize <= m_Data.size(), "in the past we woude not resize all the data!");
+#endif
+
 			m_Data.clear();
 			m_Data.resize(byteSize);
 			m_ByteSize = byteSize;
+#ifdef RY_GRAFIC_BUFFER_COPY_MEMORY_DATA_ONLY_LARGER_DATA
 		}
+#endif
 
 		CopyOffsetMemoryData(data, 0u, byteSize);
 	}
@@ -249,9 +289,9 @@ namespace Rynex {
 		std::memcpy(offsetDataDstPtr, dataPtr, size);
 	}
 
-	void OpenGLShaderStorageBuffer::LoadeGPUDataOnCPU()
+	void OpenGLShaderStorageBuffer::LoadGpuDataOnCpu()
 	{
-		RY_CORE_ASSERT(0u == m_RendererID, "Render-ID not valid!");
+		RY_CORE_ASSERT(0u != m_RendererID, "Render-ID not valid!");
 
 		uint32_t byteSize = m_Data.size();
 		uint8_t* dataPtr = m_Data.data();

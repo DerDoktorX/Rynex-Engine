@@ -48,8 +48,8 @@ namespace Rynex {
 		virtual void AddCopyData(Ref<VertexBuffer> vb) override;
 		
 		virtual const std::vector<uint8_t>& GetBufferData() const override;
-		virtual void FreeBufferData() override;
-		
+		virtual void FreeCpuBufferData() override;
+	    virtual void LoadDataFromGpuToCpu() override;
 		virtual uint32_t GetVertexCount()const override;
 		virtual const BufferLayout& GetLayout() const override { return m_Layout; }
 		virtual void SetLayout(const BufferLayout& layout) override { m_Layout = layout; }
@@ -107,8 +107,9 @@ namespace Rynex {
 		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<IndexBuffer> ib) override;
 		virtual void AddCopyData(Ref<IndexBuffer> ib) override;
 
+	    virtual void LoadDataFromGpuToCpu() override;
 		virtual const std::vector<uint8_t>& GetBufferData() const override;
-		virtual void FreeBufferData() override;
+		virtual void FreeCpuBufferData() override;
 
 		virtual bool IsTransferd() override;
 		virtual void Bind() const override;
@@ -210,8 +211,9 @@ namespace Rynex {
 		virtual uint32_t GetByteSize() const override { return m_Buffer.GetByteSize(); }
 		virtual uint32_t GetRenderID() const override { return m_Buffer.GetRenderID(); }
 
+	    virtual void LoadDataFromGpuToCpu() override;
 		virtual const std::vector<uint8_t>& GetBufferData() const override;
-		virtual void FreeBufferData() override;
+		virtual void FreeCpuBufferData() override;
 
 
 		virtual const BufferLayout& GetLayout() const override { return m_Layout; }

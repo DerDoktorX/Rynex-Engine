@@ -809,7 +809,7 @@ namespace Rynex {
     	uint32_t dimensionY = heigth / m_ComputeGrups.y;
     	uint32_t dimensionZ =  static_cast<uint32_t>(m_ComputeGrups.z);
     	glm::uvec3 dimensions{ dimensionX, dimensionY, dimensionZ };
-        RenderCommand::DispatcheCompute(dimensions);
+        RenderCommand::DispatchCompute(dimensions);
         m_FinaleImage = m_Image;
     }
 

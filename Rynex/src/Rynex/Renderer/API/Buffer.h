@@ -427,8 +427,9 @@ namespace Rynex {
 		static Ref<VertexBuffer> CreateAsync(std::vector<uint8_t>&& data, uint32_t size, BufferFlagGPU flag, const BufferLayout& layout);
 		static Ref<VertexBuffer> Default();
 
+	    virtual void LoadDataFromGpuToCpu() = 0;
 		virtual const std::vector<uint8_t>& GetBufferData() const = 0;
-		virtual void FreeBufferData() = 0;
+		virtual void FreeCpuBufferData() = 0;
 		virtual uint32_t GetVertexCount() const = 0;
 
 		static AssetType GetStaticType() { return AssetType::VertexBuffer; }
@@ -453,8 +454,9 @@ namespace Rynex {
 		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<IndexBuffer> ib) = 0;
 		virtual void AddCopyData(Ref<IndexBuffer> ib) = 0;
 
+	    virtual void LoadDataFromGpuToCpu() = 0;
 		virtual const std::vector<uint8_t>& GetBufferData() const = 0;
-		virtual void FreeBufferData() = 0;
+		virtual void FreeCpuBufferData() = 0;
 		virtual uint32_t GetElementByte() const = 0;
 		virtual uint32_t GetByteSize() const = 0;
 		virtual uint32_t GetRenderID() const = 0;
@@ -616,8 +618,9 @@ namespace Rynex {
 		static Ref<UniformBuffer> CreateAsync(std::vector<uint8_t>&& data, const BufferLayout& layout, BufferFlagGPU flag);
 		static Ref<UniformBuffer> CreateCopy(const Ref<UniformBuffer>& uniformBuffer);
 
+	    virtual void LoadDataFromGpuToCpu() = 0;
 		virtual const std::vector<uint8_t>& GetBufferData() const = 0;
-		virtual void FreeBufferData() = 0;
+		virtual void FreeCpuBufferData() = 0;
 
 		static AssetType GetStaticType() { return AssetType::UniformBuffer; }
 		AssetType GetType() const override { return GetStaticType(); }

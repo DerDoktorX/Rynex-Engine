@@ -80,8 +80,8 @@ namespace Rynex {
 	}
 
 	
-	OpenGLVertexBuffer::OpenGLVertexBuffer(const void* vertices, uint32_t size)
-		: m_Buffer(s_Target, nullptr, size, Utils::GetFlagsFromFlagTypes(BufferFlag::None))
+	OpenGLVertexBuffer::OpenGLVertexBuffer(const void* vertices, const uint32_t size)
+		: m_Buffer(s_Target, static_cast<const uint8_t*>(vertices), size, Utils::GetFlagsFromFlagTypes(BufferFlag::None))
 		, m_Flag(BufferFlag::None)
 	{
 	}
@@ -143,13 +143,13 @@ namespace Rynex {
 		int32_t space = byteSize + fromPoint;
 		RY_CORE_ASSERT(space <= size);
 		int32_t space2 = byteSize + toPoint;
-		RY_CORE_ASSERT(space2 <= m_Buffer.GetByteSize(), "Whrite Buffer is not large enugh");
+		RY_CORE_ASSERT(space2 <= m_Buffer.GetByteSize(), "Write Buffer is not large enough");
 
 		uint32_t rendererID = m_Buffer.GetRenderID();
 		glCopyNamedBufferSubData(readVB_ID, rendererID, fromPoint, toPoint, byteSize);
-		m_Buffer.LoadeGPUDataOnCPU();
+		m_Buffer.LoadGpuDataOnCpu();
 
-		RY_CORE_TRACE("Copy Action Finsihed!");
+		RY_CORE_TRACE("Copy Action Finished!");
 		OnDataChangeCall();
 	}
 
@@ -162,7 +162,7 @@ namespace Rynex {
 		uint32_t sizeRead = vbOpenGL->GetByteSize();
 		uint32_t oldSizeWrith = m_Buffer.GetByteSize();
 
-		m_Buffer.LoadeGPUDataOnCPU();
+		m_Buffer.LoadGpuDataOnCpu();
 		{
 			std::vector<uint8_t> data = m_Buffer.GetData();
 			RY_CORE_ASSERT(data.size() == oldSizeWrith);
@@ -177,7 +177,7 @@ namespace Rynex {
 		}
 		uint32_t rendererID = m_Buffer.GetRenderID();
 		glCopyNamedBufferSubData(readVB_ID, rendererID, 0u, oldSizeWrith, sizeRead);
-		m_Buffer.LoadeGPUDataOnCPU();
+		m_Buffer.LoadGpuDataOnCpu();
 		RY_CORE_TRACE("Add Copy New Data Action Finsihed!");
 		OnDataChangeCall();
 	}
@@ -189,12 +189,17 @@ namespace Rynex {
 		return m_Buffer.GetData();
 	}
 
-	void OpenGLVertexBuffer::FreeBufferData()
+	void OpenGLVertexBuffer::FreeCpuBufferData()
 	{
 		RY_CORE_NOT_IMPL();
 	}
 
-	uint32_t OpenGLVertexBuffer::GetVertexCount() const
+    void OpenGLVertexBuffer::LoadDataFromGpuToCpu()
+    {
+	    m_Buffer.LoadGpuDataOnCpu();
+    }
+
+    uint32_t OpenGLVertexBuffer::GetVertexCount() const
 	{
 		uint32_t size = m_Buffer.GetByteSize() / m_Layout.GetStride();
 		return size;
@@ -451,13 +456,18 @@ namespace Rynex {
 		OnSpecifcationChangeCall();
 	}
 
+    void OpenGLIndexBuffer::LoadDataFromGpuToCpu()
+    {
+	    m_Buffer.LoadGpuDataOnCpu();
+    }
 
-	const std::vector<uint8_t>& OpenGLIndexBuffer::GetBufferData() const
+
+    const std::vector<uint8_t>& OpenGLIndexBuffer::GetBufferData() const
 	{
 		return m_Buffer.GetData();
 	}
 
-	void OpenGLIndexBuffer::FreeBufferData()
+	void OpenGLIndexBuffer::FreeCpuBufferData()
 	{
 		RY_CORE_NOT_IMPL();
 
@@ -766,12 +776,17 @@ namespace Rynex {
 		m_Buffer.SetData(s_Target, static_cast<const uint8_t*>(data), offset, byteSize);
 	}
 
+    void OpenGLUniformBuffer::LoadDataFromGpuToCpu()
+    {
+	    m_Buffer.LoadGpuDataOnCpu();
+    }
+
 	const std::vector<uint8_t>& OpenGLUniformBuffer::GetBufferData()const
 	{
 		return m_Buffer.GetData();
 	}
 
-	void OpenGLUniformBuffer::FreeBufferData()
+	void OpenGLUniformBuffer::FreeCpuBufferData()
 	{
 		auto& vecData = m_Buffer.GetData();
 		vecData.clear();

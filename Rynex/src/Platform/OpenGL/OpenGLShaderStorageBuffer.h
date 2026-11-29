@@ -20,9 +20,20 @@ namespace Rynex {
 		void UnBindSlot(uint32_t target, uint32_t slot) const;
 	    void SetBufferFlag(uint32_t target, uint32_t flags);
 		void SetData(uint32_t target, const uint8_t* dataPtr, uint32_t offset, uint32_t byteSize);
-		void ResizeData(uint32_t target, uint32_t byteSize);
+
+        void ResizeData(uint32_t target, uint32_t byteSize);
 		void ResizeData(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags);
 
+
+        void ResizeDataSoft(uint32_t target, uint32_t byteSize);
+        /**
+         * Resized only if next is data Buffer is larger.
+         * @param target opengl target
+         * @param dataPtr data ptr for new buffer
+         * @param byteSize data block size in byte
+         * @param flags opengl optimize flag
+         */
+        void ResizeDataSoft(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags);
 		uint32_t GetByteSize() const { return m_ByteSize; }
 		uint32_t GetRenderID() const { return m_RendererID; }
 		uint32_t GetFlags() const { return m_Flags; }
@@ -33,7 +44,7 @@ namespace Rynex {
 		std::vector<uint8_t>& GetData() { return m_Data; }
 		const std::vector<uint8_t>& GetData() const { return m_Data; }
 
-		void LoadeGPUDataOnCPU();
+		void LoadGpuDataOnCpu();
 		void ClearLocaleDataStore();
 	private:
 		void CreateID(uint32_t target);
