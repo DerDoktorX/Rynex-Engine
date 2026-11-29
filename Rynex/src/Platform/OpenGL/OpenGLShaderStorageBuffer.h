@@ -46,7 +46,8 @@ namespace Rynex {
 
 		void LoadGpuDataOnCpu();
 		void ClearLocaleDataStore();
-	private:
+
+    private:
 		void CreateID(uint32_t target);
 		void DestroyID();
 		void InvalideData(uint32_t target);

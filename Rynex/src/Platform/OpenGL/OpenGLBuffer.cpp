@@ -191,7 +191,7 @@ namespace Rynex {
 
 	void OpenGLVertexBuffer::FreeCpuBufferData()
 	{
-		RY_CORE_NOT_IMPL();
+	    m_Buffer.ClearLocaleDataStore();
 	}
 
     void OpenGLVertexBuffer::LoadDataFromGpuToCpu()

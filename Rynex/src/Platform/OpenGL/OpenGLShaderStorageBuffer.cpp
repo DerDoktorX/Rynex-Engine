@@ -181,7 +181,7 @@ namespace Rynex {
 		m_FanceObject.SetupFence();
 		uint32_t byteSize = m_Data.size();
 		int64_t pastTime = m_FanceObject.StoppThreadUntlieLoded();
-		RY_CORE_INFO("Data OpenGLShaderStorageBuffer Transferred! off {} bytesComplete. Time waiting {} Nanosec", byteSize, pastTime);
+		RY_CORE_INFO("Data OpenGLShaderStorageBuffer Transferred! off {} bytesComplete. Time waiting {} Nanosecond", byteSize, pastTime);
 		m_FanceObject.DestroyID();
 	}
 
@@ -221,7 +221,11 @@ namespace Rynex {
 		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLShaderStorageBuffer::InvalideData, target);
 		RY_CORE_ASSERT(0u != m_ByteSize);
 
-		RY_CORE_ASSERT(m_ByteSize == m_Data.size());
+		if(m_ByteSize != m_Data.size())
+		{
+		    RY_CORE_ERROR("Resize to match the expected Gpu Size");
+		    m_Data.resize(m_ByteSize);
+		}
 
 		CreateID(target);
 
@@ -284,7 +288,7 @@ namespace Rynex {
 	{
 		uint32_t expextSize = offset + size;
 		RY_CORE_ASSERT(expextSize <= m_ByteSize);
-
+	    RY_CORE_ASSERT(m_ByteSize == m_Data.size(), "cpu memory size mismatch!");
 		if (nullptr == dataPtr)
 			return;
 
@@ -296,9 +300,14 @@ namespace Rynex {
 	{
 		RY_CORE_ASSERT(0u != m_RendererID, "Render-ID not valid!");
 
+	    if (m_ByteSize != m_Data.size())
+	    {
+	        RY_CORE_ERROR("Resize to match the expected Gpu Size");
+	        m_Data.resize(m_ByteSize);
+	    }
 		uint32_t byteSize = m_Data.size();
 		uint8_t* dataPtr = m_Data.data();
-
+	    RY_CORE_ASSERT(m_ByteSize == m_Data.size(),"gpu bytesize not matching expected size cpu memory!");
 		glGetNamedBufferSubData(m_RendererID, 0u, byteSize, dataPtr);
 		GL_CHECK();
 		RY_CORE_WARN("Get GPU Data on CPU is an performance intensive action!");
@@ -310,7 +319,8 @@ namespace Rynex {
 		m_Data.shrink_to_fit();
 	}
 
-	
+
+
 
 #pragma endregion
 
