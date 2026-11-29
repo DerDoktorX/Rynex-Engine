@@ -52,9 +52,7 @@ namespace Rynex {
     {
     public:
         using Source = Ref<RefSection>;
-
-
-    // public member operator --------------------------------------------------------------------------------------------------
+    // public member methode --------------------------------------------------------------------------------------------------
         DrawSplit HasStorage(const Source& source) const
         {
             Source* sectionPtr = this->GetSection();
@@ -72,6 +70,11 @@ namespace Rynex {
         {
             Source& current = this->Current();
             current = source;
+        }
+
+        SectionFill AddStorage(const Source& source)
+        {
+            static_assert(false, "In RefInterface has no AddStorage implemtion! use SetStorage or ControlSlot<T>.SetOnInterface(source) withe ControlSlot<T>.UploadCacheOnInterface() instead!");
         }
 
         bool IsSectionPtrEmpty() const

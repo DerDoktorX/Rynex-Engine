@@ -138,7 +138,7 @@ namespace Rynex::Control  {
         using Build = DeclaredBuild<
             Interface
             , BindingTexture<0ull, CacheBufferMode::None, 0ull>
-            , BindingUniform<1ull, CacheBufferMode::None, 0ull>
+            , BindingUniform<2ull, CacheBufferMode::None, 0ull>
             , BindingRenderMode<0ull>
         >;
 

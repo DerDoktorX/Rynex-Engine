@@ -58,6 +58,7 @@ namespace Rynex {
 
         void Sort();
         void Clear();
+	    bool IsEmpty();
     };
 
 
@@ -114,6 +115,8 @@ namespace Rynex {
 		const TextureBindArray& GetBindTextures() const;
 		const UniformBindArray& GetBindUniform() const;
 		const StorageBindArray& GetBindStorage() const;
+
+	    bool IsEmpty();
 
 #endif
 	};

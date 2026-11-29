@@ -363,12 +363,36 @@ namespace Rynex {
 #endif
     }
 
+    bool BindingShaderLayoutStatic::IsEmpty()
+    {
+        for (const TextureVariants& texture : m_BindTextures)
+        {
+            const bool isNotEmpty = std::visit([](const auto& ref) -> bool {  return nullptr != ref; }, texture);
+            if (isNotEmpty)
+                return false;
+        }
+
+        for (const Ref<UniformBuffer>& uniform : m_BindUniform)
+        {
+            if (nullptr != uniform)
+                return false;
+        }
+
+        for (const StorageBufferVarints& texture : m_BindStorage)
+        {
+            const bool isNotEmpty = std::visit([](const auto& ref) -> bool {  return nullptr != ref; }, texture);
+            if (isNotEmpty)
+                return false;
+        }
+        return true;
+    }
+
     ShaderDrawList::ShaderDrawList()
         : m_ShaderProgram(nullptr)
         , m_VAO(nullptr)
         , m_IndicesCount(0u)
         , m_DrawBuffer(nullptr)
-        , m_DrawElement{0u, 0u, 0u, -1, 0u}
+        , m_DrawElement()
         , m_BindingLayout()
         , m_RenderMode(0)
     {
@@ -434,5 +458,18 @@ namespace Rynex {
     const StorageBindArray& ShaderDrawList::GetBindStorage() const
     {
         return m_BindingLayout.m_BindStorage;
+    }
+
+    bool ShaderDrawList::IsEmpty()
+    {
+        const bool emptyBindingLayout = m_BindingLayout.IsEmpty();
+        const bool emptyIndicesCount = 0u == m_IndicesCount;
+        const bool emptyDrawBuffer = nullptr == m_DrawBuffer;
+        const bool emptyDrawElement = m_DrawElement.IsEmpty();
+        const bool emptyRenderMode = 0u == m_RenderMode;
+        const bool emptyVertexAttributeObject = nullptr == m_VAO;
+        const bool emptyShaderProgram = nullptr == m_ShaderProgram;
+        const bool empty = emptyBindingLayout && emptyIndicesCount && emptyDrawBuffer && emptyDrawElement && emptyRenderMode && emptyVertexAttributeObject && emptyShaderProgram;
+        return empty;
     }
 }

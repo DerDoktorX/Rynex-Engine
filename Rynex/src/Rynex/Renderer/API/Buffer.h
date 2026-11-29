@@ -533,6 +533,16 @@ namespace Rynex {
 			m_BaseInstance = 0u;
 		}
 
+	    bool IsEmpty()
+		{
+		    const DrawElementsIndirectCommand temp;
+		    return temp.m_BaseInstance == m_IndexCount
+		    && temp.m_InstancesCount == m_InstancesCount
+		    && temp.m_FirstIndex == m_FirstIndex
+		    && temp.m_BaseVertex == m_BaseVertex
+		    && temp.m_BaseInstance == m_BaseInstance;
+		}
+
 	    static BufferLayout GetBufferLayout()
 	    {
 	        BufferLayout layout({

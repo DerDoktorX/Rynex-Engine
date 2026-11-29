@@ -310,9 +310,13 @@ namespace Rynex {
 
         DrawSplit HasStorage(const Source& source) const
         {
-            if(GetSectionStorageCount() < s_MaxElements)
-                return DrawSplit::Same;
-            return DrawSplit::NewDraw;
+            static_assert(false, "In VectorInterce has no HasStorage(source) implemtion! use AddStorage(source) or ControlSlot<T>.AddOnInterface(source) instead!");
+            return DrawSplit::None;
+        }
+
+        void SetStorage(const Source& source)
+        {
+            static_assert(false, "In VectorInterce has no SetStorage(source) implemtion! use AddStorage(source) or ControlSlot<T>.AddOnInterface(source) instead!");
         }
 
 
