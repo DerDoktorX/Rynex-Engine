@@ -132,7 +132,7 @@ TEST_F(TestMaterielControllerSystem, BeforUpladeClear)
     );
 }
 
-TEST_F(TestMaterielControllerSystem, TheSameMeshSingleTwoTimes)
+TEST_F(TestMaterielControllerSystem, TheSameMatieleTwoTimes)
 {
     ControlSlotMaterialType controlSlot{};
     const Rynex::Ref<Rynex::Material>& materiel = GetMaterial();
