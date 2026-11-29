@@ -1,3 +1,4 @@
+#pragma once
 #include <Rynex/Core/Application.h>
 
 class TestApplication : public Rynex::Application

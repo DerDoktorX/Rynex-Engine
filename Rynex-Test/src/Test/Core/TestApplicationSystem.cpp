@@ -1,6 +1,6 @@
 // CachedBufferRegister created in Project Rynex-Rendering on 22/10/2026.
 #include <rypch.h>
-#include "../TestApplicationSystem.h"
+#include "TestApplicationSystem.h"
 
 #include <Rynex/Core/Application.h>
 #include <Rynex/Renderer/Rendering/Renderer.h>

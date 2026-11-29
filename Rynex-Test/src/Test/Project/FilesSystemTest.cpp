@@ -1,6 +1,7 @@
 
 #include <rypch.h>
-#include "../FilesSystemTest.h"
+
+#include "FilesSystemTest.h"
 #include <Rynex/Project/Project.h>
 
 void FilesSystemTest::SetUp()

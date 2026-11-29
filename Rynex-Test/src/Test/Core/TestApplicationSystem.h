@@ -1,8 +1,8 @@
 #pragma once
+#include <TestApplication.h>
+#include <Test/Project/FilesSystemTest.h>
 
 #include <Rynex/Core/Window.h>
-#include <Project/FilesSystemTest.h>
-#include <Test/TestApplication.h>
 
 
 class TestApplicationSystem : public FilesSystemTest

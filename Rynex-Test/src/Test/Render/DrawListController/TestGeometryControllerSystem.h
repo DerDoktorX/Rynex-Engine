@@ -1,6 +1,6 @@
 // TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #pragma once
-#include <Test/TestApplicationSystem.h>
+#include <Test/Core/TestApplicationSystem.h>
 
 #include <Rynex/Renderer/CachedRegister/CachedBufferRegister.h>
 #include <Rynex/Renderer/DrawList/ControlSlot.h>

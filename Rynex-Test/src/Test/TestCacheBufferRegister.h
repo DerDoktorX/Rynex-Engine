@@ -1,7 +1,7 @@
 #pragma once
 // CachedBufferRegister created in Project Rynex-Rendering on 07/11/2026.
 #include <Rynex/Renderer/CachedRegister/CachedBufferRegister.h>
-#include <Test/TestApplicationSystem.h>
+#include <Test/Core/TestApplicationSystem.h>
 
 class TestCacheBufferRegister : public TestApplicationSystem
 {

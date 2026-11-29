@@ -1,5 +1,5 @@
 #pragma once
-#include <Core/AssertHook.h>
+#include <AssertHook.h>
 
 class CastSafeTest : public ::testing::Test
 {

@@ -1,6 +1,5 @@
 #include <rypch.h>
-#include <Core/CastSafeTest.h>
-#include <Project/FilesSystemTest.h>
+#include <Test/Project/FilesSystemTest.h>
 
 #include <Rynex/Asset/Base/AssetManager.h>
 #include <Rynex/Core/UUID.h>

@@ -1,5 +1,5 @@
 #pragma once
-#include <Test/AssertHook.h>
+#include <AssertHook.h>
 
 namespace Rynex {
     class Project;
