@@ -181,25 +181,20 @@ namespace Rynex {
 			{
 				WindowData* data = static_cast<WindowData*>(glfwGetWindowUserPointer(window));
 
-
-				if(GLFW_TRUE == focused)
-				{
-				    data->Focus = true;
-					WindowFocusEvent event;
-					data->EventCallback(event);
-				}
-				else if (GLFW_FALSE == focused)
-				{
-				    RY_CORE_ASSERT(data->Focus && focused == GLFW_FALSE, "Focus callback method");
-				    data->Focus = false;
-					WindowLostFocusEvent event;
-					data->EventCallback(event);
-				}
-		        else
+		        switch (focused)
 		        {
-                    RY_CORE_WARN("Not expect callback cursor focus!");
-                }
-
+		        case GLFW_TRUE:
+		            data->Focus = true;
+                    break;
+                case GLFW_FALSE:
+		            data->Focus = false;
+                    break;
+                default:
+		            RY_CORE_ERROR("Not expect callback cursor focus!");
+                    return;
+		        }
+		        WindowLostFocusEvent event;
+                data->EventCallback(event);
 			});
 
 
