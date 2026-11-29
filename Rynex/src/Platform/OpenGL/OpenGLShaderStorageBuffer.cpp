@@ -259,20 +259,23 @@ namespace Rynex {
 
 	void OpenGLShaderStorageBuffer::CopyMemoryData(const uint8_t* data, uint32_t byteSize)
 	{
-	    RY_CORE_WARN_IF(byteSize <= m_Data.size(), "in the past we woude not resize all the data!");
+	    const uint32_t byteSizeBuffer = m_Data.size();
+
 #ifdef RY_GRAFIC_BUFFER_COPY_MEMORY_DATA_ONLY_LARGER_DATA
-		if (m_Data.size() < byteSize)
+		if (byteSizeBuffer < byteSize)
 		{
 #else
-	    RY_CORE_WARN_IF(byteSize <= m_Data.size(), "in the past we woude not resize all the data!");
+	    RY_CORE_WARN_IF(byteSize < byteSizeBuffer, "in the past we woude not resize all the data!");
+	    if (byteSizeBuffer != byteSize)
+	    {
 #endif
 
-			m_Data.clear();
+
 			m_Data.resize(byteSize);
 			m_ByteSize = byteSize;
-#ifdef RY_GRAFIC_BUFFER_COPY_MEMORY_DATA_ONLY_LARGER_DATA
+
 		}
-#endif
+
 
 		CopyOffsetMemoryData(data, 0u, byteSize);
 	}
