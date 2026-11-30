@@ -96,3 +96,4 @@ Rynex/vendor/libpng/
 Rynex/vendor/freetype/
 
 Rynex/src/Rynex/Renderer/Tiers
+build-msvc
