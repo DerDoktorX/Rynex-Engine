@@ -104,7 +104,8 @@ namespace Rynex::Controller  {
 
             Indices GetInstance()
             {
-                return 0;
+                const Section* section = GetSection();
+                return nullptr == section || nullptr == (*section) ? 0 : 1;
             }
 
             template<size_t Index>

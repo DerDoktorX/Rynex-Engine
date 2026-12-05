@@ -535,7 +535,7 @@ namespace Rynex {
 			m_BaseInstance = 0u;
 		}
 
-	    bool IsEmpty()
+	    bool IsEmpty() const
 		{
 		    const DrawElementsIndirectCommand temp;
 		    return temp.m_BaseInstance == m_IndexCount

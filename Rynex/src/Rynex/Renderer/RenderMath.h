@@ -18,4 +18,7 @@ namespace Rynex::Math {
      * @return normale matrix
      */
     glm::mat4 CalculateNormaleMatrix(const glm::mat4& transform);
+
+    glm::vec3 CalculateDirectionVectorFromViewMatrix(const glm::mat4& viewMatrix);
+    glm::vec3 CalculateDirectionVectorFromTransformMatrix(const glm::mat4& transformMatrix);
 }

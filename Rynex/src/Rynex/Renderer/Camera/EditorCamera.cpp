@@ -224,6 +224,8 @@ namespace Rynex {
 	glm::vec3 EditorCamera::GetForwardDirection() const
 	{ 
 		glm::vec3 dirOrient = glm::rotate(GetOrientation(), glm::vec3(0.0f, 0.0f, -1.0f));
+	    glm::vec3 forward = Math::CalculateDirectionVectorFromViewMatrix(m_ViewMatrix);
+	    RY_CORE_ASSERT(forward == dirOrient, "Not froward: {} == {}", forward, dirOrient);
 		return dirOrient;
 	}
 

@@ -57,6 +57,11 @@ namespace Rynex {
             return m_Interface.HasStorage(m_Cached);
         }
 
+        DrawElementsIndirectCommand GetGeometryInfo()
+        {
+            return m_Interface.GetGeometryInfo();
+        }
+
         /**
          * upload the last submitted source data throw the Interface. Usefully if there is just overrides only the last set cache will be submitted or if there is a new section we have the last needed source data.
          */

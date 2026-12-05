@@ -180,7 +180,7 @@ namespace Rynex {
             if constexpr (BindingKind::Vertex == s_Kind && CacheBufferMode::AcquireBuffer == Mode)
             {
                 RY_CORE_ASSERT(!bufferSlot, "buffer slot is already in use!");
-                const BufferLayout& layout = source.template GetBufferLayout<Index>();
+                BufferLayout layout = source.template GetBufferLayout<Index>();
                 bufferSlot = Element{ layout, buffer };
             }
             else
@@ -434,8 +434,9 @@ namespace Rynex {
         using CommandBuild = BuildType;
         using Section = typename InterfaceType::Section;
         using Source = typename InterfaceType::Source;
-        using Indices = typename InterfaceType::Indices;
+        using Indices = typename  InterfaceType::Indices;
 
+        constexpr static uint32_t s_VertexBindingCount = CommandBuild::s_VertexBindingCount;
     };
 
 

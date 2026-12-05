@@ -57,12 +57,12 @@ namespace Rynex {
 				Ref<Texture> texture = nullptr;
 				if(!materielTextureVec.empty())
 					texture = materielTextureVec.front();
-				Ref<Shader> instenceShaderShade = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl", FileSystem::Path::Origin::Engine));
-				Ref<Shader> instenceShaderShape = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShape.glsl", FileSystem::Path::Origin::Engine));
-				Ref<Shader> instenceShaderDepth = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShadow.glsl", FileSystem::Path::Origin::Engine));
+				const Ref<Shader> instanceShaderShade = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl", FileSystem::Path::Origin::Engine));
+				const Ref<Shader> instanceShaderShape = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShape.glsl", FileSystem::Path::Origin::Engine));
+				const Ref<Shader> instanceShaderDepth = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShadow.glsl", FileSystem::Path::Origin::Engine));
 
 
-				Ref<Material> materiel = CreateRef<DefaultMaterial>(msd, texture, instenceShaderShade, instenceShaderDepth);
+				const Ref<Material> materiel = CreateRef<DefaultMaterial>(msd, texture, instanceShaderShade, instanceShaderDepth);
 				return materiel;
 			}
 
@@ -120,8 +120,7 @@ namespace Rynex {
 				
 			};
 
-			static void SetMeshBufferSetup(const Ref<VertexBuffer>& vba, Ref<IndexBuffer>& ib
-				, const std::vector<uint32_t>& indicesVec, Mesh::PerDrawObject& perDrawObject)
+			static void SetMeshBufferSetup(const Ref<VertexBuffer>& vba, Ref<IndexBuffer>& ib, const std::vector<uint32_t>& indicesVec, Mesh::PerDrawObject& perDrawObject)
 			{
 				ib = IndexBuffer::Create(
 					indicesVec.data()

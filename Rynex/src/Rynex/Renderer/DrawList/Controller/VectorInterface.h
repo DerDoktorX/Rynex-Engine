@@ -128,8 +128,6 @@ namespace Rynex {
             }(), ...);
             return fill;
 #endif
-
-
         }
 
         // clear() keeps the capacity, so a reused section does not allocate again.
@@ -183,7 +181,7 @@ namespace Rynex {
         }
 
         template<size_t Index>
-        static BufferLayout GetBufferLayout()
+        BufferLayout GetBufferLayout() const
         {
             using Policy = PolicyAt<Index>;
             return Policy::GetBufferLayout();
@@ -282,9 +280,10 @@ namespace Rynex {
         }
 
         template<size_t Index>
-        static BufferLayout GetBufferLayout()
+        BufferLayout GetBufferLayout()
         {
-            return VectorSection<Source, Policy...>::template GetBufferLayout<Index>();
+            const VectorSection<Source,Policy...>& sectionVector = this->Current();
+            return sectionVector.template GetBufferLayout<Index>();
         }
 
         template<size_t Index>

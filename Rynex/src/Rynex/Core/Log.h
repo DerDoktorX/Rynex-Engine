@@ -71,35 +71,56 @@ namespace Rynex {
 	
 
 }
-template<glm::length_t L, typename T, glm::qualifier Q>
-std::ostream& operator<<(std::ostream& os, const glm::vec<L, T, Q>& vector)
-{
-	return os << glm::to_string(vector);
-}
-
-template<glm::length_t C, glm::length_t R, typename T, glm::qualifier Q>
-std::ostream& operator<<(std::ostream& os, const glm::mat<C, R, T, Q>& matrix)
-{
-	return os << glm::to_string(matrix);
-}
-
-template<typename T, glm::qualifier Q>
-std::ostream& operator<<(std::ostream& os, glm::qua<T, Q> quaternion)
-{
-	return os << glm::to_string(quaternion);
-}
-
 
 template<>
-struct fmt::formatter<std::string_view> : fmt::formatter<const char*>
+struct fmt::formatter<glm::vec2> : fmt::formatter<std::string_view>
 {
-    context::iterator format(const std::string_view& view, fmt::format_context& ctx) const
+    context::iterator format(const glm::vec2& vec, fmt::format_context& ctx) const
     {
-        const char* viewData = view.data();
-        return fmt::formatter<const char*>::format(viewData, ctx);
+        std::string vecString = glm::to_string(vec);
+        return fmt::formatter<std::string_view>::format(vecString, ctx);
     }
 };
 
+template<>
+struct fmt::formatter<glm::vec3> : fmt::formatter<std::string_view>
+{
+    context::iterator format(const glm::vec3& vec, fmt::format_context& ctx) const
+    {
+        std::string vecString = glm::to_string(vec);
+        return fmt::formatter<std::string_view>::format(vecString, ctx);
+    }
+};
+
+template<>
+struct fmt::formatter<glm::vec4> : fmt::formatter<std::string_view>
+{
+    context::iterator format(const glm::vec4& vec, fmt::format_context& ctx) const
+    {
+        std::string vecString = glm::to_string(vec);
+        return fmt::formatter<std::string_view>::format(vecString, ctx);
+    }
+};
+
+template<>
+struct fmt::formatter<glm::mat4> : fmt::formatter<std::string_view>
+{
+    context::iterator format(const glm::mat4& vec, fmt::format_context& ctx) const
+    {
+        std::string vecString = glm::to_string(vec);
+        return fmt::formatter<std::string_view>::format(vecString, ctx);
+    }
+};
+
+template<>
+struct fmt::formatter<glm::mat3> : fmt::formatter<std::string_view>
+{
+    context::iterator format(const glm::mat3& vec, fmt::format_context& ctx) const
+    {
+        std::string vecString = glm::to_string(vec);
+        return fmt::formatter<std::string_view>::format(vecString, ctx);
+    }
+};
 template<>
 struct fmt::formatter<Rynex::UUID> : fmt::formatter<uint64_t>
 {

@@ -162,14 +162,30 @@ namespace Rynex::Controller {
 
             }
 
+            DrawElementsIndirectCommand GetGeometryInfo()
+            {
+                Ref<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, 0>();
+                Ref<IndexBuffer> indexBuffer = GetBuffer<IndexBuffer, 0>();
+                constexpr uint32_t firstIndex = 0u;
+                constexpr uint32_t instancesCount = 0u;
+                constexpr uint32_t baseVertex = 0u;
+                return DrawElementsIndirectCommand{
+                    indexBuffer->GetCount()
+                    , instancesCount
+                    , firstIndex
+                    , baseVertex
+                    , vertexBuffer->GetVertexCount()
+                };
+            }
 
             Indices GetInstance()
             {
-                return 0;
+                const Section* section = GetSection();
+                return nullptr == section || nullptr == (*section) ? 0 : 1;
             }
 
             template<size_t Index>
-            BufferLayout GetBufferLayout()
+            BufferLayout GetBufferLayout() const
             {
                 const Ref<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, Index>();
                 const BufferLayout& bufferLayout = vertexBuffer->GetLayout();
@@ -205,7 +221,7 @@ namespace Rynex::Controller {
             , BindingIndex<CacheBufferMode::None, 0ull>
         >;
 
-        using DefaultCommand = ControlDescriptor<Interface, Build>;
+        using DefaultController = ControlDescriptor<Interface, Build>;
 #endif
 
 

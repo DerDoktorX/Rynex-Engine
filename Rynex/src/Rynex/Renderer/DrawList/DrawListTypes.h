@@ -72,8 +72,23 @@ namespace Rynex {
 
     struct GeometryCommandInfo
     {
-        uint32_t m_IndexCount = 0u;
-        uint32_t m_InstanceCount = 0u;
+        uint32_t m_VertexCount;
+        uint32_t m_IndexCount;
+        uint32_t m_InstanceCount;
+
+        GeometryCommandInfo()
+            : m_IndexCount(0u)
+            , m_InstanceCount(0u)
+        {}
+        GeometryCommandInfo(const GeometryCommandInfo&) = default;
+        explicit GeometryCommandInfo(const uint32_t indexCount)
+            : m_IndexCount(indexCount)
+            , m_InstanceCount(0u)
+        {}
+        GeometryCommandInfo(const uint32_t indexCount, const uint32_t instanceCount)
+            : m_IndexCount(indexCount)
+            , m_InstanceCount(instanceCount)
+        {}
     };
 
     // True when no bit is set in more than one of the four masks.

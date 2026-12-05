@@ -106,9 +106,20 @@ namespace Rynex::Controller  {
                 || 0 != m_ParameterIndex;
             }
 
+            // empty methode because we dont need any data from Command Controller
+            void SetCommand(int geometryCommandInfo)
+            {
+            }
 
+            // empty methode because we dont need any data from Geometry Controller
+            void SetGeometry(int meshIndex)
+            {
+            }
 
-
+            // empty methode because we dont need any data from Materiel Controller
+            void SetMateriel(int materielIndex)
+            {
+            }
 
         };
 
@@ -155,7 +166,7 @@ namespace Rynex::Controller  {
         };
 
 
-
+        using VectorInterfaceType = Rynex::VectorInterface<Source, s_MaxElementCount, Policy>;
         class Interface : public VectorInterface<Source, s_MaxElementCount, Policy>
         {
         public:
@@ -184,7 +195,7 @@ namespace Rynex::Controller  {
             , BindingVertex<1ull, CacheBufferMode::AcquireBuffer, 0ull>
         >;
 
-        using DefaultCommand = ControlDescriptor<Interface, Build>;
+        using DefaultController = ControlDescriptor<Interface, Build>;
 
 
     }

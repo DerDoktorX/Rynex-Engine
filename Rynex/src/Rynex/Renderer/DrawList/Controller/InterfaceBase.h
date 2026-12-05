@@ -19,6 +19,7 @@ namespace Rynex {
         {
         }
 
+
         // methods to control sectionPtr
         void BindSection(Section* sectionPtr)
         {
@@ -31,6 +32,11 @@ namespace Rynex {
         }
 
 
+        void ClearStorage()
+        {
+            Section& section = Current();
+            section = Section{};
+        }
     protected:
         Section& Current()
         {

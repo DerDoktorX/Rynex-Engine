@@ -2,26 +2,21 @@
 // DefaultCommand created in Project Rynex-Rendering on 16/10/2026.
 #include <rypch.h>
 #include <Rynex/Renderer/DrawList/DrawListTypes.h>
-#include <Rynex/Renderer/DrawList/Contoller/CommandBuildBase.h>
-#include <Rynex/Renderer/DrawList/Contoller/InterfaceBase.h>
-#include <Rynex/Renderer/DrawList/Contoller/VectorInterface.h>
+#include <Rynex/Renderer/DrawList/Controller/CommandBuildBase.h>
+#include <Rynex/Renderer/DrawList/Controller/InterfaceBase.h>
 
 
-namespace Rynex::Control {
+namespace Rynex::Controller {
 
-    template<typename Interface, typename Source, typename CommandBuild>
-    class CommandControlImpl
-    {
-    public:
-        using Section = typename Interface::Section;
-
-    };
 
 
     namespace CommandDefault {
 
         struct SourceType
         {
+            Ref<Shader> m_Shader;
+            Ref<UniformBuffer> m_Camera;
+
             SourceType()
                 : m_Shader(nullptr)
                 , m_Camera(nullptr)
@@ -35,14 +30,24 @@ namespace Rynex::Control {
                 , m_Camera(camera)
             {}
 
-            Ref<Shader> m_Shader;
-            Ref<UniformBuffer> m_Camera;
-            SourceType operator=(const SourceType& source) = default;
-
             bool operator==(const SourceType& right) const
             {
                 return m_Shader == right.m_Shader && m_Camera == right.m_Camera;
             }
+
+            explicit operator bool() const
+            {
+                return !IsEmpty();
+            }
+
+            SourceType& operator=(const SourceType& source) = default;
+
+            bool IsEmpty() const
+            {
+                return nullptr == m_Shader || nullptr ==  m_Camera;
+            }
+
+
         };
 #if 0
         template<typename Source>
@@ -190,35 +195,39 @@ namespace Rynex::Control {
 #else
 
 
-
-
         class Interface : public InterfaceBase<DrawElementsIndirectCommand>
         {
         public:
-            using Source = GeometryCommandInfo;
 
-            SectionFill AddSection(const Source& source)
+            using Indices = int;
+            using Source = SourceType;
+
+            bool SectionFlush(DrawElementsIndirectCommand& indirectCommand, const Unit instanceCount, const Unit materielCount)
             {
+                indirectCommand.m_InstancesCount = instanceCount;
+                indirectCommand.m_BaseInstance = 0u;
                 Section& section = Current();
-
-                section.m_IndexCount = source.m_IndexCount;
-                section.m_BaseVertex = 0;
-                section.m_BaseInstance = 0u;
-                section.m_FirstIndex = 0u;
-                section.m_InstancesCount = source.m_InstanceCount;
-                return SectionFill::Full;
+                section = indirectCommand;
+                return true;
             }
 
-
-            NoIndices GetIndices() const
+            SectionFill GetSectionFill() const
             {
-                return NoIndices{};
+                const Section& section = Current();
+                return section.IsEmpty() ? SectionFill::HasRoom : SectionFill::Full;
             }
 
-            DrawSplit HasSection(const SourceType& source) const
+
+            Indices GetInstance() const
+            {
+                const Section* section = this->GetSection();
+                return nullptr == section || section->IsEmpty() ? 0 : 1;
+            }
+
+            DrawSplit HasStorage(const Source& source) const
             {
                 if(nullptr == m_GlobalCommand.m_Shader && nullptr == m_GlobalCommand.m_Camera)
-                    return DrawSplit::Same;
+                    return DrawSplit::NewDraw;
 
                 if(source.m_Shader == m_GlobalCommand.m_Shader && source.m_Camera == m_GlobalCommand.m_Camera)
                     return DrawSplit::Same;
@@ -228,7 +237,7 @@ namespace Rynex::Control {
 
             DrawSplit SetSection(const SourceType& source)
             {
-                const DrawSplit split = HasSection(source);
+                const DrawSplit split = HasStorage(source);
                 m_GlobalCommand = source;
 
                 return split;
@@ -252,6 +261,16 @@ namespace Rynex::Control {
             {
                 return this->Current();
             }
+
+            static bool IsSourceEmpty(const Source& source)
+            {
+                return source.IsEmpty();
+            }
+
+            static bool IsSourceEqual(const Source& left, const Source& right)
+            {
+                return left == right;
+            }
         private:
             SourceType m_GlobalCommand;
         };
@@ -265,7 +284,7 @@ namespace Rynex::Control {
         >;
 
 
-        using DefaultCommand = ControlDescriptor<Interface, Build>;
+        using DefaultController = ControlDescriptor<Interface, Build>;
 
 
     }

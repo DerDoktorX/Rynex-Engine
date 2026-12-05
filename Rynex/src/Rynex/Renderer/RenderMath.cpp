@@ -64,10 +64,25 @@ namespace Rynex::Math {
 		return lightProjPost * lightViewPost * cameraMatrix;
 	}
 
-    glm::mat4 Math::CalculateNormaleMatrix(const glm::mat4& transform)
+    glm::mat4 CalculateNormaleMatrix(const glm::mat4& transform)
     {
         const glm::mat4 transpose = glm::transpose(transform);
         const glm::mat4 transposeInverse = glm::inverse(transpose);
         return transposeInverse;
+    }
+
+    glm::vec3 CalculateDirectionVectorFromViewMatrix(const glm::mat4& viewMatrix)
+    {
+        glm::vec3 column2{ viewMatrix[2] };
+        const glm::vec3 forward {
+            glm::normalize(column2)
+        };
+        return forward;
+    }
+
+    glm::vec3 CalculateDirectionVectorFromTransformMatrix(const glm::mat4& transformMatrix)
+    {
+        glm::mat4 viewMatrix = glm::inverse(transformMatrix);
+        return CalculateDirectionVectorFromViewMatrix(viewMatrix);
     }
 }

@@ -119,7 +119,7 @@ namespace Rynex {
         }
 
         // Hot path: one compare, no allocation, no map, no virtual call. The geometry control is not involved.
-        void Add(const SourceInstance& instance)
+        void Add(SourceInstance& instance)
         {
             InterfaceCommand& commandInterface = m_CommandSlot.CurrentInterface();
             InterfaceGeometry& geometryInterface = m_GeometrySlot.CurrentInterface();
@@ -128,7 +128,8 @@ namespace Rynex {
             instance.SetGeometry(geometryInterface.GetInstance());
             instance.SetMateriel(materielInterface.GetInstance());
 
-            if (!m_InstanceSlot.AddOnInterface(instance))
+            // expected to call SectionHotPath bevor this methode was called.
+            if (SectionFill::Full == m_InstanceSlot.AddOnInterface(instance))
             {
                 m_Stats = DrawSplit::NewDraw;
                 SectionHotPath();
@@ -233,7 +234,7 @@ namespace Rynex {
                 break;
             }
             }
-            m_Stats = DrawSplit::Same;
+
         }
 
 
@@ -243,12 +244,15 @@ namespace Rynex {
          */
         bool FlushSection()
         {
+            if (m_InstanceSlot.IsEmpty() || m_MaterielSlot.IsEmpty() && m_GeometrySlot.IsEmpty() && m_CommandSlot.IsEmpty())
+                return true;
+
             Unit instanceCount = m_InstanceSlot.GetSectionCount();
             Unit materielCount = m_MaterielSlot.GetSectionCount();
-            GeometryCommandInfo geometryInfo = m_GeometrySlot.GetGeometryInfo();
+            DrawElementsIndirectCommand indirectCommand = m_GeometrySlot.GetGeometryInfo();
 
             InterfaceCommand& commandInterface = m_CommandSlot.CurrentInterface();
-            return commandInterface.SectionFlush(geometryInfo, instanceCount, materielCount);
+            return commandInterface.SectionFlush(indirectCommand, instanceCount, materielCount);
         }
 
         // New draw call. Fixed order: Geometry, Materiel, Instance. Every control stores its current state as the new section.
@@ -264,7 +268,6 @@ namespace Rynex {
             m_GeometrySlot.ClearSection();
             m_CommandSlot.ClearSection();
 
-            m_InstanceSlot.UploadCacheOnInterface();
             m_MaterielSlot.UploadCacheOnInterface();
             m_GeometrySlot.UploadCacheOnInterface();
 
