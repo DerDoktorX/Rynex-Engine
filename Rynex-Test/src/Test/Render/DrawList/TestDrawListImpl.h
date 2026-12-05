@@ -1,0 +1,39 @@
+#pragma once
+// TestDrawListImpl created in Project Rynex-Rendering on 05/12/2026.
+#include <Rynex/Renderer/DrawList/DrawListImpl.h>
+#include <Test/Core/TestApplicationSystem.h>
+
+#include <Rynex/Renderer/DrawList/Controller/Geometry/MeshGeometry.h>
+#include <Rynex/Renderer/DrawList/Controller/Materiel/SingleMaterial.h>
+#include <Rynex/Renderer/DrawList/Controller/Command/DefaultCommand.h>
+#include <Rynex/Renderer/DrawList/Controller/Instance/InstanceVertex.h>
+
+
+class TestDrawListImpl : public TestApplicationSystem
+{
+protected:
+
+    using InstanceControllerType    = Rynex::Controller::InstanceDefault::DefaultController;
+    using InstanceSourceType        = InstanceControllerType::Source;
+
+    using MaterialControllerType    = Rynex::Controller::MaterielDefault::DefaultController;
+    using GeometryControllerType    = Rynex::Controller::GeometryDefault::DefaultController;
+
+    using DrawCommandControllerType = Rynex::Controller::CommandDefault::DefaultController;
+    using DrawCommandSourceType     = DrawCommandControllerType::Source;
+
+    using DrawListType = Rynex::DrawListImpl<InstanceControllerType, GeometryControllerType, MaterialControllerType, DrawCommandControllerType>;
+    const Rynex::Ref<Rynex::MeshSingle>& GetMeshSingle() const;
+    const Rynex::Ref<Rynex::Material>& GetMaterialSingle() const;
+    InstanceSourceType GetSourceInstance(int entityID) const;
+    DrawCommandSourceType GetSourceDrawCommand() const;
+
+    void SetUp() override;
+    void TearDown() override;
+
+// protected member variable ----------------------------------------------------------------------------------------------
+    Rynex::Ref<Rynex::CachedBufferRegister> m_Cache;
+    Rynex::Ref<DrawListType> m_DrawList;
+    Rynex::Ref<Rynex::MeshStatic> m_MeshStatic;
+};
+

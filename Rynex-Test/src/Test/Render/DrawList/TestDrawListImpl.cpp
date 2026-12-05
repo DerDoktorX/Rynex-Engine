@@ -1,0 +1,122 @@
+#pragma once
+// TestDrawListImpl created in Project Rynex-Rendering on 05/12/2026.
+#include <rypch.h>
+#include "TestDrawListImpl.h"
+
+#include <Rynex/Asset/Base/AssetManager.h>
+#include <Rynex/Renderer/Rendering/Renderer.h>
+#include <Rynex/Scene/Components.h>
+#include <Rynex/Scene/ScenenCamera.h>
+
+void TestDrawListImpl::SetUp()
+{
+    TestApplicationSystem::SetUp();
+    constexpr size_t byteSize = 1E9; // 1 gigabyte = 1 * 10^9
+
+    m_Cache = Rynex::CreateRef<Rynex::CachedBufferRegister>();
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(byteSize);
+    m_Cache->SetFrame(0);
+
+    Rynex::FileSystem::Path pathMesh("Engine-Resources/Editor-Assets/Models/Cube.rystmesh");
+    m_MeshStatic = Rynex::AssetManager::GetAsset<Rynex::MeshStatic>(pathMesh);
+    m_DrawList = Rynex::CreateRef<DrawListType>();
+}
+
+void TestDrawListImpl::TearDown()
+{
+    RY_DESTROY_REF(m_MeshStatic);
+    RY_DESTROY_REF(m_DrawList);
+    RY_DESTROY_REF(m_Cache);
+    TestApplicationSystem::TearDown();
+}
+
+const Rynex::Ref<Rynex::MeshSingle>& TestDrawListImpl::GetMeshSingle() const
+{
+    const uint32_t count = m_MeshStatic->GetSingleMeshObjectCount();
+    EXPECT_EQ(1u, count);
+    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = m_MeshStatic->GetSingleObjectData(0);
+    const Rynex::Ref<Rynex::MeshSingle>& meshSingle = singleObjectMeshData.m_MeshSingle;
+    EXPECT_NE(nullptr, meshSingle);
+    return meshSingle;
+}
+
+const Rynex::Ref<Rynex::Material>& TestDrawListImpl::GetMaterialSingle() const
+{
+    const uint32_t count = m_MeshStatic->GetSingleMeshObjectCount();
+    EXPECT_EQ(1u, count);
+    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = m_MeshStatic->GetSingleObjectData(0);
+    const Rynex::Ref<Rynex::Material>& materiel = singleObjectMeshData.m_Material;
+    EXPECT_NE(nullptr, materiel);
+    return materiel;
+}
+
+TestDrawListImpl::InstanceSourceType TestDrawListImpl::GetSourceInstance(int entityID) const
+{
+    InstanceSourceType source{
+        glm::mat4{ 1.0f }, entityID, 0, 0, 0
+    };
+    return source;
+}
+
+TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand() const
+{
+    constexpr float verticalFov = 0.75f;
+    constexpr float nearClip = 0.125f;
+    constexpr float farClip = 100.0f;
+    constexpr glm::vec3 position = glm::vec3{ 0.0f, 0.0f, 0.0f };
+    Rynex::SceneCamera sceneCamera{};
+    sceneCamera.SetPerspective(verticalFov, nearClip, farClip);
+    const glm::mat4 projectionMatrix = sceneCamera.GetProjection();
+
+    const glm::mat4 modelMatrix = Rynex::TransformComponent{ position }.GetTransform();
+    const glm::mat4 viewMatrix = glm::inverse(modelMatrix);
+    const glm::mat4 viewProjectionMatrix = projectionMatrix * viewMatrix;
+    const glm::vec4 forward = glm::vec4{ Rynex::Math::CalculateDirectionVectorFromViewMatrix(viewMatrix), 0.0f };
+    const glm::vec4& positone = modelMatrix[3];
+    Rynex::CameraPackege packege{
+        viewMatrix,
+        projectionMatrix,
+        viewProjectionMatrix,
+        positone,
+        forward
+    };
+    Rynex::BufferLayout layout{
+        {
+            Rynex::BufferElement{ Rynex::SDT::Float4x4,"viewMatrix" },
+             Rynex::BufferElement{ Rynex::SDT::Float4x4,"projectionMatrix" },
+             Rynex::BufferElement{ Rynex::SDT::Float4x4,"viewProjectionMatrix" },
+             Rynex::BufferElement{ Rynex::SDT::Float4x4,"forward" },
+        }
+    };
+
+    Rynex::Ref<Rynex::UniformBuffer> uniformBuffer = Rynex::UniformBuffer::Create(
+        &packege,
+        sizeof(packege),
+        layout,
+        Rynex::BufferFlag::BufferFlagBit::Dynamic
+    );
+    const Rynex::FileSystem::Path shaderPath{ "Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl", Rynex::FileSystem::Path::Origin::Engine};
+    const Rynex::Ref<Rynex::Shader> instanceShaderShade = Rynex::AssetManager::GetAsset<Rynex::Shader>(shaderPath);
+
+    DrawCommandSourceType source{
+        uniformBuffer,
+        instanceShaderShade
+    };
+    return source;
+}
+
+TEST_F(TestDrawListImpl, AddToList)
+{
+    DrawCommandSourceType commandSource = GetSourceDrawCommand();
+    m_DrawList->SetTemplate(commandSource);
+
+    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
+    m_DrawList->SetGeometry(meshStatic);
+
+    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
+    m_DrawList->SetMateriel(materiel);
+
+    m_DrawList->SectionHotPath();
+    InstanceSourceType instanceSource = GetSourceInstance(2);
+    m_DrawList->Add(instanceSource);
+}
