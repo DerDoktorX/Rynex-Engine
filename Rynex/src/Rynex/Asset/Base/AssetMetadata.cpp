@@ -6,14 +6,10 @@ namespace Rynex {
 
 	void AssetMetadata::SetFilePath(const std::filesystem::path& path)
 	{
-
 		const FileSystem::Path fileSystemPath = FileSystem::Path(m_AbsolutePath);
 		m_RelativePath = fileSystemPath.GetRelativePath();
 		m_AbsolutePath = fileSystemPath.GetAbsolutePath();
 		m_PathMarker = fileSystemPath.GetMarkedPathString();
-
-
-		
 
 		SetDisc(true);
 	}

@@ -31,10 +31,10 @@ namespace Rynex {
 		RecalculateProjection();
 	}
 
-	void SceneCamera::SetPerspective(float verticleFOV, float nearClip, float farClip)
+	void SceneCamera::SetPerspective(float verticalFov, float nearClip, float farClip)
 	{
 		m_ProjectionType = ProjectionType::Perspective;
-		m_PerspectiveFOV = verticleFOV;
+		m_PerspectiveFOV = verticalFov;
 		m_PerspectiveNear = nearClip;
 		m_PerspectiveFar = farClip;
 
@@ -226,12 +226,12 @@ namespace Rynex {
 		else
 		{
 			float orthoLeft = -m_OrthographicSize * m_AspectRotation * 0.5f;
-			float orthoRigth = m_OrthographicSize * m_AspectRotation * 0.5f;
+			float orthoRight = m_OrthographicSize * m_AspectRotation * 0.5f;
 			float orthoBottem = -m_OrthographicSize * 0.5f;
 			float orthoTop = m_OrthographicSize * 0.5f;
 
 			m_Projection = glm::ortho(
-				orthoLeft, orthoRigth,
+				orthoLeft, orthoRight,
 				orthoBottem, orthoTop,
 				m_OrthographicNear, m_OrthographicFar
 			);

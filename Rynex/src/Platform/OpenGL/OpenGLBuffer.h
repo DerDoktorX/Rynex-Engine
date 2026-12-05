@@ -50,7 +50,7 @@ namespace Rynex {
 		virtual const std::vector<uint8_t>& GetBufferData() const override;
 		virtual void FreeCpuBufferData() override;
 	    virtual void LoadDataFromGpuToCpu() override;
-		virtual uint32_t GetVertexCount()const override;
+		virtual uint32_t GetVertexCount() const override;
 		virtual const BufferLayout& GetLayout() const override { return m_Layout; }
 		virtual void SetLayout(const BufferLayout& layout) override { m_Layout = layout; }
 		

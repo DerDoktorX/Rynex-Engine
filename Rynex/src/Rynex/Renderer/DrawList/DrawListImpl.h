@@ -42,8 +42,8 @@ namespace Rynex {
         using Unit = uint32_t;
 
     // --- public static variables -------------------------------------------------------------------------------------
-        static constexpr uint32_t s_VertexBufferCount = GeometryControl::s_VertexBufferCount + MaterielControl::s_VertexBufferCount + InstanceControl::s_VertexBufferCount + CommandControl::s_VertexBufferCount;
-        using VertexElementArray = std::array<VertexArray::VertexElements, s_VertexBufferCount>;
+        static constexpr uint32_t s_VertexBindingCount = GeometryControl::s_VertexBindingCount + MaterielControl::s_VertexBindingCount + InstanceControl::s_VertexBindingCount + CommandControl::s_VertexBindingCount;
+        using VertexElementArray = std::array<VertexArray::VertexElements,s_VertexBindingCount>;
 
         static constexpr uint32_t s_MinimumGpuFiledByteCount = 4u; // no 1 byte filed like bool are allowed bool values can be used in a int. Expect 1 byte has 8 bit.
         static constexpr bool s_MaterielIndicesFieldEnabled = s_MinimumGpuFiledByteCount < sizeof(IndicesMateriel);
@@ -55,6 +55,7 @@ namespace Rynex {
             , m_CommandSlot()
             , m_Stats(DrawSplit::Same)
         {
+
         }
 
         ~DrawListImpl()
@@ -171,7 +172,7 @@ namespace Rynex {
             m_MaterielSlot.Clear();
             m_GeometrySlot.Clear();
             m_CommandSlot.Clear();
-            m_Stats = DrawSplit::Same;
+            m_Stats = DrawSplit::NewDraw;
         }
 
         // One ShaderDrawResource per chunk is appended to out. No cutting here, the chunks already exist.
@@ -286,7 +287,7 @@ namespace Rynex {
             BuildMateriel buildMateriel = m_MaterielSlot.CreateBuild(drawResource,bufferRegister);
             BuildInstance buildInstance = m_InstanceSlot.CreateBuild(drawResource,bufferRegister);
 
-            if constexpr (0u < s_VertexBufferCount)
+            if constexpr (0u < s_VertexBindingCount)
                 drawResource.m_VAO = CollectVertexBuffer(buildCommand, buildGeometry, buildMateriel, buildInstance, bufferRegister);
 
             CommandSlot::BindCommand(buildCommand);

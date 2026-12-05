@@ -142,7 +142,7 @@ namespace Rynex::Controller  {
             , BindingRenderMode<0ull>
         >;
 
-        using DefaultCommand = ControlDescriptor<Interface, Build>;
+        using DefaultController = ControlDescriptor<Interface, Build>;
 
 #endif
 

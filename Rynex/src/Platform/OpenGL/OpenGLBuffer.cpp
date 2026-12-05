@@ -201,7 +201,7 @@ namespace Rynex {
 
     uint32_t OpenGLVertexBuffer::GetVertexCount() const
 	{
-		uint32_t size = m_Buffer.GetByteSize() / m_Layout.GetStride();
+		const uint32_t size = m_Buffer.GetByteSize() / m_Layout.GetStride();
 		return size;
 	}
 

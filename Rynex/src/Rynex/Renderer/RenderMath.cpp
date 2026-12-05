@@ -5,8 +5,8 @@
 #include <array>
 #include <glm/gtx/transform.hpp>
 
-namespace Rynex {
-    glm::mat4 computePSMMatrix(const glm::mat4& cameraView, const glm::mat4& cameraProjection, const glm::vec3& lightDirWorld)
+namespace Rynex::Math {
+    glm::mat4 ComputePSMMatrix(const glm::mat4& cameraView, const glm::mat4& cameraProjection, const glm::vec3& lightDirWorld)
     {
         // 1. Matrix for world -> post-perspectivistic room
         glm::mat4 cameraMatrix = cameraProjection * cameraView;

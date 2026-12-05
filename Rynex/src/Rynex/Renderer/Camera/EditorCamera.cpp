@@ -231,8 +231,8 @@ namespace Rynex {
 	{
 
 		glm::vec3 focusPointOffset = GetForwardDirection() * m_Distance;
-		glm::vec3 camerPostion = m_FocalPoint - focusPointOffset;
-		return camerPostion;
+		glm::vec3 cameraPosition = m_FocalPoint - focusPointOffset;
+		return cameraPosition;
 	}
 
 	glm::quat EditorCamera::GetOrientation() const

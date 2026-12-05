@@ -286,8 +286,8 @@ namespace Rynex {
 
 	void OpenGLShaderStorageBuffer::CopyOffsetMemoryData(const uint8_t* dataPtr, uint32_t offset, uint32_t size)
 	{
-		uint32_t expextSize = offset + size;
-		RY_CORE_ASSERT(expextSize <= m_ByteSize);
+		uint32_t expectSize = offset + size;
+		RY_CORE_ASSERT(expectSize <= m_ByteSize);
 	    RY_CORE_ASSERT(m_ByteSize == m_Data.size(), "cpu memory size mismatch!");
 		if (nullptr == dataPtr)
 			return;
