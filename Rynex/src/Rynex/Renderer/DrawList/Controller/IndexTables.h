@@ -1,6 +1,5 @@
 #pragma once
 // IndexTables created in Project Rynex-Rendering on 11/11/2026.
-
 #include <rypch.h>
 #include <Rynex/Renderer/DrawList/DrawListTypes.h>
 

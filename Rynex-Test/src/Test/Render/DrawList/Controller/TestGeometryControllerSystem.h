@@ -1,10 +1,10 @@
-// TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #pragma once
+// TestGeometryControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #include <Test/Core/TestApplicationSystem.h>
 
 #include <Rynex/Renderer/CachedRegister/CachedBufferRegister.h>
 #include <Rynex/Renderer/DrawList/ControlSlot.h>
-#include <Rynex/Renderer/DrawList/Contoller/Geomtry/MeshGeometry.h>
+#include <Rynex/Renderer/DrawList/Controller/Geometry/MeshGeometry.h>
 
 
 
@@ -14,10 +14,10 @@
 class TestGeometryControllerSystem : public TestApplicationSystem
 {
 protected:
-    using InterfaceGeometryType = Rynex::Control::GeometryDefault::Interface;
-    using BuildGeometryType = Rynex::Control::GeometryDefault::Build;
-    using ControllerGeometryType = Rynex::ControlDescriptor<InterfaceGeometryType, BuildGeometryType>;
-    using ControlSlotGeometryType = Rynex::ControlSlot<ControllerGeometryType>;
+    using InterfaceGeometryType     = Rynex::Controller::GeometryDefault::Interface;
+    using BuildGeometryType         = Rynex::Controller::GeometryDefault::Build;
+    using ControllerGeometryType    = Rynex::ControlDescriptor<InterfaceGeometryType, BuildGeometryType>;
+    using ControlSlotGeometryType   = Rynex::ControlSlot<ControllerGeometryType>;
 
     void SetUp() override;
     void TearDown() override;

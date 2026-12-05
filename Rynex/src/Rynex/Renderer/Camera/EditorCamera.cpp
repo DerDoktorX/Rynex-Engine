@@ -6,9 +6,9 @@
 #include <Rynex/Core/KeyCodes.h>
 #include <Rynex/Core/MouseCodes.h>
 
-#include <glfw/glfw3.h>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
+#include <Rynex/Renderer/RenderMath.h>
 
 namespace Rynex {
 

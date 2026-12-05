@@ -1,18 +1,18 @@
-// TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #pragma once
+// TestMaterielControllerSystem created in Project Rynex-Rendering on 14/11/2026.
 #include <Test/Core/TestApplicationSystem.h>
 
 #include <Rynex/Renderer/CachedRegister/CachedBufferRegister.h>
 #include <Rynex/Renderer/DrawList/ControlSlot.h>
-#include <Rynex/Renderer/DrawList/Contoller/Materiel/SingleMaterial.h>
+#include <Rynex/Renderer/DrawList/Controller/Materiel/SingleMaterial.h>
 
 
 
 class TestMaterielControllerSystem : public TestApplicationSystem
 {
 protected:
-    using InterfaceMaterialType     = Rynex::Control::MaterielDefault::Interface;
-    using BuildMaterialType         = Rynex::Control::MaterielDefault::Build;
+    using InterfaceMaterialType     = Rynex::Controller::MaterielDefault::Interface;
+    using BuildMaterialType         = Rynex::Controller::MaterielDefault::Build;
     using ControllerMaterialType    = Rynex::ControlDescriptor<InterfaceMaterialType, BuildMaterialType>;
     using ControlSlotMaterialType   = Rynex::ControlSlot<ControllerMaterialType>;
 

@@ -1,13 +1,13 @@
 #pragma once
 // SingleMaterial created in Project Rynex-Rendering on 09/10/2026.
 #include <rypch.h>
-#include <Rynex/Renderer/DrawList/Contoller/CommandBuildBase.h>
-#include <Rynex/Renderer/DrawList/Contoller/InterfaceBase.h>
-#include <Rynex/Renderer/DrawList/Contoller/IndexTables.h>
+#include <Rynex/Renderer/DrawList/Controller/CommandBuildBase.h>
+#include <Rynex/Renderer/DrawList/Controller/InterfaceBase.h>
+#include <Rynex/Renderer/DrawList/Controller/IndexTables.h>
 #include <Rynex/Renderer/Materials/Material.h>
 
 
-namespace Rynex::Control  {
+namespace Rynex::Controller  {
 
 
 

@@ -1,9 +1,9 @@
-// TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
+// TestMaterielControllerSystem created in Project Rynex-Rendering on 14/11/2026.
 #include <rypch.h>
-#include "../TestMaterielControllerSystem.h"
+#include "TestMaterielControllerSystem.h"
 
 #include <Rynex/Asset/Base/AssetManager.h>
-#include <Rynex/Renderer/DrawList/Contoller/Geomtry/MeshGeometry.h>
+#include <Rynex/Renderer/DrawList/Controller/Geometry/MeshGeometry.h>
 
 
 void TestMaterielControllerSystem::SetUp()

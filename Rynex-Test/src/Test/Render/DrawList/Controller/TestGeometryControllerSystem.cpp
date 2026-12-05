@@ -1,10 +1,10 @@
 #pragma once
-// TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
+// TestGeometryControllerSystem created in Project Rynex-Rendering on 13/11/2026.
 #include <rypch.h>
-#include "../TestGeometryControllerSystem.h"
+#include "TestGeometryControllerSystem.h"
 
 #include <Rynex/Asset/Base/AssetManager.h>
-#include <Rynex/Renderer/DrawList/Contoller/Geomtry/MeshGeometry.h>
+#include <Rynex/Renderer/DrawList/Controller/Geometry/MeshGeometry.h>
 
 
 void TestGeometryControllerSystem::SetUp()
@@ -18,7 +18,6 @@ void TestGeometryControllerSystem::SetUp()
 
     Rynex::FileSystem::Path pathMesh("Engine-Resources/Editor-Assets/Models/Cube.rystmesh");
     m_MeshStatic = Rynex::AssetManager::GetAsset<Rynex::MeshStatic>(pathMesh);
-
 }
 
 void TestGeometryControllerSystem::TearDown()
@@ -60,8 +59,6 @@ TEST_F(TestGeometryControllerSystem, BasicCompile)
     static_assert(std::is_same_v<ControlSlotGeometryType::Source, InterfaceGeometryType::Source>, "Source from ControlSlot is not expected Type.");
     static_assert(std::is_same_v<ControlSlotGeometryType::Interface, InterfaceGeometryType>, "Interface from ControlSlot is not expected Type.");
     static_assert(std::is_same_v<ControlSlotGeometryType::Build, BuildGeometryType>, "Build from ControlSlot is not expected Type.");
-
-
 }
 
 

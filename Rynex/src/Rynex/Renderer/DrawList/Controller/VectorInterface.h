@@ -1,14 +1,10 @@
 #pragma once
 #include <rypch.h>
 #include <Rynex/Renderer/DrawList/DrawListTypes.h>
-#include <Rynex/Renderer/DrawList/Contoller/InterfaceBase.h>
-#include <Rynex/Renderer/DrawList/Contoller/Instance/InstanceVertex.h>
+#include <Rynex/Renderer/DrawList/Controller/InterfaceBase.h>
 
 
 namespace Rynex {
-
-
-
 
 #if 0
     template<typename PolicyType>

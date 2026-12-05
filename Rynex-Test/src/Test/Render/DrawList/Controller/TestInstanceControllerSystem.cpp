@@ -1,10 +1,10 @@
 #pragma once
-// TestControllerSystem created in Project Rynex-Rendering on 13/11/2026.
+// TestInstanceControllerSystem created in Project Rynex-Rendering on 22/11/2026.
 #include <rypch.h>
-#include "../TestInstanceControllerSystem.h"
+#include "TestInstanceControllerSystem.h"
 
 #include <Rynex/Asset/Base/AssetManager.h>
-#include <Rynex/Renderer/DrawList/Contoller/Geomtry/MeshGeometry.h>
+#include <Rynex/Renderer/DrawList/Controller/Geometry/MeshGeometry.h>
 
 
 TestInstanceControllerSystem::SourceInstanceType TestInstanceControllerSystem::GetSourceInstance(int entityID)
@@ -41,8 +41,8 @@ TEST_F(TestInstanceControllerSystem, BasicCompile)
 {
     InterfaceInstanceType geometryInterface;
 
-    static_assert(std::is_same_v<InterfaceInstanceType::Source, Rynex::Control::InstanceDefault::Source>, "Source from Interface is not expected Type.");
-    static_assert(std::is_same_v<InterfaceInstanceType::Section, Rynex::VectorSection<InterfaceInstanceType::Source, Rynex::Control::InstanceDefault::Policy>>, "Section from Interface is not expected Type.");
+    static_assert(std::is_same_v<InterfaceInstanceType::Source, Rynex::Controller::InstanceDefault::Source>, "Source from Interface is not expected Type.");
+    static_assert(std::is_same_v<InterfaceInstanceType::Section, Rynex::VectorSection<InterfaceInstanceType::Source, Rynex::Controller::InstanceDefault::Policy>>, "Section from Interface is not expected Type.");
     static_assert(std::is_same_v<InterfaceInstanceType::Indices, int>, "Indices from Interface is not expected Type.");
 
     Rynex::ShaderDrawResource drawResource;
