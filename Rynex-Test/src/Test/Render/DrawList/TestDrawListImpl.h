@@ -12,7 +12,6 @@
 class TestDrawListImpl : public TestApplicationSystem
 {
 protected:
-
     using InstanceControllerType    = Rynex::Controller::InstanceDefault::DefaultController;
     using InstanceSourceType        = InstanceControllerType::Source;
 

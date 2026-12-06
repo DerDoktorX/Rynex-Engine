@@ -83,9 +83,9 @@ TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand()
     Rynex::BufferLayout layout{
         {
             Rynex::BufferElement{ Rynex::SDT::Float4x4,"viewMatrix" },
-             Rynex::BufferElement{ Rynex::SDT::Float4x4,"projectionMatrix" },
-             Rynex::BufferElement{ Rynex::SDT::Float4x4,"viewProjectionMatrix" },
-             Rynex::BufferElement{ Rynex::SDT::Float4x4,"forward" },
+            Rynex::BufferElement{ Rynex::SDT::Float4x4,"projectionMatrix" },
+            Rynex::BufferElement{ Rynex::SDT::Float4x4,"viewProjectionMatrix" },
+            Rynex::BufferElement{ Rynex::SDT::Float4x4,"forward" }
         }
     };
 
@@ -105,18 +105,35 @@ TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand()
     return source;
 }
 
-TEST_F(TestDrawListImpl, AddToList)
+TEST_F(TestDrawListImpl, AddToListOne)
 {
     DrawCommandSourceType commandSource = GetSourceDrawCommand();
-    m_DrawList->SetTemplate(commandSource);
-
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetTemplate(commandSource);
+    );
     Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
-    m_DrawList->SetGeometry(meshStatic);
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetGeometry(meshStatic);
+    );
 
     Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
-    m_DrawList->SetMateriel(materiel);
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetMateriel(materiel);
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_TRUE(m_DrawList->IsEmpty());
+    );
 
-    m_DrawList->SectionHotPath();
-    InstanceSourceType instanceSource = GetSourceInstance(2);
-    m_DrawList->Add(instanceSource);
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+
+
+    EXPECT_NO_ASSERT(
+        InstanceSourceType instanceSource = GetSourceInstance(2);
+        m_DrawList->Add(instanceSource);
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_FALSE(m_DrawList->IsEmpty());
+    );
 }
