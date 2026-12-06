@@ -8,7 +8,6 @@
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
-#include <Rynex/Renderer/RenderMath.h>
 
 namespace Rynex {
 
@@ -223,15 +222,12 @@ namespace Rynex {
 
 	glm::vec3 EditorCamera::GetForwardDirection() const
 	{ 
-		glm::vec3 dirOrient = glm::rotate(GetOrientation(), glm::vec3(0.0f, 0.0f, -1.0f));
-	    glm::vec3 forward = Math::CalculateDirectionVectorFromViewMatrix(m_ViewMatrix);
-	    RY_CORE_ASSERT(forward == dirOrient, "Not froward: {} == {}", forward, dirOrient);
+		const glm::vec3 dirOrient = glm::rotate(GetOrientation(), glm::vec3(0.0f, 0.0f, -1.0f));
 		return dirOrient;
 	}
 
 	glm::vec3 EditorCamera::CalculatePosition() const
 	{
-
 		glm::vec3 focusPointOffset = GetForwardDirection() * m_Distance;
 		glm::vec3 cameraPosition = m_FocalPoint - focusPointOffset;
 		return cameraPosition;

@@ -73,10 +73,12 @@ namespace Rynex::Math {
 
     glm::vec3 CalculateDirectionVectorFromViewMatrix(const glm::mat4& viewMatrix)
     {
-        glm::vec3 column2{ viewMatrix[2] };
+        glm::vec3 column2{ viewMatrix[2]  };
+        column2 *= -1;
         const glm::vec3 forward {
             glm::normalize(column2)
         };
+
         return forward;
     }
 
