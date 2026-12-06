@@ -217,6 +217,11 @@ namespace Rynex::Controller {
                 return section.IsEmpty() ? SectionFill::HasRoom : SectionFill::Full;
             }
 
+            uint32_t GetSectionStorageCount() const
+            {
+                const Section& section = Current();
+                return section.IsEmpty() ? 0u : 1u;
+            }
 
             Indices GetInstance() const
             {

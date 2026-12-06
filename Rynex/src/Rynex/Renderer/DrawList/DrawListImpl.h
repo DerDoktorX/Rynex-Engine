@@ -136,8 +136,11 @@ namespace Rynex {
             }
         }
 
-        // Smallest count of all controls for the open (or the next) chunk. No side effect.
-        Unit GetEffectiveCount() const
+        /**
+         * get all the ControllerSlot element count.
+         * @return give the smallest controller result back.
+         */
+        Unit GetSmallestElementCount() const
         {
             const Unit geometrySectionCount = m_GeometrySlot.GetSectionCount();
             const Unit materielSectionCount = m_MaterielSlot.GetSectionCount();
@@ -149,7 +152,11 @@ namespace Rynex {
             return minCount;
         }
 
-        Unit GetCount() const
+        /**
+         * get all the ControllerSlot element count.
+         * @return give the biggest controller result back.
+         */
+        Unit GetMostElementCount() const
         {
             const Unit geometrySectionCount = m_GeometrySlot.Count();
             const Unit instanceSectionCount = m_InstanceSlot.Count();
@@ -161,9 +168,25 @@ namespace Rynex {
             return count;
         }
 
+        /**
+         *
+         * @return give the count off stored controller slots back
+         */
+        Unit GetSlotCount() const
+        {
+            const Unit instanceCount = m_InstanceSlot.Count();
+            const Unit geometryCount = m_GeometrySlot.Count();
+            const Unit materielCount = m_MaterielSlot.Count();
+            const Unit commandCount = m_CommandSlot.Count();
+            RY_CORE_ASSERT(geometryCount == instanceCount, "Not equal: ({}) ({})", geometryCount, instanceCount);
+            RY_CORE_ASSERT(materielCount == instanceCount, "Not equal: ({}) ({})", materielCount, instanceCount);
+            RY_CORE_ASSERT(commandCount == instanceCount, "Not equal: ({}) ({})", commandCount, instanceCount);
+            const Unit count = instanceCount;
+            return count;
+        }
         bool IsEmpty() const
         {
-            return 0u == GetCount();
+            return 0u == GetSlotCount();
         }
 
         // Frame reset. Controls keep their allocations, the template stays.
