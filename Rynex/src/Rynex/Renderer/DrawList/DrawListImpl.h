@@ -158,10 +158,10 @@ namespace Rynex {
          */
         Unit GetMostElementCount() const
         {
-            const Unit geometrySectionCount = m_GeometrySlot.Count();
-            const Unit instanceSectionCount = m_InstanceSlot.Count();
-            const Unit materielSectionCount = m_MaterielSlot.Count();
-            const Unit commandSectionCount = m_CommandSlot.Count();
+            const Unit geometrySectionCount = m_GeometrySlot.GetSectionCount();
+            const Unit instanceSectionCount = m_InstanceSlot.GetSectionCount();
+            const Unit materielSectionCount = m_MaterielSlot.GetSectionCount();
+            const Unit commandSectionCount = m_CommandSlot.GetSectionCount();
             const Unit commandGeometryMaxCount = std::max(geometrySectionCount, commandSectionCount);
             const Unit materielInstanceMaxCount = std::max(materielSectionCount, instanceSectionCount);
             const Unit count = std::max(commandGeometryMaxCount, materielInstanceMaxCount);
