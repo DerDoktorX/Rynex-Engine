@@ -192,3 +192,95 @@ TEST_F(TestDrawListImpl, AddToListMultyInstances)
         EXPECT_EQ(1, m_DrawList->GetSlotCount());
     );
 }
+
+TEST_F(TestDrawListImpl, AddToListMaxInstances)
+{
+    DrawCommandSourceType commandSource = GetSourceDrawCommand();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetTemplate(commandSource);
+    );
+    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetGeometry(meshStatic);
+    );
+
+    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetMateriel(materiel);
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_TRUE(m_DrawList->IsEmpty());
+    );
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_FALSE(m_DrawList->IsEmpty());
+    );
+
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount ;
+    for (int i = 0; i <  maxInstances;++i)
+    {
+
+        EXPECT_NO_ASSERT(
+           InstanceSourceType instanceSource = GetSourceInstance(i);
+           m_DrawList->Add(instanceSource);
+        );
+        EXPECT_NO_ASSERT(
+            EXPECT_FALSE(m_DrawList->IsEmpty());
+        );
+
+    }
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(2, m_DrawList->GetSlotCount());
+    );
+
+
+}
+
+TEST_F(TestDrawListImpl, AddToListDoubleAndHaflMaxInstances)
+{
+    DrawCommandSourceType commandSource = GetSourceDrawCommand();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetTemplate(commandSource);
+    );
+    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetGeometry(meshStatic);
+    );
+
+    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetMateriel(materiel);
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_TRUE(m_DrawList->IsEmpty());
+    );
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_FALSE(m_DrawList->IsEmpty());
+    );
+
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount * 2 + Rynex::Controller::InstanceDefault::s_MaxElementCount / 2;
+    for (int i = 0; i <  maxInstances;++i)
+    {
+
+        EXPECT_NO_ASSERT(
+           InstanceSourceType instanceSource = GetSourceInstance(i);
+           m_DrawList->Add(instanceSource);
+        );
+        EXPECT_NO_ASSERT(
+            EXPECT_FALSE(m_DrawList->IsEmpty());
+        );
+
+    }
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(3, m_DrawList->GetSlotCount());
+    );
+
+
+}
