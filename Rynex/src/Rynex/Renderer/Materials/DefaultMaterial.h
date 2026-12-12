@@ -42,7 +42,7 @@ namespace Rynex {
        
 
         virtual bool IsRady() const override { return nullptr != m_DefaultMap; }
-        virtual bool UpdateMaterielData() const { return m_Change; }
+        virtual bool UpdateMaterielData() const override { return m_Change; }
 
         virtual int GetShadeRenderMode() const override { return m_ShadeRenderMode; }
         virtual int GetDepthRenderMode() const override { return m_DepthRenderMode; }
