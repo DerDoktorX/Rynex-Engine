@@ -319,7 +319,7 @@ namespace Rynex {
             CommandSlot::BindCommand(buildCommand);
             GeometrySlot::BindCommand(buildGeometry);
             MaterielSlot::BindCommand(buildMateriel);
-            InstanceSlot::BindCommand(buildMateriel);
+            InstanceSlot::BindCommand(buildInstance);
         }
 
         Ref<VertexArray> CollectVertexBuffer(BuildCommand& command, BuildGeometry& geometry, BuildMateriel& material, BuildInstance& instance, CachedBufferRegister& bufferRegister)

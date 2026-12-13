@@ -284,3 +284,53 @@ TEST_F(TestDrawListImpl, AddToListDoubleAndHaflMaxInstances)
 
 
 }
+
+TEST_F(TestDrawListImpl, AddToListOneDraw)
+{
+    DrawCommandSourceType commandSource = GetSourceDrawCommand();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetTemplate(commandSource);
+    );
+    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetGeometry(meshStatic);
+    );
+
+    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetMateriel(materiel);
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_TRUE(m_DrawList->IsEmpty());
+    );
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_FALSE(m_DrawList->IsEmpty());
+    );
+
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount - 1;
+    for (int i = 0; i <  maxInstances;++i)
+    {
+
+        EXPECT_NO_ASSERT(
+           InstanceSourceType instanceSource = GetSourceInstance(i);
+           m_DrawList->Add(instanceSource);
+        );
+        EXPECT_NO_ASSERT(
+            EXPECT_FALSE(m_DrawList->IsEmpty());
+        );
+        EXPECT_NO_ASSERT(
+            EXPECT_EQ(1, m_DrawList->GetSlotCount());
+        );
+    }
+
+    std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
+    Rynex::CachedBufferRegister& cachedBufferRegister = *m_Cache;
+    EXPECT_NO_ASSERT(
+        m_DrawList->FlushCommands(shaderDrawResourceVec, cachedBufferRegister);
+    );
+
+}

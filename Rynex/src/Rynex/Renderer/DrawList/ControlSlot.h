@@ -153,8 +153,6 @@ namespace Rynex {
             return m_Interface;
         }
 
-
-
         Section& Get(const Unit index)
         {
             RY_CORE_ASSERT(index < m_Used, "Section index out of range!");
@@ -179,7 +177,6 @@ namespace Rynex {
 
         Build CreateBuild(ShaderDrawResource& draw, CachedBufferRegister& cache)
         {
-
             return Build{ cache, m_Interface, draw };
         }
 
