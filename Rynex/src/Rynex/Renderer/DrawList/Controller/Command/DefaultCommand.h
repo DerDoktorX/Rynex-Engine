@@ -261,7 +261,17 @@ namespace Rynex::Controller {
                 return m_GlobalCommand.m_Camera;
             }
 
-            const DrawElementsIndirectCommand& GetCommand() const
+            template<typename Buffer, size_t Index>
+            Ref<Buffer> GetBuffer() const
+            {
+                if constexpr (std::is_same_v<Buffer, UniformBuffer>)
+                    return GetUniformBuffer<Index>();
+                else
+                    static_assert(false, "Buffer is not expect to receive in Interface! -> only ( UniformBuffer ).");
+                return Ref<Buffer>{ nullptr };
+            }
+
+            [[nodiscard]] const DrawElementsIndirectCommand& GetCommand() const
             {
                 return this->Current();
             }
