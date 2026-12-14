@@ -325,7 +325,7 @@ namespace Rynex {
         Ref<VertexArray> CollectVertexBuffer(BuildCommand& command, BuildGeometry& geometry, BuildMateriel& material, BuildInstance& instance, CachedBufferRegister& bufferRegister)
         {
             VertexElementArray vertexElementArray;
-            Span<VertexElementArray> vertexElementSpan(vertexElementArray.data(), vertexElementArray.size());
+            Span<VertexArray::VertexElements> vertexElementSpan(vertexElementArray.data(), vertexElementArray.size());
             CommandSlot::CollectVertexBuffer(command, vertexElementSpan);
             GeometrySlot::CollectVertexBuffer(geometry, vertexElementSpan);
             MaterielSlot::CollectVertexBuffer(material, vertexElementSpan);
@@ -337,11 +337,6 @@ namespace Rynex {
         Ref<VertexArray> AcquireVertexArray(const VertexElementArray& elements, CachedBufferRegister& bufferRegister)
         {
             Ref<IndexBuffer> indexBuffer = nullptr;
-            if constexpr (0u < GeometryControl::s_IndexBufferCount)
-            {
-                InterfaceGeometry& geometryInterface = m_GeometrySlot.CurentInterface();
-                indexBuffer = geometryInterface.GetIndexBuffer(indexBuffer);
-            }
 
             const Span<const VertexArray::VertexElements> elementSpan(elements.data(), elements.size());
             auto [hash, vertexArray] = bufferRegister.AcquireUniqueVertexArray(indexBuffer, elementSpan);
