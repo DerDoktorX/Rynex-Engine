@@ -217,7 +217,8 @@ namespace Rynex {
             out.reserve(outReserve);
             for (Unit i = 0u; i < chunkCount; i++)
             {
-                SetInterfaceIndex(i);
+                if(SetInterfaceIndex(i))
+                    return;;
                 ShaderDrawResource drawResource;
                 UploadDrawList(drawResource, bufferRegister);
                 out.emplace_back(std::move(drawResource));
@@ -299,12 +300,19 @@ namespace Rynex {
         }
 
 
-        void SetInterfaceIndex(Unit index)
+        /**
+         * set foreach controller the section on index slot.
+         * @param index the section slot which eche controller should now use.
+         * @return if any off the selected interfaces is empty!
+         */
+        bool SetInterfaceIndex(Unit index)
         {
-            m_InstanceSlot.SetCurrentInterface(index);
-            m_MaterielSlot.SetCurrentInterface(index);
-            m_GeometrySlot.SetCurrentInterface(index);
-            m_CommandSlot.SetCurrentInterface(index);
+            bool isAnyEmpty = false;
+            isAnyEmpty = m_InstanceSlot.SetCurrentInterface(index) || isAnyEmpty;
+            isAnyEmpty = m_MaterielSlot.SetCurrentInterface(index) || isAnyEmpty;
+            isAnyEmpty = m_GeometrySlot.SetCurrentInterface(index) || isAnyEmpty;
+            isAnyEmpty = m_CommandSlot.SetCurrentInterface(index) || isAnyEmpty;
+            return isAnyEmpty;
         }
 
         void UploadDrawList(ShaderDrawResource& drawResource, CachedBufferRegister& bufferRegister)

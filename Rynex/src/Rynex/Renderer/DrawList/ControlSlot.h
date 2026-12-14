@@ -14,7 +14,7 @@ namespace Rynex {
     public:
         using Source = typename Control::Source;        // a memory block that stores input data.
         using Section = typename Control::Section;      // a memory block for on draw call.
-        using Interface = typename Control::Interface;  // a interface for store current section ptr and has alle methods for interact withe per Section data. (Set/Add, Capacity, HasStorage, SetSection, GetSection, IsSectionEmpty, GetStorage)
+        using Interface = typename Control::Interface;  // a interface for store current section ptr and has alle methods for interact withe per Section data. (Set/Add, Capacity, HasStorage, SetSection, GetSection, IsSectionStorageEmpty, GetStorage)
                                                         // Should have static methods that can check that Source is valid, checks for a difference between source or make it empty. (IsSourceEmpty, IsSourceEqual, {ClearSource})
         using Build = typename Control::CommandBuild;   // a interface for methods build render command. It stores the reference from the Chunk Object and from CachedBufferRegister (CollectVertexBuffer, CommandUpload)
 
@@ -134,11 +134,12 @@ namespace Rynex {
          * the interface is forced to use index of the Section. (expected use is inside)
          * @param index which Section should be used in Interface
          */
-        void SetCurrentInterface(const Unit index)
+        bool SetCurrentInterface(const Unit index)
         {
             Section& section = Get(index);
             Section* sectionPtr = std::addressof(section);
             m_Interface.BindSection(sectionPtr);
+            return m_Interface.IsSectionStorageEmpty();
         }
 
         /**

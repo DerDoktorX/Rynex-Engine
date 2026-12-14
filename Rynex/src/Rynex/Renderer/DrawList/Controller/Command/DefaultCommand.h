@@ -222,6 +222,11 @@ namespace Rynex::Controller {
                 return section.IsEmpty() ? 0u : 1u;
             }
 
+            bool IsSectionStorageEmpty() const
+            {
+                return  0u == GetSectionStorageCount();
+            }
+
             Indices GetInstance() const
             {
                 const Section* section = this->GetSection();

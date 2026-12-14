@@ -22,6 +22,7 @@ namespace Rynex {
 
     Ref<VertexBuffer> CachedBufferRegister::AcquireVertexBuffer(const Span<const Byte>& bufferData)
     {
+        RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         const uint64_t byteSize = bufferData.size();
         const StoredKey key(byteSize);
 
@@ -35,6 +36,7 @@ namespace Rynex {
 
     Ref<UniformBuffer> CachedBufferRegister::AcquireUniformBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag)
     {
+        RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         const uint64_t byteSize = bufferData.size();
         const StoredKey key(byteSize);
         Ref<UniformBuffer> buffer = AcquireStored(m_StoredUniform, key);
@@ -56,6 +58,7 @@ namespace Rynex {
 
     std::pair<Hash64, Ref<UniformBuffer>> CachedBufferRegister::AcquireUniqueUniformBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
+        RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         UniqueUniformRegister::ConstructData constructData(bufferData, layout, flag, BufferType::None);
         return AcquireUnique(m_UniqueUniform, constructData);;
     }
@@ -63,6 +66,7 @@ namespace Rynex {
 
     Ref<StorageBuffer> CachedBufferRegister::AcquireStorageBuffer(const Span<const Byte>& bufferData)
     {
+        RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         const uint64_t byteSize = bufferData.size();
         const StoredKey key(byteSize);
         Ref<StorageBuffer> buffer = AcquireStored(m_StoredStorage, key);
@@ -73,6 +77,7 @@ namespace Rynex {
 
     std::pair<Hash64, Ref<StorageBuffer>> CachedBufferRegister::AcquireUniqueStorageBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
+        RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         UniqueStorageRegister::ConstructData constructData(bufferData, layout, flag, BufferType::None);
         return AcquireUnique(m_UniqueStorage, constructData);;
     }
@@ -92,6 +97,7 @@ namespace Rynex {
 
     std::pair<Hash64, Ref<IndexBuffer>> CachedBufferRegister::AcquireUniqueIndexBuffer32(const Span<uint32_t>& bufferData, BufferFlagGPU flag)
     {
+        RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         UniqueIndexRegister32::ConstructData constructData(bufferData, BufferLayout(), flag, BufferType::None);
         return AcquireUnique(m_UniqueIndex32, constructData);;
     }

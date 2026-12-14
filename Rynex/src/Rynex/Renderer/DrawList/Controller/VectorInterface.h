@@ -144,6 +144,10 @@ namespace Rynex {
         }
 
 
+        bool IsSectionStorageEmpty() const
+        {
+            return 0u == Count();
+        }
 
         uint32_t Count() const
         {
