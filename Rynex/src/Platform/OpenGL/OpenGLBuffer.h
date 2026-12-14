@@ -33,7 +33,7 @@ namespace Rynex {
 		virtual ~OpenGLVertexBuffer();
 
 	    virtual void SetBufferFlag(BufferFlagGPU flag) override;
-		virtual bool IsTransferd() override;
+		virtual bool IsTransferred() override;
 		virtual void Bind() const override;
 		virtual void UnBind() const override;
 

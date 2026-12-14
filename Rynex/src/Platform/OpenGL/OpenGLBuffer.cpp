@@ -103,7 +103,7 @@ namespace Rynex {
 	    m_Buffer.SetBufferFlag(s_Target, typeFlag);
     }
 
-    bool OpenGLVertexBuffer::IsTransferd()
+    bool OpenGLVertexBuffer::IsTransferred()
 	{
 		RY_CORE_NOT_IMPL();
 		return false;

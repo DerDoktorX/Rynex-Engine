@@ -404,7 +404,7 @@ namespace Rynex {
 		virtual ~VertexBuffer() {}
 
 	    virtual void SetBufferFlag(BufferFlagGPU flag) = 0;
-		virtual bool IsTransferd() = 0;
+		virtual bool IsTransferred() = 0;
 		virtual void Bind() const = 0;
 		virtual void UnBind() const = 0;
 
