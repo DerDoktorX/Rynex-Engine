@@ -368,7 +368,13 @@ namespace Rynex {
         static constexpr uint64_t s_TextureSlotMask = MaskOfKind<BindingKind::Texture, Bindings...>();
         static constexpr uint64_t s_UniformSlotMask = MaskOfKind<BindingKind::Uniform, Bindings...>();
         static constexpr uint64_t s_StorageSlotMask = MaskOfKind<BindingKind::Storage, Bindings...>();
+
         static constexpr uint32_t s_VertexBindingCount = CountOfKind<BindingKind::Vertex, Bindings...>();
+        static constexpr uint32_t s_IndexBindingCount = CountOfKind<BindingKind::Index, Bindings...>();
+        static constexpr uint32_t s_TextureBindingCount = CountOfKind<BindingKind::Texture, Bindings...>();
+        static constexpr uint32_t s_UniformBindingCount = CountOfKind<BindingKind::Uniform, Bindings...>();
+        static constexpr uint32_t s_StorageBindingCount = CountOfKind<BindingKind::Storage, Bindings...>();
+        static constexpr uint32_t s_OtherBindingCount = CountOfKind<BindingKind::Storage, Bindings...>();
 
         using Interface = InterfaceType;
     // public member methods --------------------------------------------------------------------------------------------------
@@ -437,6 +443,8 @@ namespace Rynex {
         using Indices = typename  InterfaceType::Indices;
 
         constexpr static uint32_t s_VertexBindingCount = CommandBuild::s_VertexBindingCount;
+        constexpr static uint32_t s_IndexBindingCount = CommandBuild::s_IndexBindingCount;
+        constexpr static uint32_t s_BindingCount = CommandBuild::s_TextureBindingCount + CommandBuild::s_UniformBindingCount + CommandBuild::s_UniformBindingCount + CommandBuild::s_StorageBindingCount + CommandBuild::s_OtherBindingCount;
     };
 
 

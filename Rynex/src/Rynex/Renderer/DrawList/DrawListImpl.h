@@ -43,7 +43,7 @@ namespace Rynex {
 
     // --- public static variables -------------------------------------------------------------------------------------
         static constexpr uint32_t s_VertexBindingCount = GeometryControl::s_VertexBindingCount + MaterielControl::s_VertexBindingCount + InstanceControl::s_VertexBindingCount + CommandControl::s_VertexBindingCount;
-        using VertexElementArray = std::array<VertexArray::VertexElements,s_VertexBindingCount>;
+        using VertexElementArray = std::array<VertexArray::VertexElements, s_VertexBindingCount>;
 
         static constexpr uint32_t s_MinimumGpuFiledByteCount = 4u; // no 1 byte filed like bool are allowed bool values can be used in a int. Expect 1 byte has 8 bit.
         static constexpr bool s_MaterielIndicesFieldEnabled = s_MinimumGpuFiledByteCount < sizeof(IndicesMateriel);

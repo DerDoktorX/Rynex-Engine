@@ -182,7 +182,8 @@ namespace Rynex {
 
         static void CollectVertexBuffer([[maybe_unused]] Build& build, [[maybe_unused]] Span<VertexArray::VertexElements>& vertexElementsSpan)
         {
-            if constexpr (Build::s_HasVertexBuffer)
+            constexpr bool hasVertexBuffer = 0 < Control::s_BindingCount;
+            if constexpr (hasVertexBuffer)
                 build.CollectVertexBuffer(vertexElementsSpan);
         }
 
@@ -192,7 +193,8 @@ namespace Rynex {
          */
         static void BindCommand([[maybe_unused]] Build& build)
         {
-            if constexpr (Build::s_HasBindBuffers)
+            constexpr bool hasBindingSlots = 0 < Control::s_BindingCount;
+            if constexpr (hasBindingSlots)
                 build.BindCommand();
         }
     private:
