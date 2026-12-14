@@ -207,6 +207,7 @@ namespace Rynex {
             const Unit sectionCountMateriel = m_MaterielSlot.Count();
             const Unit sectionCountGeometry = m_GeometrySlot.Count();
             const Unit sectionCountCommand = m_CommandSlot.Count();
+            FlushSection();
             RY_CORE_ASSERT(sectionCountInstance == sectionCountCommand, "Command sections do not match the indices section!");
             RY_CORE_ASSERT(sectionCountInstance == sectionCountMateriel, "Geometry sections do not match the indices section!");
             RY_CORE_ASSERT(sectionCountInstance == sectionCountGeometry, "Materiel sections do not match the indices section!");
