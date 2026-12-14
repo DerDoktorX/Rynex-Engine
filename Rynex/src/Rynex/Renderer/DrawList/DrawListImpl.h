@@ -43,6 +43,7 @@ namespace Rynex {
 
     // --- public static variables -------------------------------------------------------------------------------------
         static constexpr uint32_t s_VertexBindingCount = GeometryControl::s_VertexBindingCount + MaterielControl::s_VertexBindingCount + InstanceControl::s_VertexBindingCount + CommandControl::s_VertexBindingCount;
+        static constexpr uint32_t s_IndexBindingCount = GeometryControl::s_IndexBindingCount + MaterielControl::s_IndexBindingCount + InstanceControl::s_IndexBindingCount + CommandControl::s_IndexBindingCount;
         using VertexElementArray = std::array<VertexArray::VertexElements, s_VertexBindingCount>;
 
         static constexpr uint32_t s_MinimumGpuFiledByteCount = 4u; // no 1 byte filed like bool are allowed bool values can be used in a int. Expect 1 byte has 8 bit.
@@ -330,13 +331,26 @@ namespace Rynex {
             GeometrySlot::CollectVertexBuffer(geometry, vertexElementSpan);
             MaterielSlot::CollectVertexBuffer(material, vertexElementSpan);
             InstanceSlot::CollectVertexBuffer(instance, vertexElementSpan);
-            return AcquireVertexArray(vertexElementArray, bufferRegister);
+            Ref<IndexBuffer> emptyBuffer{ nullptr};
+            Ref<IndexBuffer>* emptyBufferPtr = &emptyBuffer;
+            Span<Ref<IndexBuffer>> indexBufferSpan(emptyBufferPtr, 1);
+            if constexpr (0 < s_IndexBindingCount)
+            {
+                std::array<Ref<IndexBuffer>, s_IndexBindingCount> indexBufferArray;
+                indexBufferSpan = Span<Ref<IndexBuffer>>(indexBufferArray.data(), indexBufferArray.size());
+                CommandSlot::CollectIndexBuffer(command, indexBufferSpan);
+                GeometrySlot::CollectIndexBuffer(geometry, indexBufferSpan);
+                MaterielSlot::CollectIndexBuffer(material, indexBufferSpan);
+                InstanceSlot::CollectIndexBuffer(instance, indexBufferSpan);
+            }
+
+            return AcquireVertexArray(vertexElementArray, indexBufferSpan, bufferRegister);
         }
 
         // Only place that builds the VAO. VAO hash with per frame instance buffers.
-        Ref<VertexArray> AcquireVertexArray(const VertexElementArray& elements, CachedBufferRegister& bufferRegister)
+        Ref<VertexArray> AcquireVertexArray(const VertexElementArray& elements, const Span<Ref<IndexBuffer>>& indexBufferSpan, CachedBufferRegister& bufferRegister)
         {
-            Ref<IndexBuffer> indexBuffer = nullptr;
+            const Ref<IndexBuffer>& indexBuffer = indexBufferSpan.front();
 
             const Span<const VertexArray::VertexElements> elementSpan(elements.data(), elements.size());
             auto [hash, vertexArray] = bufferRegister.AcquireUniqueVertexArray(indexBuffer, elementSpan);
