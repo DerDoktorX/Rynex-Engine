@@ -14,7 +14,7 @@ namespace Rynex {
 		, m_Flags(flags)
 	{
 		CopyMemoryData(nullptr, byteSize);
-		InvalideData(target);
+		InvalidData(target);
 	}
 
 	OpenGLShaderStorageBuffer::OpenGLShaderStorageBuffer(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags)
@@ -24,7 +24,7 @@ namespace Rynex {
 		, m_Flags(flags)
 	{
 		CopyMemoryData(dataPtr, byteSize);
-		InvalideData(target);
+		InvalidData(target);
 	}
 
 	OpenGLShaderStorageBuffer::OpenGLShaderStorageBuffer(uint32_t target, std::vector<uint8_t>&& data, uint32_t flags)
@@ -35,7 +35,7 @@ namespace Rynex {
 	{
 		m_ByteSize = m_Data.size();
 		RY_CORE_ASSERT(0u != m_ByteSize, "Size not Set!");
-		InvalideData(target);
+		InvalidData(target);
 	}
 
 	OpenGLShaderStorageBuffer::OpenGLShaderStorageBuffer(uint32_t target, const OpenGLShaderStorageBuffer& buffer)
@@ -46,7 +46,7 @@ namespace Rynex {
 		, m_Flags(buffer.m_Flags)
 	{
 		RY_CORE_ASSERT(0u != m_ByteSize, "Size not Set!");
-		InvalideData(target);
+		InvalidData(target);
 	}
 
 
@@ -102,7 +102,7 @@ namespace Rynex {
     {
 	    DestroyID();
 	    m_Flags = flags;
-	    InvalideData(target);
+	    InvalidData(target);
     }
 
     void OpenGLShaderStorageBuffer::SetData(uint32_t target, const uint8_t* dataPtr, uint32_t offset, uint32_t byteSize)
@@ -124,14 +124,14 @@ namespace Rynex {
 	    m_Data.resize(byteSize);
 	    m_ByteSize = byteSize;
 
-	    InvalideData(target);
+	    InvalidData(target);
     }
 
     void OpenGLShaderStorageBuffer::ResizeData(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags)
     {
 	    CopyMemoryData(dataPtr, byteSize);
 	    m_Flags = flags;
-	    InvalideData(target);
+	    InvalidData(target);
     }
 
     void OpenGLShaderStorageBuffer::ResizeDataSoft(uint32_t target, uint32_t byteSize)
@@ -146,7 +146,7 @@ namespace Rynex {
 	    }
 #endif
 
-		InvalideData(target);
+		InvalidData(target);
 	}
 
 	void OpenGLShaderStorageBuffer::ResizeDataSoft(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags)
@@ -162,7 +162,7 @@ namespace Rynex {
 	    }
 	    CopyOffsetMemoryData(dataPtr, 0u, byteSize);
 #endif
-		InvalideData(target);
+		InvalidData(target);
 
 
 		GL_CHECK();
@@ -216,9 +216,9 @@ namespace Rynex {
 		RY_CORE_ASSERT(0u == m_RendererID, "Not Removed!");
 	}
 
-	void OpenGLShaderStorageBuffer::InvalideData(uint32_t target)
+	void OpenGLShaderStorageBuffer::InvalidData(uint32_t target)
 	{
-		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLShaderStorageBuffer::InvalideData, target);
+		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLShaderStorageBuffer::InvalidData, target);
 		RY_CORE_ASSERT(0u != m_ByteSize);
 
 		if(m_ByteSize != m_Data.size())

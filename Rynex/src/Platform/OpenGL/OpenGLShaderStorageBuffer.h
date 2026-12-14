@@ -50,7 +50,7 @@ namespace Rynex {
     private:
 		void CreateID(uint32_t target);
 		void DestroyID();
-		void InvalideData(uint32_t target);
+		void InvalidData(uint32_t target);
 
 		void AddCopyMemoryData(const uint8_t* dataPtr, uint32_t sibyteSizeze);
 		void CopyMemoryData(const uint8_t* dataPtr, uint32_t sibyteSizeze);
