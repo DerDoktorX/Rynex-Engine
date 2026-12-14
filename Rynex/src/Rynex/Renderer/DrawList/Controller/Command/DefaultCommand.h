@@ -198,7 +198,6 @@ namespace Rynex::Controller {
         class Interface : public InterfaceBase<DrawElementsIndirectCommand>
         {
         public:
-
             using Indices = int;
             using Source = SourceType;
 
@@ -283,7 +282,8 @@ namespace Rynex::Controller {
 #endif
 
         using Build = DeclaredBuild<
-            BindingSingleCommand
+            Interface
+            , BindingSingleCommand
             , BindingUniform<0, CacheBufferMode::None, 0>
             , BindingShader<0u>
         >;
