@@ -329,8 +329,21 @@ TEST_F(TestDrawListImpl, AddToListOneDraw)
 
     std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
     Rynex::CachedBufferRegister& cachedBufferRegister = *m_Cache;
+
+    EXPECT_NO_ASSERT(
+        EXPECT_TRUE(shaderDrawResourceVec.empty());
+    );
+
     EXPECT_NO_ASSERT(
         m_DrawList->FlushCommands(shaderDrawResourceVec, cachedBufferRegister);
     );
-
+    EXPECT_NO_ASSERT(
+        EXPECT_FALSE(m_DrawList->IsEmpty());
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_FALSE(shaderDrawResourceVec.empty());
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(1,shaderDrawResourceVec.size());
+    );
 }
