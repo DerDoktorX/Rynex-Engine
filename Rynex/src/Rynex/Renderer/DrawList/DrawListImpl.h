@@ -218,7 +218,7 @@ namespace Rynex {
             for (Unit i = 0u; i < chunkCount; i++)
             {
                 if(SetInterfaceIndex(i))
-                    return;;
+                    return;
                 ShaderDrawResource drawResource;
                 UploadDrawList(drawResource, bufferRegister);
                 out.emplace_back(std::move(drawResource));

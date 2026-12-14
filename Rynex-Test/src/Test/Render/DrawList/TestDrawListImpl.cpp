@@ -312,7 +312,7 @@ TEST_F(TestDrawListImpl, AddToListOneDraw)
     );
 
     constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount - 1;
-    for (int i = 0; i <  maxInstances;++i)
+    for (int i = 0; i < maxInstances;++i)
     {
 
         EXPECT_NO_ASSERT(
