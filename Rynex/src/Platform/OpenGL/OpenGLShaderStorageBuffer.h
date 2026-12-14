@@ -38,8 +38,8 @@ namespace Rynex {
 		uint32_t GetRenderID() const { return m_RendererID; }
 		uint32_t GetFlags() const { return m_Flags; }
 
-		bool IsTransfered();
-		void SetupFance();
+		bool IsTransferred();
+		void SetupFence();
 
 		std::vector<uint8_t>& GetData() { return m_Data; }
 		const std::vector<uint8_t>& GetData() const { return m_Data; }
@@ -52,12 +52,12 @@ namespace Rynex {
 		void DestroyID();
 		void InvalidData(uint32_t target);
 
-		void AddCopyMemoryData(const uint8_t* dataPtr, uint32_t sibyteSizeze);
-		void CopyMemoryData(const uint8_t* dataPtr, uint32_t sibyteSizeze);
-		void CopyOffsetMemoryData(const uint8_t* dataPtr, uint32_t offset, uint32_t sizbyteSizee);
+		void AddCopyMemoryData(const uint8_t* dataPtr, uint32_t byteSize);
+		void CopyMemoryData(const uint8_t* dataPtr, uint32_t byteSize);
+		void CopyOffsetMemoryData(const uint8_t* dataPtr, uint32_t offset, uint32_t byteSize);
 	private:
 		std::vector<uint8_t> m_Data;
-		OpenGLFence m_FanceObject;
+		OpenGLFence m_FenceObject;
 
 		uint32_t m_RendererID;
 		uint32_t m_ByteSize;

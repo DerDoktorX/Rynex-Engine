@@ -17,7 +17,7 @@ namespace Rynex {
 
 	    virtual void SetBufferFlag(BufferFlagGPU flag) override;
 	    virtual void SetBufferFlag(BufferType bufferType, BufferFlagGPU flag) override;
-		virtual bool IsTransferd() override;
+		virtual bool IsTransferred() override;
 		virtual void Bind(uint32_t slot = 0) override;
 		virtual void UnBind(uint32_t slot) override;
 		virtual void ActivateTextures() override;

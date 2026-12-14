@@ -444,7 +444,7 @@ namespace Rynex {
 		virtual uint32_t GetCount() const = 0;
 
 	    virtual void SetBufferFlag(BufferFlagGPU flag) = 0;
-		virtual bool IsTransferd() = 0;
+		virtual bool IsTransferred() = 0;
 		virtual void Bind() const = 0;
 		virtual void UnBind() const = 0;
 		
@@ -484,7 +484,7 @@ namespace Rynex {
 
 	    virtual void SetBufferFlag(BufferFlagGPU flag) = 0;
 	    virtual void SetBufferFlag(BufferType bufferType, BufferFlagGPU flag) = 0;
-		virtual bool IsTransferd() = 0;
+		virtual bool IsTransferred() = 0;
 		virtual void Bind(uint32_t slot = 0) = 0;
 		virtual void UnBind(uint32_t slot) = 0;
 
@@ -570,7 +570,7 @@ namespace Rynex {
 		virtual ~IndirectBuffer() {}
 
         virtual void SetBufferFlag(BufferFlagGPU flag) = 0;
-		virtual bool IsTransferd() = 0;
+		virtual bool IsTransferred() = 0;
 		virtual void Bind() const = 0;
 		virtual void UnBind() const = 0;
 
@@ -600,7 +600,7 @@ namespace Rynex {
 		virtual const BufferLayout& GetLayout() const = 0;
 		virtual void SetLayout(const BufferLayout& layout) = 0;
 	    virtual void SetBufferFlag(BufferFlagGPU flag) = 0;
-		virtual bool IsTransferd() = 0;
+		virtual bool IsTransferred() = 0;
 		virtual void Bind(uint32_t slot = 15) = 0;
 		virtual void UnBind(uint32_t slot) = 0;
 

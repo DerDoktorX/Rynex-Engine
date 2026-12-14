@@ -57,8 +57,8 @@ namespace Rynex {
 
 
 		void SetupFence();
-		bool WaitForTransfered(uint64_t timeout = 0u, bool flush = false) const;
-		bool IsTransfered();
+		bool WaitForTransferred(uint64_t timeout = 0u, bool flush = false) const;
+		bool IsTransferred() const;
 		const GLsync& GetFence() const { return m_Fence; };
 		int64_t StoppThreadUntlieLoded();
 		void DestroyID();

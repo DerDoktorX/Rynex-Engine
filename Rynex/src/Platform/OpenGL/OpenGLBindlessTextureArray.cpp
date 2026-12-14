@@ -60,9 +60,9 @@ namespace Rynex {
 	    SetBufferFlag(flag);
     }
 
-    bool OpenGLBindlessTextureArray::IsTransferd()
+    bool OpenGLBindlessTextureArray::IsTransferred()
 	{
-		return m_Buffer.IsTransfered();
+		return m_Buffer.IsTransferred();
 	}
 
 	void OpenGLBindlessTextureArray::Bind(uint32_t slot)

@@ -111,7 +111,7 @@ namespace Rynex {
 		virtual const std::vector<uint8_t>& GetBufferData() const override;
 		virtual void FreeCpuBufferData() override;
 
-		virtual bool IsTransferd() override;
+		virtual bool IsTransferred() override;
 		virtual void Bind() const override;
 		virtual void UnBind() const override;
 
@@ -149,7 +149,7 @@ namespace Rynex {
 
 	    virtual void SetBufferFlag(BufferFlagGPU flag) override;
 	    virtual void SetBufferFlag(BufferType type, BufferFlagGPU flag) override;
-		virtual bool IsTransferd() override;
+		virtual bool IsTransferred() override;
 		virtual void Bind(uint32_t slot = 0) override;
 		virtual void UnBind(uint32_t slot) override;
 		virtual uint32_t GetByteSize() const override { return m_Buffer.GetByteSize(); }
@@ -201,7 +201,7 @@ namespace Rynex {
 		virtual ~OpenGLUniformBuffer();
 
 	    virtual void SetBufferFlag(BufferFlagGPU flag) override;
-		virtual bool IsTransferd() override;
+		virtual bool IsTransferred() override;
 		virtual void Bind(uint32_t slot = 15) override;
 		virtual void UnBind(uint32_t slot) override;
 
@@ -260,7 +260,7 @@ namespace Rynex {
 	    virtual void SetBufferFlag(BufferFlagGPU flag) override;
 
 
-		virtual bool IsTransferd() override;
+		virtual bool IsTransferred() override;
 		virtual void Bind() const override;
 		virtual void UnBind() const override;
 #ifdef RY_OPENGL_INDRECT_API_SHADER_STORAGE_BUFFER_USE

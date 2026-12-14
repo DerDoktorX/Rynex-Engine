@@ -220,7 +220,7 @@ namespace Rynex {
 
 	bool OpenGLArrayBuffer::IsTransferred()
 	{
-		return m_FanceObject.IsTransfered();
+		return m_FanceObject.IsTransferred();
 	}
 
 	void OpenGLArrayBuffer::SetupFence()

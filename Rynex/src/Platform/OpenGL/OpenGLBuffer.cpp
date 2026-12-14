@@ -474,7 +474,7 @@ namespace Rynex {
 	}
 
 
-	bool OpenGLIndexBuffer::IsTransferd()
+	bool OpenGLIndexBuffer::IsTransferred()
 	{
 		RY_CORE_NOT_IMPL();
 		return false;
@@ -606,9 +606,9 @@ namespace Rynex {
 	    m_Buffer.SetBufferFlag(m_Target, flagType);
     }
 
-	bool OpenGLStorageBuffer::IsTransferd()
+	bool OpenGLStorageBuffer::IsTransferred()
 	{
-		return m_Buffer.IsTransfered();
+		return m_Buffer.IsTransferred();
 	}
 
 	void OpenGLStorageBuffer::Bind(uint32_t slot)
@@ -750,9 +750,9 @@ namespace Rynex {
     }
 
 
-    bool OpenGLUniformBuffer::IsTransferd()
+    bool OpenGLUniformBuffer::IsTransferred()
 	{
-		return m_Buffer.IsTransfered();
+		return m_Buffer.IsTransferred();
 	}
 
 
@@ -911,9 +911,9 @@ namespace Rynex {
 	    m_Buffer.SetBufferFlag(s_Target, m_Flag);
     }
 
-    bool OpenGLIndirectBuffer::IsTransferd()
+    bool OpenGLIndirectBuffer::IsTransferred()
 	{
-		return m_Buffer.IsTransfered();
+		return m_Buffer.IsTransferred();
 	}
 
 	void OpenGLIndirectBuffer::Bind() const

@@ -540,7 +540,7 @@ namespace Rynex{
 
 	bool OpenGLTextureStorageModern::IsTransfer()
 	{
-		return m_FanceObject.IsTransfered();
+		return m_FanceObject.IsTransferred();
 	}
 
 	void OpenGLTextureStorageModern::Bind(uint32_t slot) const
@@ -1340,7 +1340,7 @@ namespace Rynex{
 
 	bool OpenGLLinkedTextureArray::IsTransfer()
 	{
-		return m_FanceObject.IsTransfered();
+		return m_FanceObject.IsTransferred();
 	}
 
 	void OpenGLLinkedTextureArray::Bind(uint32_t slot) const

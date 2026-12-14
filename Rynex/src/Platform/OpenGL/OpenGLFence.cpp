@@ -20,12 +20,11 @@ namespace Rynex {
 		CreateID();
 	}
 
-	bool OpenGLFence::WaitForTransfered(uint64_t timeout, bool flush) const
+	bool OpenGLFence::WaitForTransferred(const uint64_t timeout, const bool flush) const
 	{
-
 		constexpr GLbitfield flags[2] = { GL_SYNC_FLUSH_COMMANDS_BIT, 0u };
-		constexpr int useFlage = 0;
-		GLbitfield useFlags = flush ? flags[0] : flags[1];
+		constexpr int useFlag = 0;
+		const GLbitfield useFlags = flush ? flags[0] : flags[1];
 		GLenum result = glClientWaitSync(m_Fence, useFlags, timeout);
 		GL_CHECK_LOOP();
 
@@ -63,19 +62,19 @@ namespace Rynex {
 		return 0ll;
 	}
 
-	bool OpenGLFence::IsTransfered()
-	{
+	bool OpenGLFence::IsTransferred() const
+    {
 		if (nullptr == m_Fence)
 			return true;
 
-		GLint status = GetState(GL_SYNC_STATUS);
+		const GLint status = GetState(GL_SYNC_STATUS);
 		
 	
 		if (GL_SIGNALED == status)
 		{
 			constexpr GLuint64 timeout = 0ull;
 
-			return WaitForTransfered(timeout);
+			return WaitForTransferred(timeout);
 		}
 		RY_CORE_ASSERT(status == GL_UNSIGNALED, "The only right other return value from GetState(GL_SYNC_STATUS), woude be GL_UNSIGNALED");
 
@@ -108,7 +107,7 @@ namespace Rynex {
 		GL_CHECK();
 	}
 
-	// options for (prame)			expected return values    |
+	// options for (pname)			expected return values    |
 	//					                                    V
 	//		GL_OBJECT_TYPE			GL_SYNC_FENCE
 	//		GL_SYNC_STATUS			GL_SIGNALED		||		GL_UNSIGNALED

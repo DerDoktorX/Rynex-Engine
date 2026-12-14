@@ -8,7 +8,7 @@ namespace Rynex {
 #pragma region OpenGLShaderStorageBuffer
 
 	OpenGLShaderStorageBuffer::OpenGLShaderStorageBuffer(uint32_t target, std::nullptr_t, uint32_t byteSize, uint32_t flags)
-		: m_FanceObject()
+		: m_FenceObject()
 		, m_RendererID(0u)
 		, m_ByteSize(byteSize)
 		, m_Flags(flags)
@@ -18,7 +18,7 @@ namespace Rynex {
 	}
 
 	OpenGLShaderStorageBuffer::OpenGLShaderStorageBuffer(uint32_t target, const uint8_t* dataPtr, uint32_t byteSize, uint32_t flags)
-		: m_FanceObject()
+		: m_FenceObject()
 		, m_RendererID(0u)
 		, m_ByteSize(byteSize)
 		, m_Flags(flags)
@@ -29,7 +29,7 @@ namespace Rynex {
 
 	OpenGLShaderStorageBuffer::OpenGLShaderStorageBuffer(uint32_t target, std::vector<uint8_t>&& data, uint32_t flags)
 		: m_Data(std::move(data))
-		, m_FanceObject()
+		, m_FenceObject()
 		, m_RendererID(0u)
 		, m_Flags(flags)
 	{
@@ -40,7 +40,7 @@ namespace Rynex {
 
 	OpenGLShaderStorageBuffer::OpenGLShaderStorageBuffer(uint32_t target, const OpenGLShaderStorageBuffer& buffer)
 		: m_Data(buffer.m_Data)
-		, m_FanceObject()
+		, m_FenceObject()
 		, m_RendererID(0u)
 		, m_ByteSize(buffer.m_ByteSize)
 		, m_Flags(buffer.m_Flags)
@@ -168,21 +168,21 @@ namespace Rynex {
 		GL_CHECK();
 	}
 
-	bool OpenGLShaderStorageBuffer::IsTransfered()
+	bool OpenGLShaderStorageBuffer::IsTransferred()
 	{
-		return m_FanceObject.IsTransfered();
+		return m_FenceObject.IsTransferred();
 	}
 
-	void OpenGLShaderStorageBuffer::SetupFance()
+	void OpenGLShaderStorageBuffer::SetupFence()
 	{
 		if (OpenGLThreadContext::IsActive())
 			return;
 
-		m_FanceObject.SetupFence();
+		m_FenceObject.SetupFence();
 		uint32_t byteSize = m_Data.size();
-		int64_t pastTime = m_FanceObject.StoppThreadUntlieLoded();
+		int64_t pastTime = m_FenceObject.StoppThreadUntlieLoded();
 		RY_CORE_INFO("Data OpenGLShaderStorageBuffer Transferred! off {} bytesComplete. Time waiting {} Nanosecond", byteSize, pastTime);
-		m_FanceObject.DestroyID();
+		m_FenceObject.DestroyID();
 	}
 
 	void OpenGLShaderStorageBuffer::CreateID(uint32_t target)
@@ -245,23 +245,23 @@ namespace Rynex {
 		
 		GL_CHECK();
 
-		SetupFance();
+		SetupFence();
 
 	}
 
 
 
-	void OpenGLShaderStorageBuffer::AddCopyMemoryData(const uint8_t* data, uint32_t byteSize)
+	void OpenGLShaderStorageBuffer::AddCopyMemoryData(const uint8_t* dataPtr, const uint32_t byteSize)
 	{
 		const uint32_t offset = m_ByteSize;
 		const uint32_t newByteSize = offset + byteSize;
 
 		m_ByteSize += byteSize;
 		m_Data.resize(newByteSize);
-		CopyOffsetMemoryData(data, offset, byteSize);
+		CopyOffsetMemoryData(dataPtr, offset, byteSize);
 	}
 
-	void OpenGLShaderStorageBuffer::CopyMemoryData(const uint8_t* data, uint32_t byteSize)
+	void OpenGLShaderStorageBuffer::CopyMemoryData(const uint8_t* dataPtr, const uint32_t byteSize)
 	{
 	    const uint32_t byteSizeBuffer = m_Data.size();
 
@@ -281,19 +281,19 @@ namespace Rynex {
 		}
 
 
-		CopyOffsetMemoryData(data, 0u, byteSize);
+		CopyOffsetMemoryData(dataPtr, 0u, byteSize);
 	}
 
-	void OpenGLShaderStorageBuffer::CopyOffsetMemoryData(const uint8_t* dataPtr, uint32_t offset, uint32_t size)
+	void OpenGLShaderStorageBuffer::CopyOffsetMemoryData(const uint8_t* dataPtr, const uint32_t offset, const uint32_t byteSize)
 	{
-		uint32_t expectSize = offset + size;
+		const uint32_t expectSize = offset + byteSize;
 		RY_CORE_ASSERT(expectSize <= m_ByteSize);
 	    RY_CORE_ASSERT(m_ByteSize == m_Data.size(), "cpu memory size mismatch!");
 		if (nullptr == dataPtr)
 			return;
 
 		uint8_t* offsetDataDstPtr = m_Data.data() + offset;
-		std::memcpy(offsetDataDstPtr, dataPtr, size);
+		std::memcpy(offsetDataDstPtr, dataPtr, byteSize);
 	}
 
 	void OpenGLShaderStorageBuffer::LoadGpuDataOnCpu()
