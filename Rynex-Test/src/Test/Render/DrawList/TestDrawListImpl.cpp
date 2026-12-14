@@ -50,7 +50,7 @@ const Rynex::Ref<Rynex::Material>& TestDrawListImpl::GetMaterialSingle() const
     return materiel;
 }
 
-TestDrawListImpl::InstanceSourceType TestDrawListImpl::GetSourceInstance(int entityID) const
+TestDrawListImpl::InstanceSourceType TestDrawListImpl::GetSourceInstance(int entityID)
 {
     InstanceSourceType source{
         glm::mat4{ 1.0f }, entityID, 0, 0, 0
@@ -58,7 +58,7 @@ TestDrawListImpl::InstanceSourceType TestDrawListImpl::GetSourceInstance(int ent
     return source;
 }
 
-TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand() const
+TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand()
 {
     constexpr float verticalFov = 0.75f;
     constexpr float nearClip = 0.125f;

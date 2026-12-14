@@ -24,8 +24,8 @@ protected:
     using DrawListType = Rynex::DrawListImpl<InstanceControllerType, GeometryControllerType, MaterialControllerType, DrawCommandControllerType>;
     const Rynex::Ref<Rynex::MeshSingle>& GetMeshSingle() const;
     const Rynex::Ref<Rynex::Material>& GetMaterialSingle() const;
-    InstanceSourceType GetSourceInstance(int entityID) const;
-    DrawCommandSourceType GetSourceDrawCommand() const;
+    static InstanceSourceType GetSourceInstance(int entityID) ;
+    static DrawCommandSourceType GetSourceDrawCommand() ;
 
     void SetUp() override;
     void TearDown() override;
