@@ -221,7 +221,7 @@ TEST_F(TestMaterielControllerSystem, BindVertexBuffer)
     build.BindCommand();
     EXPECT_NO_ASSERT(EXPECT_FALSE(drawResource.IsEmpty()));
 
-    Rynex::TextureBindArray& textureBindArray = drawResource.GetBindTextures();
+    Rynex::TextureBindArray& textureBindArray = drawResource.GetBindTexture();
     Rynex::TextureVariants textureVariants = textureBindArray.at(0);
     EXPECT_NO_ASSERT(
         Rynex::Ref<Rynex::Texture> texture = std::get<Rynex::Ref<Rynex::Texture>>(textureVariants);

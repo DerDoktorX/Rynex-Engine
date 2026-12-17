@@ -430,10 +430,12 @@ namespace Rynex {
         m_BindingLayout.Clear();
     }
 
-    TextureBindArray& ShaderDrawList::GetBindTextures()
+    TextureBindArray& ShaderDrawList::GetBindTexture()
     {
         return m_BindingLayout.m_BindTextures;
     }
+
+
 
     UniformBindArray& ShaderDrawList::GetBindUniform()
     {
@@ -445,7 +447,24 @@ namespace Rynex {
         return m_BindingLayout.m_BindStorage;
     }
 
-    const TextureBindArray& ShaderDrawList::GetBindTextures() const
+    TextureVariants& ShaderDrawList::GetBindTextureAt(uint32_t index)
+    {
+        return GetBindTexture().at(index);
+    }
+
+    Ref<UniformBuffer>& ShaderDrawList::GetBindUniformAt(uint32_t index)
+    {
+        return GetBindUniform().at(index);
+    }
+
+    StorageBufferVarints& ShaderDrawList::GetBindStorageAt(uint32_t index)
+    {
+        return GetBindStorage().at(index);
+    }
+
+
+
+    const TextureBindArray& ShaderDrawList::GetBindTexture() const
     {
         return m_BindingLayout.m_BindTextures;
     }
@@ -458,6 +477,21 @@ namespace Rynex {
     const StorageBindArray& ShaderDrawList::GetBindStorage() const
     {
         return m_BindingLayout.m_BindStorage;
+    }
+
+    const TextureVariants& ShaderDrawList::GetBindTextureAt(uint32_t index) const
+    {
+        return GetBindTexture().at(index);
+    }
+
+    const Ref<UniformBuffer>& ShaderDrawList::GetBindUniformAt(uint32_t index) const
+    {
+        return GetBindUniform().at(index);
+    }
+
+    const StorageBufferVarints& ShaderDrawList::GetBindStorageAt(uint32_t index) const
+    {
+        return GetBindStorage().at(index);
     }
 
     bool ShaderDrawList::IsEmpty()

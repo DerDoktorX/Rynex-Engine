@@ -149,7 +149,7 @@ namespace Rynex {
                 {
                     if (drawList->m_ShaderProgram == setShaderDraw->m_ShaderProgram)
                     {
-                        FindEmptyAndEmplaceSet(setShaderDraw->GetBindTextures(), drawList->GetBindTextures());
+                        FindEmptyAndEmplaceSet(setShaderDraw->GetBindTexture(), drawList->GetBindTexture());
                         FindEmptyAndEmplaceSet(setShaderDraw->GetBindUniform(), drawList->GetBindUniform());
                         FindEmptyAndEmplaceSet(setShaderDraw->GetBindStorage(), drawList->GetBindStorage());
                         return;
@@ -463,7 +463,7 @@ namespace Rynex {
             setShaderDraw.m_ShaderProgram->Bind();
             
             BindOnArrayIndex(setShaderDraw.GetBindStorage());
-            BindOnArrayIndex<TextureBindArray>(setShaderDraw.GetBindTextures());
+            BindOnArrayIndex<TextureBindArray>(setShaderDraw.GetBindTexture());
             BindOnArrayIndex(setShaderDraw.GetBindUniform());
         }
 
@@ -472,7 +472,7 @@ namespace Rynex {
             setShaderDraw.m_ShaderProgram->UnBind();
 
             UnBindOnArrayIndex(setShaderDraw.GetBindStorage());
-            UnBindOnArrayIndex<TextureBindArray>(setShaderDraw.GetBindTextures());
+            UnBindOnArrayIndex<TextureBindArray>(setShaderDraw.GetBindTexture());
             UnBindOnArrayIndex(setShaderDraw.GetBindUniform());
         }
 
@@ -556,7 +556,7 @@ namespace Rynex {
             setShaderDraw.m_ShaderProgram->Bind();
 
             BindOnArrayIndexOrder(setShaderDraw.GetBindUniform());
-            BindOnArrayIndexOrder<TextureBindArray>(setShaderDraw.GetBindTextures());
+            BindOnArrayIndexOrder<TextureBindArray>(setShaderDraw.GetBindTexture());
             BindOnArrayIndexOrder(setShaderDraw.GetBindStorage());
             
 
@@ -931,7 +931,7 @@ namespace Rynex {
             ShaderDrawList* drawList = &drawListRef;
 #endif
 
-                std::sort(drawList->GetBindTextures().begin(), drawList->GetBindTextures().end(),
+                std::sort(drawList->GetBindTexture().begin(), drawList->GetBindTexture().end(),
 #ifdef RY_TEXTURE_VARIANTS
                     [](auto& refA, auto& refB)
                     {
@@ -1422,7 +1422,7 @@ namespace Rynex {
         if (SortRenderListNotEqual(aRef, bRef))
             return false;
 
-        glm::u64vec2 changesTex = RenderTarget::SortRenderListChangeBindBointCount(aRef->GetBindTextures(), bRef->GetBindTextures());
+        glm::u64vec2 changesTex = RenderTarget::SortRenderListChangeBindBointCount(aRef->GetBindTexture(), bRef->GetBindTexture());
         glm::u64vec2 changesUni = RenderTarget::SortRenderListChangeBindBointCount<Ref<UniformBuffer>, g_UniformBindArrayCount>(aRef->GetBindUniform(), bRef->GetBindUniform());
         glm::u64vec2 changesSSBO = RenderTarget::SortRenderListChangeBindBointCount(aRef->GetBindStorage(), bRef->GetBindStorage());
         glm::u64vec2 changes = (changesTex * 60ull) + (changesUni * 10ull) + (changesSSBO * 30ull);

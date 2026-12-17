@@ -535,8 +535,8 @@ namespace Rynex {
         drawList->GetBindUniform().at(bindSlotCameraUB) = drawResources.cameraBuffer;
         drawList->GetBindUniform().at(bindSlotShadowUB) = drawResources.shadowCameraBuffer;
 
-        drawList->GetBindTextures().at(bindSlotMaterielTex) = drawCallResource.texture;
-        drawList->GetBindTextures().at(bindSlotDepthShadowTex) = drawResources.textureShadow;
+        drawList->GetBindTexture().at(bindSlotMaterielTex) = drawCallResource.texture;
+        drawList->GetBindTexture().at(bindSlotDepthShadowTex) = drawResources.textureShadow;
 
         m_DrawCallsVec.emplace_back(drawListRef);
 

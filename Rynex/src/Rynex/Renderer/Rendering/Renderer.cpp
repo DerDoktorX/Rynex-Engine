@@ -1225,7 +1225,7 @@ namespace Rynex {
 
 			index = 0u;
 
-			for (auto& resource : shaderDraw.GetBindTextures())
+			for (auto& resource : shaderDraw.GetBindTexture())
 			{
 				std::visit([index](auto& texture)
 					{
@@ -1298,7 +1298,7 @@ namespace Rynex {
 #endif
 			index = 0u;
 #ifdef RY_TEXTURE_VARIANTS
-			for (auto& resource : shaderDraw.GetBindTextures())
+			for (auto& resource : shaderDraw.GetBindTexture())
 			{
 				std::visit([index](auto& texture)
 					{
@@ -1313,7 +1313,7 @@ namespace Rynex {
 			}
 #else
 
-			for (Ref<Texture>& resource : shaderDraw.GetBindTextures())
+			for (Ref<Texture>& resource : shaderDraw.GetBindTexture())
 			{
 				if (nullptr != resource)
 				{

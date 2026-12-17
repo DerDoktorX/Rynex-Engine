@@ -108,13 +108,26 @@ namespace Rynex {
 		const StorageBindArray& GetBindStorage() const { return m_BindingLayout->m_BindStorage; }
 
 #else
-		TextureBindArray& GetBindTextures();
+		TextureBindArray& GetBindTexture();
 		UniformBindArray& GetBindUniform();
-		StorageBindArray& GetBindStorage();
+	    StorageBindArray& GetBindStorage();
 
-		const TextureBindArray& GetBindTextures() const;
+	    TextureVariants& GetBindTextureAt(uint32_t index);
+	    Ref<UniformBuffer>& GetBindUniformAt(uint32_t index);
+	    StorageBufferVarints& GetBindStorageAt(uint32_t index);
+
+	    template<typename Buffer>
+	    Ref<Buffer> GetBindTextureAtAs(const uint32_t index) { return std::get<Ref<Buffer>>(GetBindTextureAt(index)); }
+	    template<typename Buffer>
+	    Ref<Buffer> GetBindStorageAtAs(const uint32_t index) { return std::get<Ref<Buffer>>(GetBindStorageAt(index)); }
+
+		const TextureBindArray& GetBindTexture() const;
 		const UniformBindArray& GetBindUniform() const;
 		const StorageBindArray& GetBindStorage() const;
+
+	    const TextureVariants& GetBindTextureAt(uint32_t index) const;
+	    const Ref<UniformBuffer>& GetBindUniformAt(uint32_t index) const;
+	    const StorageBufferVarints& GetBindStorageAt(uint32_t index) const;
 
 	    bool IsEmpty();
 

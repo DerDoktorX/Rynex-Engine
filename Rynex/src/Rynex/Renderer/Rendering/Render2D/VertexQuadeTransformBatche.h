@@ -181,7 +181,7 @@ namespace Rynex {
 				uniformBindArray[m_CameraSlot] = camerbuffer;
 			if (-1 != m_DisplaySlot)
 				uniformBindArray[m_DisplaySlot] = displaybuffer;
-			TextureBindArray& textureBindArray = m_DrawList->GetBindTextures();
+			TextureBindArray& textureBindArray = m_DrawList->GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
 			{
 				if (Ref<Texture> tex = m_TextureSlots[i].lock())
@@ -217,7 +217,7 @@ namespace Rynex {
 				uniformBindArray[m_CameraSlot] = camerbuffer;
 			if (-1 != m_DisplaySlot)
 				uniformBindArray[m_DisplaySlot] = displaybuffer;
-			TextureBindArray& textureBindArray = m_DrawList.GetBindTextures();
+			TextureBindArray& textureBindArray = m_DrawList.GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
 			{
 				if (Ref<Texture> tex = m_TextureSlots[i].lock())
@@ -263,7 +263,7 @@ namespace Rynex {
 				uniformBindArray[m_CameraSlot] = camerbuffer;
 			if (-1 != m_DisplaySlot)
 				uniformBindArray[m_DisplaySlot] = displaybuffer;
-			TextureBindArray& textureBindArray = m_DrawList->GetBindTextures();
+			TextureBindArray& textureBindArray = m_DrawList->GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
 			{
 				if (Ref<Texture> tex = m_TextureSlots[i].lock())
@@ -302,7 +302,7 @@ namespace Rynex {
 				uniformBindArray[m_CameraSlot] = camerbuffer;
 			if (-1 != m_DisplaySlot)
 				uniformBindArray[m_DisplaySlot] = displaybuffer;
-			TextureBindArray& textureBindArray = m_DrawList.GetBindTextures();
+			TextureBindArray& textureBindArray = m_DrawList.GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
 			{
 				if (Ref<Texture> tex = m_TextureSlots[i].lock())

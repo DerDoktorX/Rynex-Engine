@@ -67,7 +67,7 @@ namespace Rynex {
         void SetTemplate(SourceCommand& templ)
         {
             const DrawSplit drawSplit = m_CommandSlot.SetOnInterface(templ);
-            StateChang(drawSplit);
+            m_CommandSlot.UploadCacheOnInterface();
         }
 
         void SetGeometry(SourceGeometry& geometry)

@@ -498,7 +498,7 @@ namespace Rynex {
 					return;
 
 				m_CurentDrawCall.GetBindUniform().at(bindSlotShadowUB) = ub;
-				m_CurentDrawCall.GetBindTextures().at(bindSlotShadowUB) = tex;
+				m_CurentDrawCall.GetBindTexture().at(bindSlotShadowUB) = tex;
 				foundCount++;
 				
 			}
@@ -508,7 +508,7 @@ namespace Rynex {
 			return;
 
 		m_CurentDrawCall.GetBindUniform().at(bindSlotShadowUB) = Renderer::GetPackegeCameraUniformMain();
-		m_CurentDrawCall.GetBindTextures().at(bindSlotDepthShadowTex) = Texture::White();
+		m_CurentDrawCall.GetBindTexture().at(bindSlotDepthShadowTex) = Texture::White();
 
 	}
 
@@ -559,7 +559,7 @@ namespace Rynex {
 
 			if (!m_RenderTragetLayoute.Empty())
 			{
-				m_CurentDrawCall.GetBindTextures().at(bindTexAlbedo) = materiel->GetTextureForDraw(m_RenderTragetLayoute, levelLOD).front();
+				m_CurentDrawCall.GetBindTexture().at(bindTexAlbedo) = materiel->GetTextureForDraw(m_RenderTragetLayoute, levelLOD).front();
 				m_CurentDrawCall.GetBindUniform().at(bindSlotMaterielUB) = m_BatchRenderObjectVAOPtr->materielUB;
 			}
 			m_CurentDrawCall.m_RenderMode = materiel->GetRenderMode(m_RenderTragetLayoute, levelLOD);

@@ -191,7 +191,7 @@ namespace Rynex::Controller  {
         void Bind(const uint32_t section, Output& output, BufferRegister& bufferRegister)
         {
             Ref<Material>& materiel = m_SectionList.Current();
-            output.GetBindTextures()[SingleMaterialBufferSlot_Texture] =  materiel->GetAlbedoTextures();
+            output.GetBindTexture()[SingleMaterialBufferSlot_Texture] =  materiel->GetAlbedoTextures();
             output.GetBindUniform()[SingleMaterialBufferSlot_Uniform] =  materiel->GetMaterielUniformBuffer();
         }
 

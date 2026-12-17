@@ -244,7 +244,7 @@ namespace Rynex::Controller {
                 return DrawSplit::NewDraw;
             }
 
-            DrawSplit SetSection(const SourceType& source)
+            DrawSplit SetStorage(const SourceType& source)
             {
                 const DrawSplit split = HasStorage(source);
                 m_GlobalCommand = source;
