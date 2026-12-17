@@ -184,8 +184,8 @@ namespace Rynex {
                 drawList.GetBindUniform().at(UniformBinding_Materiel) = m_MaterielUB;
                 drawList.GetBindUniform().at(UniformBinding_LightCamera) = m_LightUB;
 
-                drawList.GetBindTextures().at(TextureBinding_Albedo) = m_Albedo;
-                drawList.GetBindTextures().at(TextureBinding_Shadow) = m_Shadow;
+                drawList.GetBindTexture().at(TextureBinding_Albedo) = m_Albedo;
+                drawList.GetBindTexture().at(TextureBinding_Shadow) = m_Shadow;
             }
 
             void Unbind()

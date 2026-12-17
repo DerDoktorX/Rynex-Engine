@@ -554,9 +554,6 @@ TEST_F(TestVertexBuffer, AddCopyData_AppendsSourceToDestination_KnownBug)
 
 #pragma endregion
 
-
-
-
 #pragma region VertexArrayFormatOnGpu
 
 

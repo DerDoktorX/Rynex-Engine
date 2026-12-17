@@ -213,9 +213,9 @@ namespace Rynex {
         {
             Ref<Buffer> buffer = Utils::AcquireBufferSource<Buffer, Mode, Index, GpuFlag, Interface>(source, context);
             if constexpr (std::is_same_v<Buffer, StorageBuffer> || std::is_same_v<Buffer, BindlessTextureArray> )
-                context.m_Draw.GetBindStorage()[Slot] = buffer;
+                context.m_Draw.GetBindStorageAt(Slot) = buffer;
             if constexpr (std::is_same_v<Buffer, UniformBuffer>)
-                context.m_Draw.GetBindUniform()[Slot] = buffer;
+                context.m_Draw.GetBindUniformAt(Slot) = buffer;
         }
 
         template<typename Interface>
@@ -262,7 +262,7 @@ namespace Rynex {
             {
                 static_assert(false, "Unknown CacheBufferMode");
             }
-            context.m_Draw.GetBindTextures()[Slot] = texture;
+            context.m_Draw.GetBindTexture()[Slot] = texture;
         }
 
         template<typename Interface>
@@ -410,7 +410,6 @@ namespace Rynex {
         template<typename Binding, typename ElementSpan, BindingKind Kind>
         void CollectOne(ElementSpan& elements)
         {
-
             if constexpr (Kind == Binding::s_Kind)
             {
                 const uint32_t count = elements.size() - 1;
@@ -418,7 +417,6 @@ namespace Rynex {
                 RY_CORE_ASSERT(Binding::s_Bit <= highestBit, "not enough space!");
                 Binding::template Collect<Interface>(m_Interface, m_Context, elements);
             }
-
         }
 
         template<typename Binding>

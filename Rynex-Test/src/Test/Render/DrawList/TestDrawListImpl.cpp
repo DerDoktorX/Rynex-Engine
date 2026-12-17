@@ -346,6 +346,18 @@ TEST_F(TestDrawListImpl, AddToListOneDraw)
     EXPECT_NO_ASSERT(
         EXPECT_EQ(1,shaderDrawResourceVec.size());
     );
+    EXPECT_NE(0, shaderDrawResourceVec.back().m_RenderMode);
+    Rynex::DrawElementsIndirectCommand drawElementsIndirectCommandDefault;
+    Rynex::ShaderDrawResource& shaderDrawResource = shaderDrawResourceVec.back();
+    EXPECT_FALSE(shaderDrawResource.IsEmpty());
+    EXPECT_FALSE(shaderDrawResource.m_DrawElement.IsEmpty());
+    EXPECT_NE(nullptr, shaderDrawResource.m_VAO);
+    EXPECT_NE(nullptr, shaderDrawResource.m_ShaderProgram);
+    EXPECT_EQ(nullptr, shaderDrawResource.m_DrawBuffer);
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindTextureAtAs<Rynex::Texture>(0));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(0));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(1));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(2));
 }
 
 TEST_F(TestDrawListImpl, AddToListOneDrawFullList)
@@ -410,4 +422,15 @@ TEST_F(TestDrawListImpl, AddToListOneDrawFullList)
     EXPECT_NO_ASSERT(
         EXPECT_EQ(1,shaderDrawResourceVec.size());
     );
+
+    Rynex::ShaderDrawResource& shaderDrawResource = shaderDrawResourceVec.back();
+    EXPECT_FALSE(shaderDrawResource.IsEmpty());
+    EXPECT_FALSE(shaderDrawResource.m_DrawElement.IsEmpty());
+    EXPECT_NE(nullptr, shaderDrawResource.m_VAO);
+    EXPECT_NE(nullptr, shaderDrawResource.m_ShaderProgram);
+    EXPECT_EQ(nullptr, shaderDrawResource.m_DrawBuffer);
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindTextureAtAs<Rynex::Texture>(0));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(0));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(1));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(2));
 }
