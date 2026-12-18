@@ -424,8 +424,10 @@ namespace Rynex {
 
 		static Ref<VertexBuffer> Create(const void* vertices, uint32_t size, BufferFlagGPU flag);
 		static Ref<VertexBuffer> Create(const void* vertices, uint32_t size, BufferFlagGPU flag, const BufferLayout& layout);
+	    static Ref<VertexBuffer> Create(Span<Byte> data, BufferFlagGPU flag, const BufferLayout& layout);
 		static Ref<VertexBuffer> CreateAsync(std::vector<uint8_t>&& data, uint32_t size, BufferFlagGPU flag, const BufferLayout& layout);
-		static Ref<VertexBuffer> Default();
+
+        static Ref<VertexBuffer> Default();
 
 	    virtual void LoadDataFromGpuToCpu() = 0;
 		virtual const std::vector<uint8_t>& GetBufferData() const = 0;

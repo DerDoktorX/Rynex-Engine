@@ -55,6 +55,18 @@ namespace Rynex {
 		return nullptr;
 	}
 
+    Ref<VertexBuffer> VertexBuffer::Create(Span<Byte> data, BufferFlagGPU flag, const BufferLayout& layout)
+	{
+
+	    switch (Renderer::GetAPI())
+	    {
+	    case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
+	    case RendererAPI::API::OpenGL: return CreateRef<OpenGLVertexBuffer>(data.data(), data.size(), flag, layout);
+	    }
+	    RY_CORE_ASSERT(false, "Unknown RenderAPI!");
+	    return nullptr;
+	}
+
 	Ref<VertexBuffer> VertexBuffer::CreateAsync(std::vector<unsigned char>&& data, uint32_t byteSize, BufferFlagGPU flag, const BufferLayout& layout)
 	{
 
@@ -66,6 +78,8 @@ namespace Rynex {
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
+
+
 
 	Ref<VertexBuffer> VertexBuffer::Default()
 	{
