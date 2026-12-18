@@ -26,7 +26,7 @@ namespace Rynex {
 
 	MeshStatic::MeshStatic()
 		: m_SingleObjectDataVec()
-		, m_VABvec()
+		, m_VertexBufferSlotArrayVec()
 		, m_ShadeIABvec()
 		, m_DepthIABvec()
 		, m_Source()
@@ -36,7 +36,7 @@ namespace Rynex {
 
 	MeshStatic::MeshStatic(const Ref<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas)
 		: m_SingleObjectDataVec(singleMeshDatas)
-		, m_VABvec(source->GetVertexBufferVecConst())
+		, m_VertexBufferSlotArrayVec(source->GetVertexBufferVecConst())
 		, m_ShadeIABvec(source->GetShadeIndexBufferVecConst())
 		, m_DepthIABvec(source->GetDepthIndexBufferVecConst())
 		, m_Source(source)
@@ -47,7 +47,7 @@ namespace Rynex {
 
 	MeshStatic::MeshStatic(const Ref<MeshSource>& source)
 		: m_SingleObjectDataVec()
-		, m_VABvec(source->GetVertexBufferVecConst())
+		, m_VertexBufferSlotArrayVec(source->GetVertexBufferVecConst())
 		, m_ShadeIABvec(source->GetShadeIndexBufferVecConst())
 		, m_DepthIABvec(source->GetDepthIndexBufferVecConst())
 		, m_Source(source)
@@ -221,7 +221,7 @@ namespace Rynex {
 	void MeshStatic::Create(const Ref<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas)
 	{
 		m_SingleObjectDataVec = singleMeshDatas;
-		m_VABvec = source->GetVertexBufferVecConst();
+		m_VertexBufferSlotArrayVec = source->GetVertexBufferVecConst();
 		m_ShadeIABvec = source->GetShadeIndexBufferVecConst();
 		m_DepthIABvec = source->GetDepthIndexBufferVecConst();
 		m_Source = source;
@@ -230,7 +230,7 @@ namespace Rynex {
 
 	void MeshStatic::Cear()
 	{
-		m_VABvec.clear();
+		m_VertexBufferSlotArrayVec.clear();
 		m_ShadeIABvec.clear();
 		m_DepthIABvec.clear();
 		uint32_t i = 0;

@@ -39,7 +39,7 @@ namespace Rynex {
     struct MeshSingleAccess
     {
 
-
+        // TODO: Change if the VertexBufferSlotArray are final implemted.
         static Ref<VertexBuffer> VertexOf(MeshSingle& mesh) { return mesh.GetVertexBuffer(); }
         static Ref<IndexBuffer> ShadeIndexOf(MeshSingle& mesh) { return mesh.GetShadeIndexBuffer(); }
         static Ref<IndexBuffer> DepthIndexOf(MeshSingle& mesh) { return mesh.GetDepthIndexBuffer(); }

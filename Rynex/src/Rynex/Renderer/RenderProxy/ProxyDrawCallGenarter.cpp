@@ -530,6 +530,7 @@ namespace Rynex {
 		if (nullptr == vertexArrayObject)
 		{
 			vertexArrayObject = VertexArray::Create();
+		    // TODO: Change if the VertexBufferSlotArray are final implemted.
 			vertexArrayObject->AddVertexBuffer(mesh->GetVertexBuffer());
 			vertexArrayObject->SetIndexBuffer(iab);
 			SetArrayDataBufferGPUContainerVertexTransformtion();

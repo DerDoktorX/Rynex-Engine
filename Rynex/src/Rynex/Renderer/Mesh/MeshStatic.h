@@ -70,7 +70,7 @@ namespace Rynex {
 		virtual Mesh::Type GetMeshType() const override { return Mesh::Type::Static; }
 
 		bool NeedUpdating() const { return m_Change; }
-		const std::vector<Ref<VertexBuffer>>& GetVertexBufferVec() const { return m_VABvec; }
+		const std::vector<MeshSource::VertexBufferSlotArray>& GetVertexBufferSlotArrayVec() const { return m_VertexBufferSlotArrayVec; }
 		const std::vector<Ref<IndexBuffer>>& GetShadeIndexBufferVec() const { return m_ShadeIABvec; }
 		const std::vector<Ref<IndexBuffer>>& GetDepthIndexBufferVec() const { return m_DepthIABvec; }
 #if 0
@@ -133,7 +133,7 @@ namespace Rynex {
 		void GenarteMeshDataVec();
 		void GenartaSingleMeshVecItrativ(const MeshSource::EntityNodes& sourceNodes, const glm::mat4& parentMatrix);
 	private:
-		std::vector<Ref<VertexBuffer>>					m_VABvec;
+		std::vector<MeshSource::VertexBufferSlotArray>	m_VertexBufferSlotArrayVec;
 		std::vector<Ref<IndexBuffer>>					m_DepthIABvec;
 		std::vector<Ref<IndexBuffer>>					m_ShadeIABvec;
 		std::vector<SingleObjectMeshData>	m_SingleObjectDataVec;

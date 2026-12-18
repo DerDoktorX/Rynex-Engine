@@ -14,6 +14,64 @@ namespace Rynex {
 		static constexpr const char* s_VertexBufferAttributePositionName = "a_Position";
 		static constexpr const char* s_VertexBufferAttributeTextureCoordName = "a_UV";
 		static constexpr const char* s_VertexBufferAttributeNormaleName = "a_Normals";
+	    static constexpr uint32_t s_MaxVertexBufferArraySlot = 6;
+	    using VertexBufferSlotArray = std::array<Ref<VertexBuffer>, s_MaxVertexBufferArraySlot>;
+
+	    struct VertexAttributeSlotSource
+	    {
+	        std::vector<Byte> m_ByteData;
+	        BufferLayout m_Layout;
+
+	        VertexAttributeSlotSource()
+	            : m_ByteData()
+	            , m_Layout()
+	        {}
+	        explicit VertexAttributeSlotSource(std::vector<Byte>&& byteData, const BufferLayout& layout)
+	            : m_ByteData(std::move(byteData))
+                , m_Layout(layout)
+	        {
+	        }
+
+	        VertexAttributeSlotSource(const std::vector<Byte>& byteData, const BufferLayout& layout)
+	            : m_ByteData(byteData)
+	            , m_Layout(layout)
+	        {
+	        }
+
+	        explicit VertexAttributeSlotSource(VertexAttributeSlotSource&& vertexAttributeSlotSource) noexcept
+                : m_ByteData(std::move(vertexAttributeSlotSource.m_ByteData))
+	            , m_Layout(vertexAttributeSlotSource.m_Layout)
+	        {
+	        }
+
+	        VertexAttributeSlotSource(const VertexAttributeSlotSource& vertexAttributeSlotSource)
+                : m_ByteData(vertexAttributeSlotSource.m_ByteData)
+                , m_Layout(vertexAttributeSlotSource.m_Layout)
+	        {
+	        }
+
+	        VertexAttributeSlotSource& operator=(VertexAttributeSlotSource&& vertexAttributeSlotSource)noexcept
+	        {
+	            m_ByteData = std::move(vertexAttributeSlotSource.m_ByteData);
+	            m_Layout = vertexAttributeSlotSource.m_Layout;
+                return *this;
+	        }
+
+	        VertexAttributeSlotSource& operator=(const VertexAttributeSlotSource& vertexAttributeSlotSource)
+	        {
+	            m_ByteData = vertexAttributeSlotSource.m_ByteData;
+	            m_Layout = vertexAttributeSlotSource.m_Layout;
+	            return *this;
+	        }
+
+
+	        bool Empty() const
+	        {
+	            return m_Layout.Empty() && m_ByteData.empty();
+	        }
+	    };
+
+	    using VertexAttributeSourceSlotArray = std::array<VertexAttributeSlotSource, s_MaxVertexBufferArraySlot>;
 	// public struct ----------------------------------------------------------------------------------------------------------
 		struct SourceVertex 
 		{
@@ -77,7 +135,7 @@ namespace Rynex {
 
 		// ---
 
-		const std::vector<Ref<VertexBuffer>>& GetVertexBufferVecConst() const { return m_VABVec; }
+		const std::vector<VertexBufferSlotArray>& GetVertexBufferVecConst() const { return m_VertexBufferAttributeVec; }
 
 		const std::vector<Ref<IndexBuffer>>& GetShadeIndexBufferVecConst() const { return m_ShadeIABVec; }
 		const std::vector<Ref<IndexBuffer>>& GetDepthIndexBufferVecConst() const { return m_DepthIABVec; }
@@ -117,12 +175,12 @@ namespace Rynex {
 
 		 static uint32_t GetIndexVertexArraysIdentical(const std::vector<MeshSource::SourceVertex>& list, const std::vector<MeshVertices>* verticesVec, const std::vector<uint32_t>* indiciesVec);
 	private:
-		Ref<VertexBuffer>& GetVertexBuffer(const uint32_t i) { return m_VABVec.at(i); }
-		Ref<IndexBuffer>& GetShadeIndexBuffer(const uint32_t i) { return m_ShadeIABVec.at(i); }
-		Ref<IndexBuffer>& GetDepthIndexBuffer(const uint32_t i) { return m_DepthIABVec.at(i); }
+		VertexBufferSlotArray& GetVertexBuffer(const uint32_t index) { return m_VertexBufferAttributeVec.at(index); }
+		Ref<IndexBuffer>& GetShadeIndexBuffer(const uint32_t index) { return m_ShadeIABVec.at(index); }
+		Ref<IndexBuffer>& GetDepthIndexBuffer(const uint32_t index) { return m_DepthIABVec.at(index); }
 
 
-		std::vector<Ref<VertexBuffer>>& GetVertexBufferVec() { return m_VABVec; }
+		std::vector<VertexBufferSlotArray>& GetVertexBufferVec() { return m_VertexBufferAttributeVec; }
 
 		std::vector<Ref<IndexBuffer>>& GetShadeIndexBufferVec() { return m_ShadeIABVec; }
 		std::vector<Ref<IndexBuffer>>& GetDepthIndexBufferVec() { return m_DepthIABVec; }
@@ -135,7 +193,8 @@ namespace Rynex {
 		std::vector<Ref<MeshSingle>>& GetMeshSingleVec() { return m_SingleMeshVec; }
 
 		const Ref<MeshStatic>& GetStaticMesh() const { return m_MeshStatic; }
-		void SetStaticMesh(const Ref<MeshStatic>& staticMesh) { m_MeshStatic = staticMesh; }		std::vector<MeshSource::SourceMesh>& GetMeshSources() { return m_SourceMeshes; }
+		void SetStaticMesh(const Ref<MeshStatic>& staticMesh) { m_MeshStatic = staticMesh; }
+	    std::vector<MeshSource::SourceMesh>& GetMeshSources() { return m_SourceMeshes; }
 		void OptimizeMeshes();
 
 		static void OptimizeMeshVec(std::vector<MeshVertices>& verticies, std::vector<uint32_t>& indicies);
@@ -153,6 +212,8 @@ namespace Rynex {
 		static void OptimizeMeshFetch(OptimizeMeshData& meshBuffers);
 		static void OptimizeMeshShadow(OptimizeMeshData& meshBuffers);
 
+
+
 		void ClearVecData();
 		void ReisizeMeshVecData(uint32_t count);
 		void ReisizeMaterielVecData(uint32_t count);
@@ -167,7 +228,7 @@ namespace Rynex {
 
 	    std::vector<Mesh::PerDrawObject> m_ShadePerDrawObjectVec;
 		std::vector<Mesh::PerDrawObject> m_DepthPerDrawObjectVec;
-	    std::vector<Ref<VertexBuffer>> m_VABVec;
+	    std::vector<VertexBufferSlotArray> m_VertexBufferAttributeVec;
 
 		std::vector<Ref<IndexBuffer>> m_ShadeIABVec;
 		std::vector<Ref<IndexBuffer>> m_DepthIABVec;
@@ -177,15 +238,8 @@ namespace Rynex {
 
 		EntityNodes m_Nodes;
 
-
-
-
-
 		Ref<StorageBuffer> m_StorageBuffer;
-
 		Ref<MeshStatic> m_MeshStatic;
-
-
 
 	private:
 		friend Mesh;

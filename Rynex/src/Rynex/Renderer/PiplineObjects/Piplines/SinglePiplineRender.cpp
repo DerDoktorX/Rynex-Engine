@@ -295,6 +295,8 @@ namespace Rynex {
 		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 		uint64_t number = 0ull;
 		uint32_t i = 0;
+
+	    // TODO: Change if the VertexBufferSlotArray are final implemted.
 		const Ref<VertexBuffer>& buffer = meshSingle->GetVertexBuffer();
 		{
 			uint64_t numberVAB = reinterpret_cast<uint64_t>(buffer.get());
@@ -584,6 +586,7 @@ namespace Rynex {
 	uint64_t SingleMeshPiplineRenderDepth::GetVertexBufferNumber() const
 	{
 		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+	    // TODO: Change if the VertexBufferSlotArray are final implemted.
 		const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
 		uint64_t number = 0ull;
 		uint64_t i = 0u;

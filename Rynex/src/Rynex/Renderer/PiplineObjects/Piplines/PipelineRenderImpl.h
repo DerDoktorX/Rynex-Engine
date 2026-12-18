@@ -94,6 +94,7 @@ namespace Rynex {
         virtual uint64_t GetVertexBufferNumber() const override
         {
             const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+            // TODO: Change if the VertexBufferSlotArray are final implemted.
             const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
             uint64_t number = 0ull;
             uint32_t i = 0;
@@ -241,6 +242,7 @@ namespace Rynex {
 
             RY_DESTROY_REF(m_VertexArray);
             const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+            // TODO: Change if the VertexBufferSlotArray are final implemted.
             const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
             const Ref<IndexBuffer>& indexBufferAttributeDepth = Geometry::GetIndexBuffer(meshSingle);
 

@@ -2,6 +2,7 @@
 #include <Rynex/Renderer/Mesh/Mesh.h>
 #include <Rynex/Renderer/API/VertexArray.h>
 #include <Rynex/Renderer/API/Buffer.h>
+#include <Rynex/Renderer/Mesh/MeshSource.h>
 
 namespace Rynex {
 	class MeshSource;
@@ -16,8 +17,11 @@ namespace Rynex {
 
 		virtual Mesh::Type GetMeshType() const override { return Mesh::Type::Single; }
 
-		const Ref<VertexBuffer>& GetVertexBuffer()const { return m_VAB; }
 
+	    const MeshSource::VertexBufferSlotArray& GetVertexBufferSlotArray()const { return m_VertexBufferSlotArray; }
+
+	    // TODO: Remove if the VertexBufferSlotArray are final implemted.
+	    const Ref<VertexBuffer>& GetVertexBuffer()const { return m_VertexBufferSlotArray.front(); }
 		const Ref<IndexBuffer>& GetShadeIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_ShadeVIB; }
 		const Ref<IndexBuffer>& GetDepthIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_DepthVIB; }
 
@@ -63,7 +67,7 @@ namespace Rynex {
 
 		void SetupPDOIndrect(const std::vector<Mesh::PerDrawObject>& indrectPDOVec, Mesh::PerDrawObject& pdoIndrect) const;
 	private:
-		Ref<VertexBuffer> m_VAB;
+		MeshSource::VertexBufferSlotArray m_VertexBufferSlotArray;
 
 		Ref<IndexBuffer> m_ShadeVIB;
 		Ref<IndexBuffer> m_DepthVIB;
@@ -106,7 +110,7 @@ namespace std {
 	template<>
 	struct hash<Rynex::SingleMeshObject>
 	{
-		static std::size_t operator()(const Rynex::SingleMeshObject& object) noexcept
+		std::size_t operator()(const Rynex::SingleMeshObject& object) const noexcept
         {
 			uint64_t uuid = object.GetUUID();
 			return uuid;
@@ -120,7 +124,7 @@ namespace robin_hood {
     template<>
     struct hash<Rynex::SingleMeshObject>
     {
-        static std::size_t operator()(const Rynex::SingleMeshObject& object) noexcept
+        std::size_t operator()(const Rynex::SingleMeshObject& object) const noexcept
         {
             uint64_t uuid = object.GetUUID();
             return uuid;

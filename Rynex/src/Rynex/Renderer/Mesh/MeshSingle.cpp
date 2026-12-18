@@ -261,11 +261,11 @@ namespace Rynex {
 			RY_CORE_ASSERT("Not Found Source Asset!");
 			return;
 		}
-		uint32_t count = source->m_VABVec.size();
+		uint32_t count = source->m_VertexBufferAttributeVec.size();
 		uint32_t i = m_ModelLocaleIndex < count ? m_ModelLocaleIndex : 0;
 		RY_CORE_ASSERT(i < count || count == 1, "unexpected Source ShaderArray Count not 1 not anyhing higer then SingleMesh LocaleIndex!");
 		
-		m_VAB = source->GetVertexBuffer(i);
+		m_VertexBufferSlotArray = source->GetVertexBuffer(i);
 		m_ShadeVIB = source->GetShadeIndexBuffer(i);
 		m_DepthVIB = source->GetDepthIndexBuffer(i);
 
@@ -279,8 +279,12 @@ namespace Rynex {
 
 	void MeshSingle::Destroy()
 	{
-		m_Source.reset();
-		RY_DESTROY_REF(m_VAB);
+	    RY_DESTROY_WEAK(m_Source);
+
+        for (Ref<VertexBuffer>& vertexBuffer : m_VertexBufferSlotArray)
+        {
+            RY_DESTROY_REF(vertexBuffer);
+        }
 
 		RY_DESTROY_REF(m_ShadeVIB);
 		RY_DESTROY_REF(m_DepthVIB);

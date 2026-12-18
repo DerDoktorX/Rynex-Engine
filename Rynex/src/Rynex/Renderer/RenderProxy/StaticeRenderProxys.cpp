@@ -607,6 +607,7 @@ namespace Rynex {
 
         instanceObjectVAB = VertexBuffer::Create(batchDataPtr, byteSize, BufferFlag::None, layout);
 
+        // TODO: Change if the VertexBufferSlotArray are final implemted.
         const Ref<VertexBuffer>& geometryVAB = mesh->GetVertexBuffer();
         const Ref<IndexBuffer>& geometryIAB = mesh->GetShadeIndexBuffer( /* lodLevel */);
 

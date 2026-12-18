@@ -219,6 +219,7 @@ namespace Rynex {
 				return false;
 
 			RY_DESTROY_REF(vao);
+		    // TODO: Change if the VertexBufferSlotArray are final implemted.
 			const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
 			const Ref<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
 			
@@ -237,6 +238,7 @@ namespace Rynex {
 				return false;
 
 			RY_DESTROY_REF(vao);
+		    // TODO: Change if the VertexBufferSlotArray are final implemted.
 			const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
 			const Ref<IndexBuffer>& iabDepth = meshSingle->GetDepthIndexBuffer();
 
@@ -300,7 +302,7 @@ namespace Rynex {
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 			RY_CORE_ASSERT(nullptr != vao);
-
+		    // TODO: Change if the VertexBufferSlotArray are final implemted.
 			const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
 
 			const std::vector<VertexArray::VertexElements>& vabVec = vao->GetVertexBuffers();

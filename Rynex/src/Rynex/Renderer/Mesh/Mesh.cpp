@@ -258,7 +258,7 @@ namespace Rynex {
             return meshStatic;
         }
         uint32_t i = 0;
-        const std::vector<Ref<VertexBuffer>>& vabVec = source->GetVertexBufferVec();
+        const std::vector<MeshSource::VertexBufferSlotArray>& vabVec = source->GetVertexBufferVec();
         const std::vector<Ref<IndexBuffer>>& iabVec = source->GetShadeIndexBufferVec();
 
 
