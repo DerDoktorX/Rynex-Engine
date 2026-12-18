@@ -755,12 +755,11 @@ namespace std {
 
 #define RY_DESTROY_WEAK(weak) \
 	CheckWeakPtr(weak); \
-	if(nullptr != weak) \
+	if(!weak.expired()) \
 	{ \
 		weak.reset(); \
-		weak = nullptr;\
 	} \
-	RY_CORE_ASSERT(nullptr == weak, "Referz not Deleted!")
+	RY_CORE_ASSERT(weak.expired(), "Referz not Deleted!")
 
 
 
