@@ -22,11 +22,18 @@ protected:
     using DrawCommandSourceType     = DrawCommandControllerType::Source;
 
     using DrawListType = Rynex::DrawListImpl<InstanceControllerType, GeometryControllerType, MaterialControllerType, DrawCommandControllerType>;
-    const Rynex::Ref<Rynex::MeshSingle>& GetMeshSingle() const;
-    const Rynex::Ref<Rynex::Material>& GetMaterialSingle() const;
+    [[nodiscard]] const Rynex::Ref<Rynex::MeshSingle>& GetMeshSingle() const;
+    [[nodiscard]] const Rynex::Ref<Rynex::Material>& GetMaterialSingle() const;
     static InstanceSourceType GetSourceInstance(int entityID) ;
     static DrawCommandSourceType GetSourceDrawCommand() ;
-
+    static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource);
+    void SetupMaterielNoAssert();
+    void SetupGeometryNoAssert();
+    void SetupCommandSourceNoAssert();
+    void SetupAllNoAssert();
+    void SetupInstancesNoAssert(uint32_t count, int entityIdMultiply = 1);
+    void CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(uint32_t slot, uint32_t mostElementCount, uint32_t smallestElementCount);
+    void CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_t shaderDrawResourceCount);
     void SetUp() override;
     void TearDown() override;
 

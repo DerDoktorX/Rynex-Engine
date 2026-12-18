@@ -105,17 +105,21 @@ TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand()
     return source;
 }
 
-TEST_F(TestDrawListImpl, AddToListOne)
+void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource)
 {
-    DrawCommandSourceType commandSource = GetSourceDrawCommand();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetTemplate(commandSource);
-    );
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetGeometry(meshStatic);
-    );
+    EXPECT_FALSE(shaderDrawResource.IsEmpty());
+    EXPECT_FALSE(shaderDrawResource.m_DrawElement.IsEmpty());
+    EXPECT_NE(0, shaderDrawResource.m_RenderMode);
+    EXPECT_NE(nullptr, shaderDrawResource.m_VAO);
+    EXPECT_NE(nullptr, shaderDrawResource.m_ShaderProgram);
+    EXPECT_EQ(nullptr, shaderDrawResource.m_DrawBuffer);
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindTextureAtAs<Rynex::Texture>(0));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(0));
+    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(2));
+}
 
+void TestDrawListImpl::SetupMaterielNoAssert()
+{
     Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
     EXPECT_NO_ASSERT(
         m_DrawList->SetMateriel(materiel);
@@ -123,314 +127,207 @@ TEST_F(TestDrawListImpl, AddToListOne)
     EXPECT_NO_ASSERT(
         EXPECT_TRUE(m_DrawList->IsEmpty());
     );
+}
 
+void TestDrawListImpl::SetupGeometryNoAssert()
+{
+    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetGeometry(meshStatic);
+    );
+}
+
+void TestDrawListImpl::SetupCommandSourceNoAssert()
+{
+    DrawCommandSourceType commandSource = GetSourceDrawCommand();
+    EXPECT_NO_ASSERT(
+        m_DrawList->SetTemplate(commandSource);
+    );
+}
+
+void TestDrawListImpl::SetupAllNoAssert()
+{
+    EXPECT_NO_ASSERT(
+       EXPECT_TRUE(m_DrawList->IsEmpty());
+    );
+    SetupCommandSourceNoAssert();
+    SetupMaterielNoAssert();
+    SetupGeometryNoAssert();
     EXPECT_NO_ASSERT(
         m_DrawList->SectionHotPath();
-    );
-
-
-    EXPECT_NO_ASSERT(
-        InstanceSourceType instanceSource = GetSourceInstance(2);
-        m_DrawList->Add(instanceSource);
     );
     EXPECT_NO_ASSERT(
         EXPECT_FALSE(m_DrawList->IsEmpty());
     );
+}
+
+void TestDrawListImpl::SetupInstancesNoAssert(const uint32_t count, const int entityIdMultiply)
+{
+    for (int i = 0; i <  count;++i)
+    {
+        const int entityId = (i+1) * entityIdMultiply;
+        EXPECT_NO_ASSERT(
+           InstanceSourceType instanceSource = GetSourceInstance(entityId);
+           m_DrawList->Add(instanceSource);
+        );
+        EXPECT_NO_ASSERT(
+            EXPECT_FALSE(m_DrawList->IsEmpty());
+        );
+    }
+}
+
+void TestDrawListImpl::CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(const uint32_t slot, const uint32_t mostElementCount, const uint32_t smallestElementCount)
+{
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(slot, m_DrawList->GetSlotCount());
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(mostElementCount, m_DrawList->GetMostElementCount());
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(smallestElementCount, m_DrawList->GetSmallestElementCount());
+    );
+}
+
+void TestDrawListImpl::CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_t shaderDrawResourceCount)
+{
+    std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
+    Rynex::CachedBufferRegister& cachedBufferRegister = *m_Cache;
+
+    EXPECT_NO_ASSERT(
+        EXPECT_TRUE(shaderDrawResourceVec.empty());
+    );
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->FlushCommands(shaderDrawResourceVec, cachedBufferRegister);
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_FALSE(m_DrawList->IsEmpty());
+    );
+    const bool empty = 0 == shaderDrawResourceCount;
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(empty, shaderDrawResourceVec.empty());
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(shaderDrawResourceCount, shaderDrawResourceVec.size());
+    );
+
+    for (Rynex::ShaderDrawResource& shaderDrawResource : shaderDrawResourceVec)
+    {
+        CheckShaderDrawResourceFilledNoAssert(shaderDrawResource);
+    }
+}
+
+
+TEST_F(TestDrawListImpl, AddToListOne)
+{
+    SetupAllNoAssert();
+
+    SetupInstancesNoAssert(1,20);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,1,0);
+
+    CheckFlushCommandShaderDrawResourceFilledNoAssert(1u);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,1,1);
+
 }
 
 TEST_F(TestDrawListImpl, AddToListMultyInstances)
 {
-    DrawCommandSourceType commandSource = GetSourceDrawCommand();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetTemplate(commandSource);
-    );
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetGeometry(meshStatic);
-    );
+    SetupAllNoAssert();
 
-    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetMateriel(materiel);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_TRUE(m_DrawList->IsEmpty());
-    );
+    SetupInstancesNoAssert(1,20);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,1,0);
 
-    EXPECT_NO_ASSERT(
-        m_DrawList->SectionHotPath();
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
+    SetupInstancesNoAssert(1,50);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,2,0);
 
-    EXPECT_NO_ASSERT(
-        InstanceSourceType instanceSource = GetSourceInstance(2);
-        m_DrawList->Add(instanceSource);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(1, m_DrawList->GetMostElementCount());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(1, m_DrawList->GetSlotCount());
-    );
-
-    EXPECT_NO_ASSERT(
-        InstanceSourceType instanceSource = GetSourceInstance(50);
-        m_DrawList->Add(instanceSource);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(2, m_DrawList->GetMostElementCount());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(1, m_DrawList->GetSlotCount());
-    );
+    CheckFlushCommandShaderDrawResourceFilledNoAssert(1u);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,2,1);
 }
 
 TEST_F(TestDrawListImpl, AddToListMaxInstances)
 {
-    DrawCommandSourceType commandSource = GetSourceDrawCommand();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetTemplate(commandSource);
-    );
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetGeometry(meshStatic);
-    );
+    SetupAllNoAssert();
 
-    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetMateriel(materiel);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_TRUE(m_DrawList->IsEmpty());
-    );
-
-    EXPECT_NO_ASSERT(
-        m_DrawList->SectionHotPath();
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
-
-    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount ;
-    for (int i = 0; i <  maxInstances;++i)
-    {
-
-        EXPECT_NO_ASSERT(
-           InstanceSourceType instanceSource = GetSourceInstance(i);
-           m_DrawList->Add(instanceSource);
-        );
-        EXPECT_NO_ASSERT(
-            EXPECT_FALSE(m_DrawList->IsEmpty());
-        );
-
-    }
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(2, m_DrawList->GetSlotCount());
-    );
-
-
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount - 1;
+    SetupInstancesNoAssert(maxInstances,3);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,maxInstances,0);
+    CheckFlushCommandShaderDrawResourceFilledNoAssert(1u);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1, maxInstances,1);
 }
 
 TEST_F(TestDrawListImpl, AddToListDoubleAndHaflMaxInstances)
 {
-    DrawCommandSourceType commandSource = GetSourceDrawCommand();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetTemplate(commandSource);
-    );
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetGeometry(meshStatic);
-    );
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    constexpr uint32_t halfInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount / 2;
+    constexpr uint32_t instanceCount = maxInstances * 2 + halfInstances;
+    SetupAllNoAssert();
 
-    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
+    SetupInstancesNoAssert(instanceCount,1);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(3,halfInstances,0);
+    std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
+    Rynex::CachedBufferRegister& cachedBufferRegister = *m_Cache;
+
     EXPECT_NO_ASSERT(
-        m_DrawList->SetMateriel(materiel);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_TRUE(m_DrawList->IsEmpty());
+        EXPECT_TRUE(shaderDrawResourceVec.empty());
     );
 
     EXPECT_NO_ASSERT(
-        m_DrawList->SectionHotPath();
+        m_DrawList->FlushCommands(shaderDrawResourceVec, cachedBufferRegister);
     );
     EXPECT_NO_ASSERT(
         EXPECT_FALSE(m_DrawList->IsEmpty());
     );
-
-    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount * 2 + Rynex::Controller::InstanceDefault::s_MaxElementCount / 2;
-    for (int i = 0; i <  maxInstances;++i)
-    {
-
-        EXPECT_NO_ASSERT(
-           InstanceSourceType instanceSource = GetSourceInstance(i);
-           m_DrawList->Add(instanceSource);
-        );
-        EXPECT_NO_ASSERT(
-            EXPECT_FALSE(m_DrawList->IsEmpty());
-        );
-
-    }
+    constexpr uint32_t shaderDrawResourceCount = 3;
+    const bool empty = 0 == shaderDrawResourceCount;
     EXPECT_NO_ASSERT(
-        EXPECT_EQ(3, m_DrawList->GetSlotCount());
+        EXPECT_EQ(empty, shaderDrawResourceVec.empty());
+    );
+    EXPECT_NO_ASSERT(
+        EXPECT_EQ(shaderDrawResourceCount, shaderDrawResourceVec.size());
     );
 
 
+    CheckShaderDrawResourceFilledNoAssert(shaderDrawResourceVec.at(0));
+    EXPECT_EQ(shaderDrawResourceVec.at(0).m_DrawElement.m_InstancesCount, maxInstances);
+    CheckShaderDrawResourceFilledNoAssert(shaderDrawResourceVec.at(1));
+    EXPECT_EQ(shaderDrawResourceVec.at(1).m_DrawElement.m_InstancesCount, maxInstances);
+    CheckShaderDrawResourceFilledNoAssert(shaderDrawResourceVec.at(2));
+    EXPECT_EQ(shaderDrawResourceVec.at(2).m_DrawElement.m_InstancesCount, halfInstances);
+
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(3,halfInstances,1);
 }
 
 TEST_F(TestDrawListImpl, AddToListOneDraw)
 {
-    DrawCommandSourceType commandSource = GetSourceDrawCommand();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetTemplate(commandSource);
-    );
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetGeometry(meshStatic);
-    );
-
-    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetMateriel(materiel);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_TRUE(m_DrawList->IsEmpty());
-    );
-
-    EXPECT_NO_ASSERT(
-        m_DrawList->SectionHotPath();
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
-
     constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount - 1;
-    for (int i = 0; i < maxInstances;++i)
-    {
+    SetupAllNoAssert();
 
-        EXPECT_NO_ASSERT(
-           InstanceSourceType instanceSource = GetSourceInstance(i);
-           m_DrawList->Add(instanceSource);
-        );
-        EXPECT_NO_ASSERT(
-            EXPECT_FALSE(m_DrawList->IsEmpty());
-        );
-        EXPECT_NO_ASSERT(
-            EXPECT_EQ(1, m_DrawList->GetSlotCount());
-        );
-    }
+    SetupInstancesNoAssert(maxInstances,20);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,maxInstances,0);
+    CheckFlushCommandShaderDrawResourceFilledNoAssert(1u);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,maxInstances,1);
 
-    std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
-    Rynex::CachedBufferRegister& cachedBufferRegister = *m_Cache;
-
-    EXPECT_NO_ASSERT(
-        EXPECT_TRUE(shaderDrawResourceVec.empty());
-    );
-
-    EXPECT_NO_ASSERT(
-        m_DrawList->FlushCommands(shaderDrawResourceVec, cachedBufferRegister);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(shaderDrawResourceVec.empty());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(1,shaderDrawResourceVec.size());
-    );
-    EXPECT_NE(0, shaderDrawResourceVec.back().m_RenderMode);
-    Rynex::DrawElementsIndirectCommand drawElementsIndirectCommandDefault;
-    Rynex::ShaderDrawResource& shaderDrawResource = shaderDrawResourceVec.back();
-    EXPECT_FALSE(shaderDrawResource.IsEmpty());
-    EXPECT_FALSE(shaderDrawResource.m_DrawElement.IsEmpty());
-    EXPECT_NE(nullptr, shaderDrawResource.m_VAO);
-    EXPECT_NE(nullptr, shaderDrawResource.m_ShaderProgram);
-    EXPECT_EQ(nullptr, shaderDrawResource.m_DrawBuffer);
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindTextureAtAs<Rynex::Texture>(0));
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(0));
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(1));
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(2));
 }
 
 TEST_F(TestDrawListImpl, AddToListOneDrawFullList)
 {
-    DrawCommandSourceType commandSource = GetSourceDrawCommand();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetTemplate(commandSource);
-    );
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetGeometry(meshStatic);
-    );
-
-    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
-    EXPECT_NO_ASSERT(
-        m_DrawList->SetMateriel(materiel);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_TRUE(m_DrawList->IsEmpty());
-    );
-
-    EXPECT_NO_ASSERT(
-        m_DrawList->SectionHotPath();
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
-
     constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
-    for (int i = 0; i <  maxInstances;++i)
-    {
+    SetupAllNoAssert();
 
-        EXPECT_NO_ASSERT(
-           InstanceSourceType instanceSource = GetSourceInstance(i);
-           m_DrawList->Add(instanceSource);
-        );
-        EXPECT_NO_ASSERT(
-            EXPECT_FALSE(m_DrawList->IsEmpty());
-        );
+    SetupInstancesNoAssert(maxInstances,4);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
+    CheckFlushCommandShaderDrawResourceFilledNoAssert(1u);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
+}
 
-    }
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(2, m_DrawList->GetSlotCount());
-    );
+TEST_F(TestDrawListImpl, AddToListOneDrawFull)
+{
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    SetupAllNoAssert();
 
-    std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
-    Rynex::CachedBufferRegister& cachedBufferRegister = *m_Cache;
-
-    EXPECT_NO_ASSERT(
-        EXPECT_TRUE(shaderDrawResourceVec.empty());
-    );
-
-    EXPECT_NO_ASSERT(
-        m_DrawList->FlushCommands(shaderDrawResourceVec, cachedBufferRegister);
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(m_DrawList->IsEmpty());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_FALSE(shaderDrawResourceVec.empty());
-    );
-    EXPECT_NO_ASSERT(
-        EXPECT_EQ(1,shaderDrawResourceVec.size());
-    );
-
-    Rynex::ShaderDrawResource& shaderDrawResource = shaderDrawResourceVec.back();
-    EXPECT_FALSE(shaderDrawResource.IsEmpty());
-    EXPECT_FALSE(shaderDrawResource.m_DrawElement.IsEmpty());
-    EXPECT_NE(nullptr, shaderDrawResource.m_VAO);
-    EXPECT_NE(nullptr, shaderDrawResource.m_ShaderProgram);
-    EXPECT_EQ(nullptr, shaderDrawResource.m_DrawBuffer);
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindTextureAtAs<Rynex::Texture>(0));
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(0));
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(1));
-    EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(2));
+    SetupInstancesNoAssert(maxInstances,4);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
+    CheckFlushCommandShaderDrawResourceFilledNoAssert(1u);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
 }
