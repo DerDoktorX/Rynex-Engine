@@ -254,9 +254,62 @@ TEST_F(TestInstanceControllerSystem, BindVertexBuffer)
         EXPECT_TRUE(drawResource.IsEmpty())
     );
 
+}
+
+TEST_F(TestInstanceControllerSystem, BindVertexBufferMultibleDiferentVertexBuffer)
+{
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    constexpr uint32_t maxInstancesMultiply = 4;
+    constexpr uint32_t instancesCount = maxInstances * maxInstancesMultiply;
+
+    SourceInstanceType source = GetSourceInstance(45);
+    ControlSlotInstanceType controlSlot{};
+    for (int y = 0;y < maxInstancesMultiply; y++)
+    {
+        EXPECT_NO_ASSERT( controlSlot.OpenNextSection(); );
+        for (int x = 0; x < maxInstances; x++)
+        {
+            EXPECT_NO_ASSERT(
+                Rynex::SectionFill fill = controlSlot.AddOnInterface(source);
+            );
+        }
+    }
+
+    Rynex::CachedBufferRegister& cachedBufferRegister = *(m_Cache.get());
+    std::vector<Rynex::VertexArray::VertexElements> vertexElementsStoreArray;
+    vertexElementsStoreArray.reserve(maxInstancesMultiply);
+    for (int i = 0;i < maxInstancesMultiply; i++)
+    {
+        std::array<Rynex::VertexArray::VertexElements, 2> vertexElementsArray;
+        Rynex::Span<Rynex::VertexArray::VertexElements> vertexElementsSpan{
+            vertexElementsArray.data(), vertexElementsArray.size()
+        };
+
+        controlSlot.SetCurrentInterface(i);
+        Rynex::ShaderDrawResource shaderDrawResource;
+        BuildInstanceType build = controlSlot.CreateBuild(shaderDrawResource, cachedBufferRegister);
+        EXPECT_NO_ASSERT(
+            EXPECT_EQ(nullptr, vertexElementsArray[1].m_Buffer);
+            build.CollectVertexBuffer(vertexElementsSpan);
+            EXPECT_NE(nullptr, vertexElementsArray[1].m_Buffer);
+        );
+        vertexElementsStoreArray.emplace_back(vertexElementsArray[1]);
+    }
+
+    for (int y = 0; y < maxInstancesMultiply; y++)
+    {
+        uint32_t instancesBufferCount = 0;
+        for (int x = 0; x < maxInstancesMultiply; x++)
+        {
+            if(vertexElementsStoreArray[x].m_Buffer == vertexElementsStoreArray[y].m_Buffer)
+                instancesBufferCount++;
+            EXPECT_LE(instancesBufferCount, 1);
+        }
+    }
 
 
 }
+
 
 #if 0
 TEST_F(TestInstanceControllerSystem, SetOnInterfaceParmeterNullptr)
