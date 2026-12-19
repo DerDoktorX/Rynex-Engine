@@ -45,8 +45,102 @@ TEST_F(TestCacheBufferRegister, TestSetFrame)
     m_Cache->SetFrame(0);
 }
 
+TEST_F(TestCacheBufferRegister, TestUniqeVertexArrayFromEqualVertexSet)
+{
+    constexpr size_t maxByteSize = sizeof(m_Value) * 2ull;
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(maxByteSize);
+    EXPECT_EQ(0, m_Cache->GetRegisterGpuMemoryUsage());
+
+    const Rynex::Ref<Rynex::VertexBuffer> buffer0 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer0);
+    EXPECT_EQ(sizeof(m_Value), buffer0->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(sizeof(m_Value) * 1, m_Cache->GetUnusedGpuBudged());
+
+    const std::array<uint32_t, 3> indexData{
+        0u, 0u, 0u
+    };
+
+    const Rynex::Ref<Rynex::IndexBuffer> indexBuffer = Rynex::IndexBuffer::Create(indexData.data(), indexData.size() * sizeof(uint32_t));
+
+    Rynex::VertexArray::VertexElements vertexElementsBuffer0{buffer0};
+    const Rynex::Span<const Rynex::VertexArray::VertexElements> vertexElements0Span(&vertexElementsBuffer0, 1);
+    const std::pair<Rynex::Hash64,Rynex::Ref<Rynex::VertexArray>> vertexArrayObject0 = m_Cache->AcquireUniqueVertexArray(indexBuffer, vertexElements0Span);
+
+
+    const std::pair<Rynex::Hash64,Rynex::Ref<Rynex::VertexArray>> vertexArrayObject1 = m_Cache->AcquireUniqueVertexArray(indexBuffer, vertexElements0Span);
+
+    EXPECT_EQ(vertexArrayObject0, vertexArrayObject1);
+}
+
+TEST_F(TestCacheBufferRegister, TestUniqeVertexArrayFromDiverentIndexSet)
+{
+    constexpr size_t maxByteSize = sizeof(m_Value) * 2ull;
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(maxByteSize);
+    EXPECT_EQ(0, m_Cache->GetRegisterGpuMemoryUsage());
+
+    const Rynex::Ref<Rynex::VertexBuffer> buffer0 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer0);
+    EXPECT_EQ(sizeof(m_Value), buffer0->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(sizeof(m_Value) * 1, m_Cache->GetUnusedGpuBudged());
+
+
+    const std::array<uint32_t, 3> indexData{
+        0u, 0u, 0u
+    };
+
+    const Rynex::Ref<Rynex::IndexBuffer> indexBuffer0 = Rynex::IndexBuffer::Create(indexData.data(), indexData.size() * sizeof(uint32_t));
+    const Rynex::Ref<Rynex::IndexBuffer> indexBuffer1 = Rynex::IndexBuffer::Create(indexData.data(), indexData.size() * sizeof(uint32_t));
+    Rynex::VertexArray::VertexElements vertexElementsBuffer0{buffer0};
+    const Rynex::Span<const Rynex::VertexArray::VertexElements> vertexElements0Span(&vertexElementsBuffer0, 1);
+    const std::pair<Rynex::Hash64,Rynex::Ref<Rynex::VertexArray>> vertexArrayObject0 = m_Cache->AcquireUniqueVertexArray(indexBuffer0, vertexElements0Span);
+
+
+    const std::pair<Rynex::Hash64,Rynex::Ref<Rynex::VertexArray>> vertexArrayObject1 = m_Cache->AcquireUniqueVertexArray(indexBuffer1, vertexElements0Span);
+
+    EXPECT_NE(vertexArrayObject0, vertexArrayObject1);
+}
+
+TEST_F(TestCacheBufferRegister, TestUniqeVertexArrayFromDiverentVertexSet)
+{
+    constexpr size_t maxByteSize = sizeof(m_Value) * 2ull;
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(maxByteSize);
+    EXPECT_EQ(0, m_Cache->GetRegisterGpuMemoryUsage());
+
+    const Rynex::Ref<Rynex::VertexBuffer> buffer0 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer0);
+    EXPECT_EQ(sizeof(m_Value), buffer0->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(sizeof(m_Value) * 1, m_Cache->GetUnusedGpuBudged());
+
+
+    const Rynex::Ref<Rynex::VertexBuffer> buffer1 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer1);
+    EXPECT_EQ(sizeof(m_Value), buffer1->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value) * 2, m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(0, m_Cache->GetUnusedGpuBudged());
+
+    const std::array<uint32_t, 3> indexData{
+        0u, 0u, 0u
+    };
+
+    const Rynex::Ref<Rynex::IndexBuffer> indexBuffer = Rynex::IndexBuffer::Create(indexData.data(), indexData.size() * sizeof(uint32_t));
+
+    Rynex::VertexArray::VertexElements vertexElementsBuffer0{buffer0};
+    const Rynex::Span<const Rynex::VertexArray::VertexElements> vertexElements0Span(&vertexElementsBuffer0, 1);
+    const std::pair<Rynex::Hash64,Rynex::Ref<Rynex::VertexArray>> vertexArrayObject0 = m_Cache->AcquireUniqueVertexArray(indexBuffer, vertexElements0Span);
+
+    Rynex::VertexArray::VertexElements vertexElementsBuffer1{buffer1};
+    const Rynex::Span<const Rynex::VertexArray::VertexElements> vertexElements1Span(&vertexElementsBuffer1, 1);
+    const std::pair<Rynex::Hash64,Rynex::Ref<Rynex::VertexArray>> vertexArrayObject1 = m_Cache->AcquireUniqueVertexArray(indexBuffer, vertexElements1Span);
+
+    EXPECT_NE(vertexArrayObject0, vertexArrayObject1);
+}
+
 TEST_F(TestCacheBufferRegister, TestSetAcquireBufferByZeroMemoryBuged)
 {
+
     m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(0u);
     EXPECT_EQ(0, m_Cache->GetRegisterGpuMemoryUsage());
     const Rynex::Ref<Rynex::UniformBuffer> buffer = m_Cache->AcquireUniformBuffer(GetByteData(), s_Flag);
@@ -78,6 +172,7 @@ TEST_F(TestCacheBufferRegister, TestSetAcquireBufferOneByteOverBudged_TwoBuffer)
     EXPECT_EQ(nullptr, buffer1);
     EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
     EXPECT_EQ(maxByteSize - sizeof(m_Value), m_Cache->GetUnusedGpuBudged());
+
 }
 
 TEST_F(TestCacheBufferRegister, TestSetAcquireBuffer_Clear_OneBuffer)
@@ -176,6 +271,70 @@ TEST_F(TestCacheBufferRegister, TestSetAcquireVertexBuffer)
     EXPECT_EQ(0, m_Cache->GetUnusedGpuBudged());
 }
 
+
+TEST_F(TestCacheBufferRegister, TestSetAcquire2DifferntVertexBufferWithMemoryForOne)
+{
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(sizeof(m_Value));
+    const Rynex::Ref<Rynex::VertexBuffer> buffer0 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer0);
+    EXPECT_EQ(sizeof(m_Value), buffer0->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(0, m_Cache->GetUnusedGpuBudged());
+
+    EXPECT_NO_ASSERT(
+        const Rynex::Ref<Rynex::VertexBuffer> buffer1 = m_Cache->AcquireVertexBuffer(GetByteData());
+        EXPECT_EQ(nullptr, buffer1);
+
+    );
+}
+
+TEST_F(TestCacheBufferRegister, TestSetAcquire2DifferntVertexBufferEnughMemoryForBoth)
+{
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(sizeof(m_Value) * 3);
+    const Rynex::Ref<Rynex::VertexBuffer> buffer0 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer0);
+    EXPECT_EQ(sizeof(m_Value), buffer0->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(sizeof(m_Value) * 2, m_Cache->GetUnusedGpuBudged());
+
+
+    const Rynex::Ref<Rynex::VertexBuffer> buffer1 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer1);
+    EXPECT_EQ(sizeof(m_Value), buffer1->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value) * 2, m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetUnusedGpuBudged());
+
+
+    EXPECT_NE(buffer0, buffer1);
+}
+
+TEST_F(TestCacheBufferRegister, TestSetAcquire2DifferntVertexBufferFirstMoreMemryThenSecound)
+{
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(sizeof(m_Value) * 4);
+
+    std::vector<int> bufferData0;
+    bufferData0.insert(bufferData0.end(), m_Value.begin(), m_Value.end());
+    bufferData0.insert(bufferData0.end(), m_Value.begin(), m_Value.end());
+    const Rynex::Span<const int> valueSpan{ bufferData0.data(), bufferData0.size() };
+
+    const Rynex::Ref<Rynex::VertexBuffer> buffer0 = m_Cache->AcquireVertexBuffer(valueSpan);
+    EXPECT_NE(nullptr, buffer0);
+    EXPECT_EQ(sizeof(m_Value) * 2, buffer0->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value) * 2, m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(sizeof(m_Value) * 2, m_Cache->GetUnusedGpuBudged());
+
+
+    const Rynex::Ref<Rynex::VertexBuffer> buffer1 = m_Cache->AcquireVertexBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer1);
+    EXPECT_EQ(sizeof(m_Value), buffer1->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value) * 3, m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetUnusedGpuBudged());
+
+
+    EXPECT_NE(buffer0, buffer1);
+}
+
+
 TEST_F(TestCacheBufferRegister, TestSetAcquireBuffer_Template_VertexBuffer)
 {
     const Rynex::Ref<Rynex::VertexBuffer> buffer = m_Cache->AcquireBuffer<Rynex::VertexBuffer>(GetByteData(), s_Flag);
@@ -240,6 +399,22 @@ TEST_F(TestCacheBufferRegister, TestSetAcquireStorageBuffer)
     EXPECT_EQ(sizeof(m_Value), buffer->GetByteSize());
     EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
     EXPECT_EQ(0u, m_Cache->GetUnusedGpuBudged());
+}
+
+TEST_F(TestCacheBufferRegister, TestSetAcquire2DifferntStorageBufferWithMemoryForOne)
+{
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(sizeof(m_Value));
+    const Rynex::Ref<Rynex::StorageBuffer> buffer0 = m_Cache->AcquireStorageBuffer(GetByteData());
+    EXPECT_NE(nullptr, buffer0);
+    EXPECT_EQ(sizeof(m_Value), buffer0->GetByteSize());
+    EXPECT_EQ(sizeof(m_Value), m_Cache->GetRegisterGpuMemoryUsage());
+    EXPECT_EQ(0, m_Cache->GetUnusedGpuBudged());
+
+    const Rynex::Ref<Rynex::StorageBuffer> buffer1 = m_Cache->AcquireStorageBuffer(GetByteData());
+    EXPECT_EQ(nullptr, buffer1);
+
+
+    EXPECT_NE(buffer0, buffer1);
 }
 
 TEST_F(TestCacheBufferRegister, TestSetAcquireBuffer_Template_StorageBuffer)

@@ -425,7 +425,8 @@ namespace Rynex {
             hashCombineVec.emplace_back(vertexBufferAddress);
             hashCombineVec.emplace_back(vertexBufferLayout);
         }
-        const Hash64 hash = robin_hood::hash_bytes(hashCombineVec.data(), hashCombineVec.size());
+        const uint64_t hashCombineByteSize = hashCombineVec.size() * sizeof(Hash64);
+        const Hash64 hash = robin_hood::hash_bytes(hashCombineVec.data(), hashCombineByteSize);
         return hash;
     }
 
