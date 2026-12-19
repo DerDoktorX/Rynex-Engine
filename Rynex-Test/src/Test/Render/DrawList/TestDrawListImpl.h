@@ -26,12 +26,15 @@ protected:
     [[nodiscard]] const Rynex::Ref<Rynex::Material>& GetMaterialSingle() const;
     static InstanceSourceType GetSourceInstance(int entityID) ;
     static DrawCommandSourceType GetSourceDrawCommand() ;
+    static Rynex::Ref<Rynex::VertexBuffer> GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource) ;
     static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource);
+    static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, uint32_t instanceCount, const Rynex::Ref<Rynex::MeshSingle>& meshSingle, const Rynex::Ref<Rynex::Material>& material);
     void SetupMaterielNoAssert();
     void SetupGeometryNoAssert();
     void SetupCommandSourceNoAssert();
     void SetupAllNoAssert();
     void SetupInstancesNoAssert(uint32_t count, int entityIdMultiply = 1);
+    void CheckDrawListSlotCountNoAssert(uint32_t slot);
     void CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(uint32_t slot, uint32_t mostElementCount, uint32_t smallestElementCount);
     void CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_t shaderDrawResourceCount);
     void SetUp() override;

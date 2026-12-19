@@ -244,6 +244,11 @@ namespace Rynex::Controller {
                 return DrawSplit::NewDraw;
             }
 
+            bool IsStorageSet() const
+            {
+                return nullptr != m_GlobalCommand.m_Shader && nullptr != m_GlobalCommand.m_Camera;
+            }
+
             DrawSplit SetStorage(const SourceType& source)
             {
                 const DrawSplit split = HasStorage(source);

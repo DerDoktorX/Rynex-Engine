@@ -212,10 +212,13 @@ namespace Rynex {
             RY_CORE_ASSERT(sectionCountInstance == sectionCountMateriel, "Geometry sections do not match the indices section!");
             RY_CORE_ASSERT(sectionCountInstance == sectionCountGeometry, "Materiel sections do not match the indices section!");
             const Unit chunkCount = sectionCountInstance;
-
+            if (0 == chunkCount)
+                return;
+            RY_CORE_ASSERT(m_CommandSlot.CurrentInterface().IsStorageSet(), "Command storage data not set!");
             const size_t outSize = out.size();
             const size_t outReserve = outSize + chunkCount;
             out.reserve(outReserve);
+
             for (Unit i = 0u; i < chunkCount; i++)
             {
                 if(SetInterfaceIndex(i))

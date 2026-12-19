@@ -100,10 +100,7 @@ namespace Rynex::Controller  {
             explicit operator bool() const
             {
                 return glm::mat4(0.0) != m_Transform
-                || 0 != m_EntityID
-                || 0 != m_TextureIndex
-                || 0 != m_MaterielIndex
-                || 0 != m_ParameterIndex;
+                && -1 != m_EntityID;
             }
 
             // empty methode because we dont need any data from Command Controller

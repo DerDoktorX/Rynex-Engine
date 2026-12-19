@@ -192,7 +192,8 @@ namespace Rynex {
 					, volume
 				);
 			}
-
+#pragma region BatchedResouces
+#if 0
 			static void GenaretSingleMeshBufferCheck(const MeshSource::OptimizeMeshData& data, SingleMeshBuffers& gpuMeshBufferRef, const MeshSource::SourceMesh& vertexSource, const UUID& meshSourceHandle)
 			{
 				if (!gpuMeshBufferRef)
@@ -209,7 +210,7 @@ namespace Rynex {
 
 				RY_CORE_ASSERT(gpuMeshBufferRef.IsEveryRefInit(), "Now Every Resource should be Set!");
 			}
-#pragma region BatchedResouces
+
 
 
 
@@ -350,6 +351,8 @@ namespace Rynex {
 				const std::vector<MeshVertices>& meshVertices = meshSource.m_MeshVertices;
 				BatchVertices(meshVertices, vertices);
 			}
+#endif
+
 #pragma endregion
 		}
 
@@ -754,7 +757,7 @@ namespace Rynex {
 
 		return value;
 	}
-
+#if 0
 	void MeshSource::GenerateMeshesGPUBufferBatched()
 	{
 		ClearVecData();
@@ -829,6 +832,8 @@ namespace Rynex {
 
 	}
 
+#endif
+
 	void MeshSource::GenerateMeshDataIndividuallyBuffer()
 	{
 		ClearVecData();
@@ -875,7 +880,7 @@ namespace Rynex {
 
 	}
 
-	
+
 
 	
 
