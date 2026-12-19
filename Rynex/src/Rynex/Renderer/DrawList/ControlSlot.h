@@ -57,6 +57,14 @@ namespace Rynex {
             return m_Interface.HasStorage(m_Cached);
         }
 
+        DrawSplit HastOnInterface(const Source& source)
+        {
+            RY_CORE_ASSERT(!Interface::IsSourceEmpty(source), "no empty data!");
+            if (!Interface::IsSourceEqual(m_Cached, source))
+                m_Cached = source;
+            return m_Interface.HasStorage(m_Cached);
+        }
+
         DrawElementsIndirectCommand GetGeometryInfo()
         {
             return m_Interface.GetGeometryInfo();
