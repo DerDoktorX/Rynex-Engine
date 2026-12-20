@@ -31,8 +31,14 @@ namespace Rynex {
 		Destroy();
 	}
 
-	
-	bool MeshSingle::IsViewFrustum(const glm::mat4& model, const glm::mat4& viewProjection)
+    const Ref<VertexBuffer>& MeshSingle::GetVertexAttributeBuffer(const uint32_t index) const
+	{
+	    RY_CORE_ASSERT(index < m_VertexBufferSlotArray.size(), "VertexAttributeBuffer Slot are hard defined to a size of {}", m_VertexBufferSlotArray.size());
+	    return m_VertexBufferSlotArray.at(index);
+	}
+
+
+    bool MeshSingle::IsViewFrustum(const glm::mat4& model, const glm::mat4& viewProjection)
 	{
 		glm::mat4 mvp = viewProjection * model;
 		const AABB& aabb = m_Bounding.GetAABB();

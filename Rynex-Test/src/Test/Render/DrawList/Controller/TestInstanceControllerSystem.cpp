@@ -173,27 +173,27 @@ TEST_F(TestInstanceControllerSystem, CollectVertexBuffer)
     Rynex::CachedBufferRegister& cachedBufferRegister = *(m_Cache.get());
     BuildInstanceType build = controlSlot.CreateBuild(drawResource, cachedBufferRegister);
 
-    std::array<Rynex::VertexArray::VertexElements, 2> vertexElementsArray;
+    std::array<Rynex::VertexArray::VertexElements, 4> vertexElementsArray;
     Rynex::Span<Rynex::VertexArray::VertexElements> vertexElementsSpan{
         vertexElementsArray.data(), vertexElementsArray.size()
     };
-
+    constexpr uint32_t instanceIndex = 3;
     EXPECT_NO_ASSERT(
-        EXPECT_EQ(nullptr, vertexElementsArray[1].m_Buffer);
+        EXPECT_EQ(nullptr, vertexElementsArray[instanceIndex].m_Buffer);
         build.CollectVertexBuffer(vertexElementsSpan);
-        EXPECT_NE(nullptr, vertexElementsArray[1].m_Buffer);
+        EXPECT_NE(nullptr, vertexElementsArray[instanceIndex].m_Buffer);
     );
 
 
 
     EXPECT_NO_ASSERT(
-        const uint32_t byteSizeVertexBuffer = vertexElementsArray[1].m_Buffer->GetByteSize();
+        const uint32_t byteSizeVertexBuffer = vertexElementsArray[instanceIndex].m_Buffer->GetByteSize();
         EXPECT_LE(sizeof(InterfaceInstanceType), byteSizeVertexBuffer);
     );
 
     EXPECT_NO_ASSERT(
-        const Rynex::BufferLayout& layoutBuffer = vertexElementsArray[1].m_Buffer->GetLayout();
-        const Rynex::BufferLayout& layoutUse = vertexElementsArray[1].m_UseLayout;
+        const Rynex::BufferLayout& layoutBuffer = vertexElementsArray[instanceIndex].m_Buffer->GetLayout();
+        const Rynex::BufferLayout& layoutUse = vertexElementsArray[instanceIndex].m_UseLayout;
         EXPECT_NE(layoutBuffer, layoutUse);
     );
 
@@ -280,20 +280,20 @@ TEST_F(TestInstanceControllerSystem, BindVertexBufferMultibleDiferentVertexBuffe
     vertexElementsStoreArray.reserve(maxInstancesMultiply);
     for (int i = 0;i < maxInstancesMultiply; i++)
     {
-        std::array<Rynex::VertexArray::VertexElements, 2> vertexElementsArray;
+        std::array<Rynex::VertexArray::VertexElements, 4> vertexElementsArray;
         Rynex::Span<Rynex::VertexArray::VertexElements> vertexElementsSpan{
             vertexElementsArray.data(), vertexElementsArray.size()
         };
-
+        constexpr uint32_t instanceIndex = 3;
         controlSlot.SetCurrentInterface(i);
         Rynex::ShaderDrawResource shaderDrawResource;
         BuildInstanceType build = controlSlot.CreateBuild(shaderDrawResource, cachedBufferRegister);
         EXPECT_NO_ASSERT(
-            EXPECT_EQ(nullptr, vertexElementsArray[1].m_Buffer);
+            EXPECT_EQ(nullptr, vertexElementsArray[instanceIndex].m_Buffer);
             build.CollectVertexBuffer(vertexElementsSpan);
-            EXPECT_NE(nullptr, vertexElementsArray[1].m_Buffer);
+            EXPECT_NE(nullptr, vertexElementsArray[instanceIndex].m_Buffer);
         );
-        vertexElementsStoreArray.emplace_back(vertexElementsArray[1]);
+        vertexElementsStoreArray.emplace_back(vertexElementsArray[instanceIndex]);
     }
 
     for (int y = 0; y < maxInstancesMultiply; y++)

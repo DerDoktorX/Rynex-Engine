@@ -158,8 +158,8 @@ namespace Rynex {
 		void SubmitDrawList();
 		uint32_t RenderProxysMainBatch(uint32_t proxyIndex, const RenderProxy& first, uint32_t proxyCount);
 
-		static void SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& mesh, int lodLevel);
-		static void CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& mesh, int lodLevel);
+		static void SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel);
+		static void CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel);
 		static void ResizeVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO);
 		static void UploadeVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO);
 

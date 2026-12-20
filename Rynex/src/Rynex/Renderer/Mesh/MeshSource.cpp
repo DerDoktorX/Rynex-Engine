@@ -153,10 +153,13 @@ namespace Rynex {
 			    MeshSource::VertexAttributeSourceSlotArray vertexAttributeSourceSlotArray = SplitVertexAttributeOnSpecificSlots(data);
 
 
-			    for (uint32_t i = 0; i < 1; i++)
+			    for (uint32_t i = 0; i < 3; i++)
 			    {
+			        const std::vector<Byte>& byteVec = vertexAttributeSourceSlotArray.at(i).m_ByteData;
+			        const uint32_t byteSize = byteVec.size();
+			        const Span<const Byte> byteSpan{byteVec.data(), byteSize};
 			        gpuMeshBufferRef.m_VertexBufferAttributeSlotArrayRef.at(i) = VertexBuffer::Create(
-                       vertexAttributeSourceSlotArray.at(i).m_ByteData
+			            byteSpan
                        , BufferFlag::None
                        , vertexAttributeSourceSlotArray.at(i).m_Layout
                    );
@@ -560,22 +563,30 @@ namespace Rynex {
 			}
 		}
 
-	    static std::vector<Byte> CopyDataSegmentsInSegmentBuffer(Span<const Byte> dataSegmentByteSpan, uint32_t strideByteSize, uint32_t segmentByteOffset, uint32_t segmentByteSize)
+	    static std::vector<Byte> CopyDataSegmentsInSegmentBuffer(Span<const Byte> dataSegmentByteSpan, const uint32_t strideByteSize, const uint32_t segmentByteOffset, const uint32_t segmentByteSize)
 		{
 		    const uint32_t minByteSize = segmentByteOffset + segmentByteSize;
 		    RY_CORE_ASSERT(minByteSize <= strideByteSize, "to much byte Size per stride!");
 		    std::vector<Byte> segmentBuffer;
-		    const uint32_t strideCount = dataSegmentByteSpan.size() / strideByteSize;
+		    const uint32_t dataSegmentByteSize = dataSegmentByteSpan.size();
+		    const uint32_t strideCount = dataSegmentByteSize / strideByteSize;
+
 		    RY_CORE_ASSERT(0u != strideCount, "strideCount is 0!");
 		    const uint32_t segmentBufferByteSize = strideCount * segmentByteSize;
 		    RY_CORE_ASSERT(0u != segmentBufferByteSize, "segmentBufferByteSize is 0!");
 		    segmentBuffer.reserve(segmentBufferByteSize);
 
-		    for (uint32_t offset = 0; offset < strideCount; offset+=strideByteSize)
+		    for (uint32_t i = 0; i < strideCount; i++)
 		    {
-		        const uint32_t offsetByteSize = offset + segmentByteOffset;
-		        const Byte* offsetDataBegin = dataSegmentByteSpan.data() + offsetByteSize;
-		        const Byte* offsetDataEnd = offsetDataBegin;
+		        const uint32_t byteOffset = i * strideByteSize;
+		        const uint32_t beginByteSize = byteOffset + segmentByteOffset;
+		        const uint32_t endByteSize = beginByteSize + segmentByteSize;
+		        RY_CORE_ASSERT(endByteSize <= dataSegmentByteSize , "end is outside valid byte copy range");
+
+		        const Byte* offsetDataPtr = dataSegmentByteSpan.data();
+		        const Byte* offsetDataBegin = offsetDataPtr + beginByteSize;
+		        const Byte* offsetDataEnd = offsetDataPtr + endByteSize;
+
 		        segmentBuffer.insert(segmentBuffer.end(), offsetDataBegin, offsetDataEnd);
 		    }
 
@@ -607,11 +618,7 @@ namespace Rynex {
 	        using TextureCoordType = glm::vec2;
 	        using NormaleType = glm::vec3;
 
-		    BufferLayout layoutGeneral = BufferLayout({
-                  BufferElement{ ShaderDataType::Float3, MeshSource::s_VertexBufferAttributePositionName	}
-                , BufferElement{ ShaderDataType::Float2, MeshSource::s_VertexBufferAttributeTextureCoordName }
-                , BufferElement{ ShaderDataType::Float3,  MeshSource::s_VertexBufferAttributeNormaleName	}
-		    });
+
 
 	        BufferLayout layoutPosition({
 	            BufferElement{SDT::Float3, MeshSource::s_VertexBufferAttributePositionName}
@@ -623,10 +630,6 @@ namespace Rynex {
                 BufferElement{SDT::Float3, MeshSource::s_VertexBufferAttributeNormaleName}
             });
 
-		    MeshSource::VertexAttributeSlotSource vertexAttributeSlotSourceGeneral(
-		        ToByteBuffer(meshVerticesSpan)
-		        , layoutGeneral
-		    );
 
 
 
@@ -655,10 +658,15 @@ namespace Rynex {
 	        RY_CORE_ASSERT(sizeof(MeshVertices) == offset, "Not expected Byte Size!");
 
 	        MeshSource::VertexAttributeSourceSlotArray vertexAttributeSourceSlotArray;
-		    vertexAttributeSourceSlotArray.at(0) = std::move(vertexAttributeSlotSourceGeneral);
-	        vertexAttributeSourceSlotArray.at(1) = std::move(vertexAttributeSlotSourcePosition);
-	        vertexAttributeSourceSlotArray.at(2) = std::move(vertexAttributeSlotSourceTextureCoord);
-	        vertexAttributeSourceSlotArray.at(3) = std::move(vertexAttributeSlotSourceNormale);
+		    const uint32_t byteSizePosition = vertexAttributeSlotSourcePosition.m_ByteData.size();
+		    const uint32_t byteSizeTextureCoord = vertexAttributeSlotSourceTextureCoord.m_ByteData.size();
+		    const uint32_t byteSizeNormale = vertexAttributeSlotSourceNormale.m_ByteData.size();
+		    const uint32_t attributeByteSize = byteSizePosition + byteSizeTextureCoord + byteSizeNormale;
+		    const uint32_t blockDataByteSize = meshVerticesSpan.size() * sizeof(MeshVertices);
+		    RY_CORE_ASSERT(attributeByteSize == blockDataByteSize, "Expect equal Byte size!");
+	        vertexAttributeSourceSlotArray.at(MeshSource::VertexBufferAttributePosition) = std::move(vertexAttributeSlotSourcePosition);
+	        vertexAttributeSourceSlotArray.at(MeshSource::VertexBufferAttributeTextureCoord) = std::move(vertexAttributeSlotSourceTextureCoord);
+	        vertexAttributeSourceSlotArray.at(MeshSource::VertexBufferAttributeNormale) = std::move(vertexAttributeSlotSourceNormale);
             return vertexAttributeSourceSlotArray;
 		}
 	}
@@ -691,7 +699,7 @@ namespace Rynex {
 		{
 			countMehes += Utils::MeshSepration::SepaerateBFS_DFS(m.m_ObjectMeshIndexVec);
 		}
-		RY_CORE_INFO("This Moddel has Maby {} Meshes Insted off {}!", countMehes, m_SourceMeshes.size());
+		RY_CORE_INFO("This Model has Maby {} Meshes Instead off {}!", countMehes, m_SourceMeshes.size());
 	}
 
 	void MeshSource::OptimizeMesh(std::vector<MeshVertices>& verticies, std::vector<uint32_t>& indicies, OptimizeMeshData& optMesh)
@@ -757,82 +765,6 @@ namespace Rynex {
 
 		return value;
 	}
-#if 0
-	void MeshSource::GenerateMeshesGPUBufferBatched()
-	{
-		ClearVecData();
-		uint32_t vertexCount = 0;
-
-		std::vector<glm::mat4> sboMattrices;
-		std::vector<MeshVertices> vertices;
-
-		std::vector<uint32_t> shadeIndicies;
-		std::vector<uint32_t> depthIndicies;
-
-		std::vector<Mesh::MeshMaterielIndex> materielBuffer;
-		
-		const uint32_t size = m_SourceMeshes.size();
-
-
-		materielBuffer.reserve(size);
-		sboMattrices.reserve(size);
-
-		{
-			const uint32_t sizeMateriel = m_SourceMateriel.size();
-			m_MaterialsVec.resize(sizeMateriel);
-		}
-		for (MeshSource::SourceMesh& meshSour : m_SourceMeshes)
-		{
-
-			Utils::GenrateLoop::MaterielBufferBatching(meshSour, m_SourceMateriel, materielBuffer, m_MaterialsVec);
-			
-			
-			MeshSource::OptimizeMeshData optMesh = std::move(MeshSource::OptimizeMeshVec(meshSour));
-			Utils::GenrateLoop::PerDrawObjectBufferBatching(optMesh.m_ShadeIndicesDataVec, m_ShadePerDrawObjectVec, shadeIndicies, vertexCount);
-			Utils::GenrateLoop::PerDrawObjectBufferBatching(optMesh.m_DepthIndicesDataVec, m_DepthPerDrawObjectVec, depthIndicies, vertexCount);
-
-			Utils::GenrateLoop::BatchIncicies(optMesh.m_ShadeIndicesDataVec, shadeIndicies);
-			Utils::GenrateLoop::BatchIncicies(optMesh.m_DepthIndicesDataVec, depthIndicies);
-			Utils::GenrateLoop::BatchVertices(optMesh.m_VerticesDataVec, vertices);
-			vertexCount = vertices.size();
-
-		}
-	    BufferLayout bufferLayout = BufferLayout({
-            BufferElement{ SDT::Float3, MeshSource::s_VertexBufferAttributePositionName	},
-            BufferElement{ SDT::Float2, MeshSource::s_VertexBufferAttributeTextureCoordName	},
-            BufferElement{ SDT::Float3,  MeshSource::s_VertexBufferAttributeNormaleName		}
-        });
-	    Ref<VertexBuffer> vertexBuffer = VertexBuffer::Create(
-            vertices.data(),
-            vertices.size() * sizeof(MeshVertices),
-            BufferFlag::None,
-            bufferLayout
-        );
-
-		std::array<Ref<VertexBuffer>, 6>& vab = m_VertexBufferAttributeVec.emplace_back();
-		Ref<IndexBuffer>& ibShade = m_ShadeIABVec.emplace_back(IndexBuffer::Create(shadeIndicies.data(), shadeIndicies.size(), BufferFlag::None));
-		Ref<IndexBuffer>& ibDepth = m_DepthIABVec.emplace_back(IndexBuffer::Create(depthIndicies.data(), depthIndicies.size(), BufferFlag::None));
-
-		m_StorageBuffer = StorageBuffer::Create(materielBuffer.data(), materielBuffer.size() * sizeof(Mesh::MeshMaterielIndex), BufferFlag::None);
-
-
-		m_SingleMeshVec.reserve(size);
-		for (uint32_t i = 0; i < size; i++)
-		{
-			const MeshSource::SourceMesh& meshSour = m_SourceMeshes.at(i);
-			const UUID& meshHandle = meshSour.m_MeshHandle;
-			const UUID& meshSourceHandle = this->m_Handle;
-			const std::string& meshName = meshSour.m_MeshName;
-			const BoundingVolume& volume = meshSour.m_Volume;
-			Ref<MeshSingle> singleMesh = CreateRef<MeshSingle>(i, meshHandle, meshSourceHandle, meshName, volume);
-
-			Ref<MeshSingle>& singleMeshRef = m_SingleMeshVec.emplace_back<Ref<MeshSingle>>( Ref<MeshSingle>{ singleMesh } );
-			RY_CORE_ASSERT(singleMeshRef->m_Handle == meshHandle, "not The Same");
-		}
-
-	}
-
-#endif
 
 	void MeshSource::GenerateMeshDataIndividuallyBuffer()
 	{
@@ -1216,7 +1148,6 @@ namespace Rynex {
 		}
 		m_MaterialsVec.clear();
 		m_MaterialsVec.shrink_to_fit();
-
 	}
 
 	void MeshSource::ReisizeMeshVecData(uint32_t count)

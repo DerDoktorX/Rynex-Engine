@@ -297,12 +297,24 @@ namespace Rynex {
 		uint32_t i = 0;
 
 	    // TODO: Change if the VertexBufferSlotArray are final implemted.
-		const Ref<VertexBuffer>& buffer = meshSingle->GetVertexBuffer();
+	    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+	    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+	    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 		{
-			uint64_t numberVAB = reinterpret_cast<uint64_t>(buffer.get());
+			uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBufferPosition.get());
 			number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
 			i++;
 		}
+	    {
+		    uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBufferTextureCoord.get());
+		    number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
+		    i++;
+	    }
+	    {
+		    uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBufferNormale.get());
+		    number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
+		    i++;
+	    }
 		
 		return number;
 	}
@@ -586,14 +598,27 @@ namespace Rynex {
 	uint64_t SingleMeshPiplineRenderDepth::GetVertexBufferNumber() const
 	{
 		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-	    // TODO: Change if the VertexBufferSlotArray are final implemted.
-		const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
+	    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+	    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+	    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 		uint64_t number = 0ull;
 		uint64_t i = 0u;
 		
-		const uint64_t numberVAB = reinterpret_cast<uint64_t>(vab.get());
-		number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
-		i++;
+	    {
+	        const uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBufferPosition.get());
+		    number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
+		    i++;
+	    }
+	    {
+		    const uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBufferTextureCoord.get());
+		    number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
+		    i++;
+	    }
+	    {
+		    const uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBufferNormale.get());
+		    number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
+		    i++;
+	    }
 		
 
 		return number;

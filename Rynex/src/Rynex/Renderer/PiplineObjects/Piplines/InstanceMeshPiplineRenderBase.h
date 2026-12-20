@@ -32,9 +32,9 @@ namespace Rynex {
 		InstanceMeshPiplineRenderBase(const InstanceMeshPiplineRenderBase&) = default;
 		virtual ~InstanceMeshPiplineRenderBase();
 
-		virtual void SubmitRenderTargetResource(ViewPassStorage & viewPass) = 0;
-		virtual void SubmitRenderTargetResourceReadImg(const Ref<Texture>&texture) = 0;
-		virtual void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>&buffer) = 0;
+		virtual void SubmitRenderTargetResource(ViewPassStorage & viewPass) override = 0;
+		virtual void SubmitRenderTargetResourceReadImg(const Ref<Texture>&texture) override = 0;
+		virtual void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>&buffer) override = 0;
 
 		virtual BufferLayout GetExpectedOutput() const override;
 		virtual void SetExpectedOutput(const BufferLayout& output) override;
@@ -55,7 +55,7 @@ namespace Rynex {
 		virtual int GetRenderFlags() const override { return m_RenderMode; };
 
 		virtual void DrawNow() override;
-		virtual void DrawNow(int flags) = 0;
+		virtual void DrawNow(int flags) override = 0;
 
 		virtual uint32_t GetCurrentEntityRender() const override { return m_InstanceCount; }
 		virtual uint32_t GetMaxEntityRender() const override { return State_MaxEntityRender; }

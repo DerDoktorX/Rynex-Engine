@@ -108,7 +108,8 @@ TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand()
 Rynex::Ref<Rynex::VertexBuffer> TestDrawListImpl::GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource)
 {
     const std::vector<Rynex::VertexArray::VertexElements>& vertexElementVec = shaderDrawResource.m_VAO->GetVertexBuffers();
-    const Rynex::VertexArray::VertexElements& vertexElement = vertexElementVec.at(1);
+    constexpr uint32_t instanceBufferSlot = 3;
+    const Rynex::VertexArray::VertexElements& vertexElement = vertexElementVec.at(instanceBufferSlot);
     return vertexElement.m_Buffer;
 }
 
@@ -136,9 +137,15 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
     EXPECT_NE(nullptr, shaderDrawResource.m_VAO);
 
     const std::vector<Rynex::VertexArray::VertexElements>& vertexElementVec = shaderDrawResource.m_VAO->GetVertexBuffers();
-    const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferGeometryShaderDrawResource = vertexElementVec.at(0).m_Buffer;
-    const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferGeometryMeshSingle = meshSingle->GetVertexBuffer();
-    EXPECT_EQ(vertexBufferGeometryShaderDrawResource, vertexBufferGeometryMeshSingle);
+
+    for (uint32_t i = 0; i < 3; i++)
+    {
+        const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferGeometryMeshSingle = meshSingle->GetVertexAttributeBuffer(i);
+        const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferGeometryShaderDrawResource = vertexElementVec.at(i).m_Buffer;
+        EXPECT_EQ(vertexBufferGeometryShaderDrawResource, vertexBufferGeometryMeshSingle);
+    }
+
+
     EXPECT_EQ(0, shaderDrawResource.m_DrawElement.m_BaseVertex);
 
     const Rynex::Ref<Rynex::IndexBuffer>& indexBufferGeometryShaderDrawResource = shaderDrawResource.m_VAO->GetIndexBuffer();
@@ -148,7 +155,7 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
     EXPECT_EQ(indexBufferGeometryShaderDrawResourceCount, shaderDrawResource.m_DrawElement.m_IndexCount);
     EXPECT_EQ(0, shaderDrawResource.m_DrawElement.m_FirstIndex);
 
-    const Rynex::VertexArray::VertexElements& vertexElementsInstanceShaderDrawResource = vertexElementVec.at(1);
+    const Rynex::VertexArray::VertexElements& vertexElementsInstanceShaderDrawResource = vertexElementVec.at(3);
     const Rynex::BufferLayout& layoutInstanceShaderDrawResource = vertexElementsInstanceShaderDrawResource.m_UseLayout;
     const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferInstanceShaderDrawResource = vertexElementsInstanceShaderDrawResource.m_Buffer;
     const uint32_t stride = layoutInstanceShaderDrawResource.GetStride();
@@ -282,11 +289,14 @@ void TestDrawListImpl::CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_
     {
         const Rynex::Ref<Rynex::VertexBuffer> instanceVertexBufferA = GetInstanceVertexBuffer(shaderDrawResourceA);
         uint32_t instanceVertexBufferCount = 0;
+
         for (Rynex::ShaderDrawResource& shaderDrawResourceB : shaderDrawResourceVec)
         {
             const Rynex::Ref<Rynex::VertexBuffer> instanceVertexBufferB = GetInstanceVertexBuffer(shaderDrawResourceB);
             if(instanceVertexBufferA == instanceVertexBufferB)
                 instanceVertexBufferCount++;
+
+            RY_CORE_TRACE("VertexBuffer A (id: {}) / VertexBuffer B (id: {}) ", instanceVertexBufferA->GetRenderID(), instanceVertexBufferB->GetRenderID());
             EXPECT_LE(instanceVertexBufferCount, 1);
         }
         CheckShaderDrawResourceFilledNoAssert(shaderDrawResourceA);

@@ -192,19 +192,19 @@ namespace Rynex {
 
 		virtual Ref<PiplineRenderBase> Copy() const = 0;
 
-		static bool SortPiplineRenderBase(const Ref<PiplineRenderBase>& a, const Ref<PiplineRenderBase>& b)
+		static bool SortPiplineRenderBase(const Ref<PiplineRenderBase>& piplineRenderBaseA, const Ref<PiplineRenderBase>& piplineRenderBaseB)
 		{
-			RY_CORE_ASSERT(nullptr != a && nullptr != b);
+			RY_CORE_ASSERT(nullptr != piplineRenderBaseA && nullptr != piplineRenderBaseB);
 			using SortTuple = std::tuple<uint64_t, uint64_t, uint64_t>;
 			const SortTuple aTuple = std::make_tuple(
-				a->GetShaderNumber()
-				, a->GetIndexBufferNumber()
-				, a->GetTextureNumber()
+				piplineRenderBaseA->GetShaderNumber()
+				, piplineRenderBaseA->GetIndexBufferNumber()
+				, piplineRenderBaseA->GetTextureNumber()
 			);
 			const SortTuple bTuple = std::make_tuple(
-				b->GetShaderNumber()
-				, b->GetIndexBufferNumber()
-				, b->GetTextureNumber()
+				piplineRenderBaseB->GetShaderNumber()
+				, piplineRenderBaseB->GetIndexBufferNumber()
+				, piplineRenderBaseB->GetTextureNumber()
 
 			);
 			const bool result = aTuple < bTuple;
@@ -213,40 +213,47 @@ namespace Rynex {
 
 		// Check if vertex and index buffer are set or not and submit if necessary
 		// return shows if we had updated the buffer or not
-		static bool CheckVAOFromMeshSingleShade(Ref<VertexArray>& vao, Ref<MeshSingle>& meshSingle)
+		static bool CheckVAOFromMeshSingleShade(Ref<VertexArray>& vertexObjectArray, Ref<MeshSingle>& meshSingle)
 		{
-			if (HasVAOFromMeshSingleSomeShadeBuffer(vao, meshSingle))
+			if (HasVAOFromMeshSingleSomeShadeBuffer(vertexObjectArray, meshSingle))
 				return false;
 
-			RY_DESTROY_REF(vao);
-		    // TODO: Change if the VertexBufferSlotArray are final implemted.
-			const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
+			RY_DESTROY_REF(vertexObjectArray);
+
+			const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 			const Ref<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
 			
-			vao = VertexArray::Create();
-			vao->AddVertexBuffer(vab);
-			vao->SetIndexBuffer(iabShade);
-			vao->SetPrimitive(VertexArray::Primitive::Triangle);
+			vertexObjectArray = VertexArray::Create();
+			vertexObjectArray->AddVertexBuffer(vertexAttributeBufferPosition);
+		    vertexObjectArray->AddVertexBuffer(vertexAttributeBufferTextureCoord);
+		    vertexObjectArray->AddVertexBuffer(vertexAttributeBufferNormale);
+			vertexObjectArray->SetIndexBuffer(iabShade);
+			vertexObjectArray->SetPrimitive(VertexArray::Primitive::Triangle);
 			return true;
 		}
 
 		// Check if vertex and index buffer are set or not and submit if necessary
 		// return shows if we had updated the buffer or not
-		static bool CheckVAOFromMeshSingleDepth(Ref<VertexArray>& vao, Ref<MeshSingle>& meshSingle)
+		static bool CheckVAOFromMeshSingleDepth(Ref<VertexArray>& vertexObjectArray, Ref<MeshSingle>& meshSingle)
 		{
-			if (HasVAOFromMeshSingleSomeDepthBuffer(vao, meshSingle))
+			if (HasVAOFromMeshSingleSomeDepthBuffer(vertexObjectArray, meshSingle))
 				return false;
 
-			RY_DESTROY_REF(vao);
-		    // TODO: Change if the VertexBufferSlotArray are final implemted.
-			const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
+			RY_DESTROY_REF(vertexObjectArray);
+		    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 			const Ref<IndexBuffer>& iabDepth = meshSingle->GetDepthIndexBuffer();
 
 
 
-			vao = VertexArray::Create();
-			vao->AddVertexBuffer(vab);
-			vao->SetIndexBuffer(iabDepth);
+			vertexObjectArray = VertexArray::Create();
+			vertexObjectArray->AddVertexBuffer(vertexAttributeBufferPosition);
+		    vertexObjectArray->AddVertexBuffer(vertexAttributeBufferTextureCoord);
+		    vertexObjectArray->AddVertexBuffer(vertexAttributeBufferNormale);
+			vertexObjectArray->SetIndexBuffer(iabDepth);
 
 			return true;
 
@@ -254,86 +261,89 @@ namespace Rynex {
 
 		// Check if vertex and index buffer are set or not and submit if necessary
 		// return shows if we had updated the buffer or not
-		static bool CheckVAOFromMeshSingleShape(Ref<VertexArray>& vao, Ref<MeshSingle>& meshSingle)
+		static bool CheckVAOFromMeshSingleShape(Ref<VertexArray>& vertexObjectArray, Ref<MeshSingle>& meshSingle)
 		{
-			return CheckVAOFromMeshSingleShade(vao, meshSingle);
+			return CheckVAOFromMeshSingleShade(vertexObjectArray, meshSingle);
 		}
 
 
-		static bool HasVAOFromMeshSingleSomeBuffer(const Ref<VertexArray>& vao, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleSomeBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 
-			if (nullptr == vao)
+			if (nullptr == vertexObjectArray)
 				return false;
 
-			const bool result = HasVAOFromMeshSingleShadeIndexBuffer(vao, meshSingle)
-				|| HasVAOFromMeshSingleDepthIndexBuffer(vao, meshSingle)
-				|| HasVAOFromMeshSingleVertexBuffer(vao, meshSingle);
+			const bool result = HasVAOFromMeshSingleShadeIndexBuffer(vertexObjectArray, meshSingle)
+				|| HasVAOFromMeshSingleDepthIndexBuffer(vertexObjectArray, meshSingle)
+				|| HasVAOFromMeshSingleVertexBuffer(vertexObjectArray, meshSingle);
 
 			return result;
 		}
 
-		static bool HasVAOFromMeshSingleSomeShadeBuffer(const Ref<VertexArray>& vao, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleSomeShadeBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 
-			if (nullptr == vao)
+			if (nullptr == vertexObjectArray)
 				return false;
 
-			const bool result = HasVAOFromMeshSingleShadeIndexBuffer(vao, meshSingle)
-				|| HasVAOFromMeshSingleVertexBuffer(vao, meshSingle);
+			const bool result = HasVAOFromMeshSingleShadeIndexBuffer(vertexObjectArray, meshSingle)
+				|| HasVAOFromMeshSingleVertexBuffer(vertexObjectArray, meshSingle);
 			return result;
 		}
 
-		static bool HasVAOFromMeshSingleSomeDepthBuffer(const Ref<VertexArray>& vao, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleSomeDepthBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 
-			if (nullptr == vao)
+			if (nullptr == vertexObjectArray)
 				return false;
 
-			const bool result = HasVAOFromMeshSingleDepthIndexBuffer(vao, meshSingle)
-				|| HasVAOFromMeshSingleVertexBuffer(vao, meshSingle);
+			const bool result = HasVAOFromMeshSingleDepthIndexBuffer(vertexObjectArray, meshSingle)
+				|| HasVAOFromMeshSingleVertexBuffer(vertexObjectArray, meshSingle);
 			return result;
 		}
 
-		static bool HasVAOFromMeshSingleVertexBuffer(const Ref<VertexArray>& vao, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleVertexBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
-			RY_CORE_ASSERT(nullptr != vao);
-		    // TODO: Change if the VertexBufferSlotArray are final implemted.
-			const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
+			RY_CORE_ASSERT(nullptr != vertexObjectArray);
+		    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 
-			const std::vector<VertexArray::VertexElements>& vabVec = vao->GetVertexBuffers();
+			const std::vector<VertexArray::VertexElements>& vabVec = vertexObjectArray->GetVertexBuffers();
 			for (const VertexArray::VertexElements& e : vabVec)
 			{
 				const Ref<VertexBuffer>& buffer = e.m_Buffer;
-				if (vab == buffer)
-				{
+				if (vertexAttributeBufferPosition == buffer)
 					return true;
-				}
+			    if (vertexAttributeBufferTextureCoord == buffer)
+			        return true;
+			    if (vertexAttributeBufferNormale == buffer)
+			        return true;
 			}
 			return false;
 		}
 
-		static bool HasVAOFromMeshSingleShadeIndexBuffer(const Ref<VertexArray>& vao, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleShadeIndexBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
-			RY_CORE_ASSERT(nullptr != vao);
+			RY_CORE_ASSERT(nullptr != vertexObjectArray);
 
 			const Ref<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
-			const Ref<IndexBuffer>& iab = vao->GetIndexBuffer();
+			const Ref<IndexBuffer>& iab = vertexObjectArray->GetIndexBuffer();
 			return iabShade == iab;
 		}
 
-		static bool HasVAOFromMeshSingleDepthIndexBuffer(const Ref<VertexArray>& vao, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleDepthIndexBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
-			RY_CORE_ASSERT(nullptr != vao);
+			RY_CORE_ASSERT(nullptr != vertexObjectArray);
 
 			const Ref<IndexBuffer>& iabDepth = meshSingle->GetDepthIndexBuffer();
-			const Ref<IndexBuffer>& iab = vao->GetIndexBuffer();
+			const Ref<IndexBuffer>& iab = vertexObjectArray->GetIndexBuffer();
 			return iabDepth == iab;
 		}
 

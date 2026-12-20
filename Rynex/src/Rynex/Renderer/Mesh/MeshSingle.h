@@ -20,8 +20,7 @@ namespace Rynex {
 
 	    const MeshSource::VertexBufferSlotArray& GetVertexBufferSlotArray()const { return m_VertexBufferSlotArray; }
 
-	    // TODO: Remove if the VertexBufferSlotArray are final implemted.
-	    const Ref<VertexBuffer>& GetVertexBuffer()const { return m_VertexBufferSlotArray.front(); }
+	    const Ref<VertexBuffer>& GetVertexAttributeBuffer(uint32_t index) const;
 		const Ref<IndexBuffer>& GetShadeIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_ShadeVIB; }
 		const Ref<IndexBuffer>& GetDepthIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_DepthVIB; }
 

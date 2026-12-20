@@ -189,7 +189,7 @@ namespace Rynex::Controller  {
 
         using Build = DeclaredBuild<
             Interface
-            , BindingVertex<1ull, CacheBufferMode::AcquireBuffer, 0ull>
+            , BindingVertex<3ull, CacheBufferMode::AcquireBuffer, 0ull>
         >;
 
         using DefaultController = ControlDescriptor<Interface, Build>;

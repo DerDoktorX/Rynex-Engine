@@ -166,13 +166,17 @@ TEST_F(TestGeometryControllerSystem, CollectVertexBuffer)
     Rynex::CachedBufferRegister& cachedBufferRegister = *(m_Cache.get());
     BuildGeometryType build = controlSlot.CreateBuild(drawResource, cachedBufferRegister);
 
-    std::array<Rynex::VertexArray::VertexElements, 1> vertexElementsArray;
+    std::array<Rynex::VertexArray::VertexElements, 3> vertexElementsArray;
     Rynex::Span<Rynex::VertexArray::VertexElements> vertexElementsSpan{
         vertexElementsArray.data(), vertexElementsArray.size()
     };
     EXPECT_EQ(nullptr, vertexElementsArray[0].m_Buffer);
+    EXPECT_EQ(nullptr, vertexElementsArray[1].m_Buffer);
+    EXPECT_EQ(nullptr, vertexElementsArray[2].m_Buffer);
     build.CollectVertexBuffer(vertexElementsSpan);
     EXPECT_NE(nullptr, vertexElementsArray[0].m_Buffer);
+    EXPECT_NE(nullptr, vertexElementsArray[1].m_Buffer);
+    EXPECT_NE(nullptr, vertexElementsArray[2].m_Buffer);
 }
 
 TEST_F(TestGeometryControllerSystem, CollectIndexBuffer)

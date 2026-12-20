@@ -413,8 +413,9 @@ namespace Rynex {
             if constexpr (Kind == Binding::s_Kind)
             {
                 const uint32_t count = elements.size() - 1;
-                const uint32_t highestBit = BIT(count);
-                RY_CORE_ASSERT(Binding::s_Bit <= highestBit, "not enough space!");
+                const uint64_t highestBit = BIT(count);
+                constexpr uint64_t bit = Binding::s_Bit;
+                RY_CORE_ASSERT(bit <= highestBit, "not enough space!");
                 Binding::template Collect<Interface>(m_Interface, m_Context, elements);
             }
         }

@@ -15,6 +15,13 @@ namespace Rynex {
 		static constexpr const char* s_VertexBufferAttributeTextureCoordName = "a_UV";
 		static constexpr const char* s_VertexBufferAttributeNormaleName = "a_Normals";
 	    static constexpr uint32_t s_MaxVertexBufferArraySlot = 6;
+
+	    enum VertexBufferAttribute
+	    {
+	        VertexBufferAttributePosition = 0,
+	        VertexBufferAttributeTextureCoord = 1,
+	        VertexBufferAttributeNormale = 2
+	    };
 	    using VertexBufferSlotArray = std::array<Ref<VertexBuffer>, s_MaxVertexBufferArraySlot>;
 
 	    struct VertexAttributeSlotSource
@@ -164,7 +171,6 @@ namespace Rynex {
 		 void SeparateMeshes();
 		 static void OptimizeMesh(std::vector<MeshVertices>& verticies, std::vector<uint32_t>& indicies, OptimizeMeshData& optMesh);
 		 bool HasMeshDataGenerated();
-		 void GenerateMeshesGPUBufferBatched();
 
 		 void GenerateMeshDataIndividuallyBuffer();
 		

@@ -218,6 +218,8 @@ namespace Rynex::Controller {
         using Build = DeclaredBuild<
             Interface
             , BindingVertex<0ull, CacheBufferMode::None, 0ull>
+            , BindingVertex<1ull, CacheBufferMode::None, 1ull>
+            , BindingVertex<2ull, CacheBufferMode::None, 2ull>
             , BindingIndex<CacheBufferMode::None, 0ull>
         >;
 

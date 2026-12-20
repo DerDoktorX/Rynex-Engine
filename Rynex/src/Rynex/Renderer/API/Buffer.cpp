@@ -55,7 +55,7 @@ namespace Rynex {
 		return nullptr;
 	}
 
-    Ref<VertexBuffer> VertexBuffer::Create(Span<Byte> data, BufferFlagGPU flag, const BufferLayout& layout)
+    Ref<VertexBuffer> VertexBuffer::Create(Span<const Byte> data, BufferFlagGPU flag, const BufferLayout& layout)
 	{
 
 	    switch (Renderer::GetAPI())

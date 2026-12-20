@@ -94,15 +94,15 @@ namespace Rynex {
         virtual uint64_t GetVertexBufferNumber() const override
         {
             const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-            // TODO: Change if the VertexBufferSlotArray are final implemted.
-            const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
             uint64_t number = 0ull;
-            uint32_t i = 0;
 
+            for (uint32_t i = 0; i < 3; i++)
+            {
+                const Ref<VertexBuffer>& vertexAttributeBuffer = meshSingle->GetVertexAttributeBuffer(i);
+                const uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBuffer.get());
+                number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
+            }
 
-            const uint64_t numberVAB = reinterpret_cast<uint64_t>(vab.get());
-            number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
-            i++;
 
             return number;
         }
@@ -188,7 +188,6 @@ namespace Rynex {
                 return static_cast<PiplineResultState>(result);
             }
             const PiplineResultState resultState = static_cast<PiplineResultState>(result);
-            // PrintPlineResult(resultState);
             return resultState;
         }
 
@@ -242,12 +241,15 @@ namespace Rynex {
 
             RY_DESTROY_REF(m_VertexArray);
             const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-            // TODO: Change if the VertexBufferSlotArray are final implemted.
-            const Ref<VertexBuffer>& vab = meshSingle->GetVertexBuffer();
+            const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+            const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+            const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
             const Ref<IndexBuffer>& indexBufferAttributeDepth = Geometry::GetIndexBuffer(meshSingle);
 
             m_VertexArray = VertexArray::Create();
-            m_VertexArray->AddVertexBuffer(vab);
+            m_VertexArray->AddVertexBuffer(vertexAttributeBufferPosition);
+            m_VertexArray->AddVertexBuffer(vertexAttributeBufferTextureCoord);
+            m_VertexArray->AddVertexBuffer(vertexAttributeBufferNormale);
             m_VertexArray->SetIndexBuffer(indexBufferAttributeDepth);
 
             return true;
@@ -272,7 +274,7 @@ namespace Rynex {
 
                 m_ModelBufferVAO = VertexBuffer::Create(dataPtr, bytesSize, BufferFlag::None, layout);
                 const uint32_t bufferCount = m_VertexArray->GetVertexBuffersCount();
-                RY_CORE_ASSERT(1 == bufferCount, "Expected Exact 1 Vertex Buffers in VAO! (GeometryBuffer/MeshBuffer) To add The Vertex Object Buffer");
+                RY_CORE_ASSERT(3 == bufferCount, "Expected Exact 3 Vertex Buffers in VAO! (GeometryBuffer/MeshBuffer) To add The Vertex Object Buffer");
                 m_VertexArray->AddVertexBuffer(m_ModelBufferVAO);
 
                 m_UpdateModelBuffer = false;

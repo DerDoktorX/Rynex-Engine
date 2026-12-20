@@ -39,13 +39,15 @@ namespace Rynex {
     struct MeshSingleAccess
     {
 
-        // TODO: Change if the VertexBufferSlotArray are final implemted.
-        static Ref<VertexBuffer> VertexOf(MeshSingle& mesh) { return mesh.GetVertexBuffer(); }
+
+        static Ref<VertexBuffer> VertexOf_Position(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(0); }
+        static Ref<VertexBuffer> VertexOf_TextureCoord(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(1); }
+        static Ref<VertexBuffer> VertexOf_Normale(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(2); }
         static Ref<IndexBuffer> ShadeIndexOf(MeshSingle& mesh) { return mesh.GetShadeIndexBuffer(); }
         static Ref<IndexBuffer> DepthIndexOf(MeshSingle& mesh) { return mesh.GetDepthIndexBuffer(); }
 
-        static constexpr std::array<AccessFunction<Ref<VertexBuffer>, MeshSingle>, 1u> s_VertexBuffers{ &(MeshSingleAccess::VertexOf) };
-        static constexpr std::array<AccessFunction<Ref<IndexBuffer>, MeshSingle>, 2u> s_IndexBuffers = { &(MeshSingleAccess::ShadeIndexOf), &(MeshSingleAccess::DepthIndexOf) };
+        static constexpr std::array<AccessFunction<Ref<VertexBuffer>, MeshSingle>, 3u> s_VertexBuffers{ &(MeshSingleAccess::VertexOf_Position), &(MeshSingleAccess::VertexOf_TextureCoord), &(MeshSingleAccess::VertexOf_Normale) };
+        static constexpr std::array<AccessFunction<Ref<IndexBuffer>, MeshSingle>, 2u> s_IndexBuffers{ &(MeshSingleAccess::ShadeIndexOf), &(MeshSingleAccess::DepthIndexOf) };
     };
 
     struct MaterialAccess

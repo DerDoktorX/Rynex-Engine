@@ -521,17 +521,21 @@ namespace Rynex {
 
 		constexpr int levelLOD = 0;
 		const Ref<Material>& materiel = m_ProxyPtr->GetMaterial();
-		const Ref<MeshSingle>& mesh = m_ProxyPtr->GetMesh();
+		const Ref<MeshSingle>& meshSingle = m_ProxyPtr->GetMesh();
 
 		Ref<VertexArray>& vertexArrayObject = m_BatchRenderObjectVAOPtr->vertexArray;
-		const Ref<IndexBuffer>& iab = m_RenderTragetLayoute.Empty() ? mesh->GetDepthIndexBuffer() : mesh->GetShadeIndexBuffer();
+		const Ref<IndexBuffer>& iab = m_RenderTragetLayoute.Empty() ? meshSingle->GetDepthIndexBuffer() : meshSingle->GetShadeIndexBuffer();
 		
 		// Renderer::GetDrawContext().PushScope("Mesh", mesh->Handle);
 		if (nullptr == vertexArrayObject)
 		{
 			vertexArrayObject = VertexArray::Create();
-		    // TODO: Change if the VertexBufferSlotArray are final implemted.
-			vertexArrayObject->AddVertexBuffer(mesh->GetVertexBuffer());
+		    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+		    vertexArrayObject->AddVertexBuffer(vertexAttributeBufferPosition);
+		    vertexArrayObject->AddVertexBuffer(vertexAttributeBufferTextureCoord);
+		    vertexArrayObject->AddVertexBuffer(vertexAttributeBufferNormale);
 			vertexArrayObject->SetIndexBuffer(iab);
 			SetArrayDataBufferGPUContainerVertexTransformtion();
 			m_BatchRenderObjectVAOPtr->needUpdate = true;

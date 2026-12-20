@@ -556,7 +556,7 @@ namespace Rynex {
     
 
 
-    void StaticeRenderProxys::SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& mesh, int lodLevel)
+    void StaticeRenderProxys::SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel)
     {
         Ref<VertexArray>& vertexArray = batchedRenderObjectVAO.vertexArray;       
         Ref<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
@@ -570,7 +570,7 @@ namespace Rynex {
 
         if (instanceObjectVAB == nullptr)
         {
-            CreateVertexBufferRenderObject(batchedRenderObjectVAO, mesh, lodLevel);
+            CreateVertexBufferRenderObject(batchedRenderObjectVAO, meshSingle, lodLevel);
         }
         else if (instanceObjectVAB->GetByteSize() < byteSize)
         {
@@ -585,12 +585,12 @@ namespace Rynex {
 
     }
 
-    void StaticeRenderProxys::CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& mesh, int lodLevel)
+    void StaticeRenderProxys::CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel)
     {
         constexpr uint32_t instanceIndex = 1u;
         constexpr bool aktive = true;
 
-        Ref<VertexArray>& vertexArray = batchedRenderObjectVAO.vertexArray;
+        Ref<VertexArray>& vertexArrayObject = batchedRenderObjectVAO.vertexArray;
         Ref<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
 
         uint32_t instance = batchedRenderObjectVAO.currentIndex;
@@ -607,15 +607,20 @@ namespace Rynex {
 
         instanceObjectVAB = VertexBuffer::Create(batchDataPtr, byteSize, BufferFlag::None, layout);
 
-        // TODO: Change if the VertexBufferSlotArray are final implemted.
-        const Ref<VertexBuffer>& geometryVAB = mesh->GetVertexBuffer();
-        const Ref<IndexBuffer>& geometryIAB = mesh->GetShadeIndexBuffer( /* lodLevel */);
+        const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+        const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+        const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 
-        vertexArray->ClearVertexBuffers();
+        const Ref<IndexBuffer>& geometryIAB = meshSingle->GetShadeIndexBuffer( /* lodLevel */);
 
-        vertexArray->AddVertexBuffer(geometryVAB);
-        vertexArray->AddVertexBuffer(instanceObjectVAB);
-        vertexArray->SetIndexBuffer(geometryIAB);
+        vertexArrayObject->ClearVertexBuffers();
+
+
+        vertexArrayObject->AddVertexBuffer(vertexAttributeBufferPosition);
+        vertexArrayObject->AddVertexBuffer(vertexAttributeBufferTextureCoord);
+        vertexArrayObject->AddVertexBuffer(vertexAttributeBufferNormale);
+        vertexArrayObject->AddVertexBuffer(instanceObjectVAB);
+        vertexArrayObject->SetIndexBuffer(geometryIAB);
     }
 
     void StaticeRenderProxys::ResizeVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO)
