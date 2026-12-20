@@ -9,8 +9,8 @@ namespace Rynex {
 	{
 	public:
 		OpenGLBindlessTextureArray();
-		OpenGLBindlessTextureArray(uint32_t initCount);
-		OpenGLBindlessTextureArray(std::vector<Ref<Texture>>&& tex);
+        OpenGLBindlessTextureArray(uint32_t initCount);
+        explicit OpenGLBindlessTextureArray(std::vector<Ref<Texture>>&& tex);
 		
 		
 		~OpenGLBindlessTextureArray();

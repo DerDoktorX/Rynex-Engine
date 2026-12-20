@@ -292,14 +292,14 @@ namespace Rynex {
                 {
                     m_ModelBufferVAO->SetData(dataPtr, bytesSize);
 
-                    if (2 != m_VertexArray->GetVertexBuffersCount())
+                    if (4 != m_VertexArray->GetVertexBuffersCount())
                         m_VertexArray->AddVertexBuffer(m_ModelBufferVAO);
                 }
                 else
                 {
                     m_ModelBufferVAO->ResizeBuffer(dataPtr, bytesSize);
 
-                    if (2 != m_VertexArray->GetVertexBuffersCount())
+                    if (4 != m_VertexArray->GetVertexBuffersCount())
                         m_VertexArray->AddVertexBuffer(m_ModelBufferVAO);
 
                 }
