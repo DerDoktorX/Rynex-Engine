@@ -7,8 +7,8 @@ namespace Rynex {
 
 	MeshSingle::MeshSingle(uint32_t modelLocaleIndex, const UUID& handle, const UUID& sourceHandle)
 		: Mesh(handle)
-		, m_ModelLocaleIndex(modelLocaleIndex)
 		, m_Name("")
+		, m_ModelLocaleIndex(modelLocaleIndex)
 	{
 		m_Source = AssetManager::GetAsset<MeshSource>(sourceHandle);
 		SetupFromSource();
@@ -16,9 +16,9 @@ namespace Rynex {
 
 	MeshSingle::MeshSingle(uint32_t modelLocaleIndex, const UUID& handle, const UUID& sourceHandle, const std::string& name, const BoundingVolume& volume)
 		: Mesh(handle)
-		, m_ModelLocaleIndex(modelLocaleIndex)
 		, m_Name(name)
 		, m_Bounding(volume)
+		, m_ModelLocaleIndex(modelLocaleIndex)
 	{
 		m_Source = AssetManager::GetAsset<MeshSource>(sourceHandle);
 		SetupFromSource();
