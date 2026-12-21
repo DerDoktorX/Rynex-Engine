@@ -7,13 +7,13 @@ namespace Rynex {
 	class RYNEX_API ProjectSerializer
 	{
 	public:
-		ProjectSerializer(Ref<Project> project);
+		ProjectSerializer(Shared<Project> project);
 
 		bool Serlize(const std::filesystem::path& filepath);
 		bool Deserlize(const std::filesystem::path& filepath);
 	
 	private:
-		Ref<Project> m_Project;
+		Shared<Project> m_Project;
 	};
 
 }

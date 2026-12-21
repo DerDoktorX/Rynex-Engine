@@ -86,8 +86,8 @@ namespace Rynex {
 		void OnEvent(Event& event);
 
 
-		void PushLayer(Ref<Layer> layer);
-		void PushOverlay(Ref<Layer> layer);
+		void PushLayer(Shared<Layer> layer);
+		void PushOverlay(Shared<Layer> layer);
 		void PopLayer(Layer* layer);
 
 		void Close();
@@ -130,18 +130,18 @@ namespace Rynex {
 	// --- private using types ------------------------------------------------------------------------------------------------
 		using MainThreadExe = std::pair<std::function<void()>, std::condition_variable*>;
 	// --- private member variables --------------------------------------------------------------------------------------------
-		Ref<Window> m_Window;
+		Shared<Window> m_Window;
 		std::thread m_RenderThread;
 		std::mutex m_RenderThreadMutex;
 
-		std::vector<Ref<ThreadContext>> m_ThreadContextVec;
+		std::vector<Shared<ThreadContext>> m_ThreadContextVec;
 		
 		const uint32_t m_MaxMainThread;
 
 		float m_LastFrameTime;
 
 
-		Ref<ImGuiLayer> m_ImGuiLayer;
+		Shared<ImGuiLayer> m_ImGuiLayer;
 		LayerStack m_LayerStack;
 
 		ApplicationSpecification m_Specification;
@@ -155,7 +155,7 @@ namespace Rynex {
 		int64_t m_MaxQueueMainThreadTime;
 		int64_t m_QueueDivedFrameTime;
 		int64_t m_QueuePastTime;
-		Ref<PlatformTimer> m_QueueTimer;
+		Shared<PlatformTimer> m_QueueTimer;
 
 		int64_t m_ImGuiTimeFrame;
 		int64_t m_LayerTimeFrame;

@@ -8,8 +8,8 @@ namespace Rynex {
 	class SceneImporter
 	{
 	public:
-		static Ref<Scene> ImportScene(AssetHandle handle, const AssetMetadata& metadata);
-		static Ref<Scene> LoadScene(const FileSystem::Path& path);
+		static Shared<Scene> ImportScene(AssetHandle handle, const AssetMetadata& metadata);
+		static Shared<Scene> LoadScene(const FileSystem::Path& path);
 		static bool ReloadScene(AssetHandle handle, const FileSystem::Path& path);
 	};
 

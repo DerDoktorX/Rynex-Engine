@@ -14,7 +14,7 @@ namespace Rynex {
 		m_TextureTypeVec.reserve(list.size());
 		for (const Range& range : list)
 		{
-			m_TextureTypeVec.emplace_back(range, std::vector<Ref<Texture>>());
+			m_TextureTypeVec.emplace_back(range, std::vector<Shared<Texture>>());
 		}
 	}
 
@@ -24,7 +24,7 @@ namespace Rynex {
 		m_TextureTypeVec.reserve(textureTypeVec.size());
 		for (const Range& range : textureTypeVec)
 		{
-			m_TextureTypeVec.emplace_back(range, std::vector<Ref<Texture>>());
+			m_TextureTypeVec.emplace_back(range, std::vector<Shared<Texture>>());
 		}
 	}
 
@@ -33,12 +33,12 @@ namespace Rynex {
 		Clear();
 	}
 
-	int TextureResourceBindRange::AddTexture(const std::vector<Ref<Texture>>& textureVec)
+	int TextureResourceBindRange::AddTexture(const std::vector<Shared<Texture>>& textureVec)
 	{
 		RY_CORE_ASSERT(textureVec.size() == m_TextureTypeVec.size(), "Error not expected textureType!");
 		int indexLast = -2;
 		int i = 0;
-		for (const Ref<Texture>& texture : textureVec)
+		for (const Shared<Texture>& texture : textureVec)
 		{
 			int index = AddTexture(texture, i);
 			RY_CORE_ASSERT(index == indexLast || indexLast == -2, "The index types have differences in Count");
@@ -47,7 +47,7 @@ namespace Rynex {
 		return indexLast;
 	}
 
-	int TextureResourceBindRange::AddTexture(const std::initializer_list<Ref<Texture>>& texturelist)
+	int TextureResourceBindRange::AddTexture(const std::initializer_list<Shared<Texture>>& texturelist)
 	{
 		return AddTexture(texturelist);
 	}
@@ -80,7 +80,7 @@ namespace Rynex {
 		return m_TextureTypeVec.size();
 	}
 
-	int TextureResourceBindRange::AddTexture(const Ref<Texture>& texture, int textureTypeIndex) 
+	int TextureResourceBindRange::AddTexture(const Shared<Texture>& texture, int textureTypeIndex)
 	{
 		RY_CORE_ASSERT(textureTypeIndex < m_TextureTypeVec.size(), "vector overflow!");
 		auto& [range, textureVec] = m_TextureTypeVec.at(textureTypeIndex);
@@ -117,7 +117,7 @@ namespace Rynex {
 		for (auto& [range, textureVec] : m_TextureTypeVec)
 		{
 			uint32_t bindingIndex = static_cast<uint32_t>(range.First);
-			for (Ref<Texture>& texture : textureVec)
+			for (Shared<Texture>& texture : textureVec)
 			{
 				RY_CORE_ASSERT(texture != nullptr, "not expexted nullptr Ref!");
 				RY_CORE_ASSERT(range.Last != bindingIndex, "out side defined binding Range!");
@@ -132,7 +132,7 @@ namespace Rynex {
 		for (auto&[range, textureVec]  : m_TextureTypeVec)
 		{
 			uint32_t bindingIndex = static_cast<uint32_t>(range.First);
-			for (Ref<Texture>& texture : textureVec)
+			for (Shared<Texture>& texture : textureVec)
 			{
 				RY_CORE_ASSERT(texture != nullptr, "not expexted nullptr Ref!");
 				RY_CORE_ASSERT(range.Last != bindingIndex, "out side defined binding Range!");
@@ -162,7 +162,7 @@ namespace Rynex {
 		m_TextureTypeVec.reserve(list.size());
 		for (int binidniIndex : list)
 		{
-			m_TextureTypeVec.emplace_back(binidniIndex, Ref<BindlessTextureArray>(nullptr));
+			m_TextureTypeVec.emplace_back(binidniIndex, Shared<BindlessTextureArray>(nullptr));
 		}
 	}
 
@@ -172,7 +172,7 @@ namespace Rynex {
 		m_TextureTypeVec.reserve(textureTypeVec.size());
 		for (const int binidniIndex : textureTypeVec)
 		{
-			m_TextureTypeVec.emplace_back( binidniIndex, Ref<BindlessTextureArray>(nullptr));
+			m_TextureTypeVec.emplace_back( binidniIndex, Shared<BindlessTextureArray>(nullptr));
 		}
 
 	}
@@ -182,12 +182,12 @@ namespace Rynex {
 		Clear();
 	}
 
-	int TextureResourceBindles::AddTexture(const std::vector<Ref<Texture>>& textureVec)
+	int TextureResourceBindles::AddTexture(const std::vector<Shared<Texture>>& textureVec)
 	{
 		RY_CORE_ASSERT(textureVec.size() == m_TextureTypeVec.size(), "Error not expexted textureType!");
 		int indexLast = -2;
 		int i = 0;
-		for (const Ref<Texture>& texture : textureVec)
+		for (const Shared<Texture>& texture : textureVec)
 		{
 			int index = AddTexture(texture, i);
 			RY_CORE_ASSERT(index == indexLast || indexLast == -2, "The index types have difernzes in Count");
@@ -196,7 +196,7 @@ namespace Rynex {
 		return indexLast;
 	}
 
-	int TextureResourceBindles::AddTexture(const std::initializer_list<Ref<Texture>>& texturelist)
+	int TextureResourceBindles::AddTexture(const std::initializer_list<Shared<Texture>>& texturelist)
 	{
 		return AddTexture(texturelist);
 	}
@@ -232,7 +232,7 @@ namespace Rynex {
 		return m_TextureTypeVec.size();
 	}
 
-	int TextureResourceBindles::AddTexture(const Ref<Texture>& texture, int textureTypeIndex)
+	int TextureResourceBindles::AddTexture(const Shared<Texture>& texture, int textureTypeIndex)
 	{
 		RY_CORE_ASSERT(textureTypeIndex < m_TextureTypeVec.size(), "vector overflow!");
 		auto& [bindingIndex, bindlesTextureArray] = m_TextureTypeVec.at(textureTypeIndex);

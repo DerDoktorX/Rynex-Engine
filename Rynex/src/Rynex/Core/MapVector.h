@@ -418,10 +418,10 @@ namespace Rynex {
 #undef RY_INTERNALE_MAP_VECTOR_OBJECT_PTR_KEY_OBJECT
 
 	template<typename T>
-	class MapVectorRef : public MapVectorObjectPtr<Ref<T>>
+	class MapVectorRef : public MapVectorObjectPtr<Shared<T>>
 	{
 	private:
-		using _ObjectPtr = Ref<T>;
+		using _ObjectPtr = Shared<T>;
 		using _MapVectorObjectPtr = MapVectorObjectPtr<_ObjectPtr>;
 	public:
 		inline MapVectorRef()
@@ -463,7 +463,7 @@ namespace Rynex {
 	// --- public static funktion ---------------------------------------------------------------------------------------------
 		static int64_t GetKeyFromPtr(const _ObjectPtr& object)
 		{
-			if(Ref<T> objectRef = object.lock())
+			if(Shared<T> objectRef = object.lock())
 			{
 				T* objectPtr = objectRef.get();
 				int64_t objectKey = reinterpret_cast<int64_t>(objectPtr);

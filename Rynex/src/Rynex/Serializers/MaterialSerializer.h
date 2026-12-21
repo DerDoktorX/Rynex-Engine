@@ -5,12 +5,12 @@ namespace Rynex {
 	class MaterialSerializer
 	{
 	public:
-		MaterialSerializer(Ref<Material>& materiel);
+		MaterialSerializer(Shared<Material>& materiel);
 
 		bool Serlize(const std::filesystem::path& path);
 		bool Deserlize(const std::filesystem::path& path);
 
 	private:
-		Ref<Material> m_Materiel;
+		Shared<Material> m_Materiel;
 	};
 }

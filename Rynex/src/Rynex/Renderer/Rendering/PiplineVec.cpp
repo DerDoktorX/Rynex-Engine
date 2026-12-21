@@ -19,7 +19,7 @@ namespace Rynex{
 
 		for (uint32_t i = 0; i < m_PiplineIndex; i++)
 		{
-			const Ref<PiplineRenderBase>& piplineBase = m_PiplineVec.at(i);
+			const Shared<PiplineRenderBase>& piplineBase = m_PiplineVec.at(i);
 			piplineBase->Clear();
 		}
 		m_PiplineIndex = 0u;

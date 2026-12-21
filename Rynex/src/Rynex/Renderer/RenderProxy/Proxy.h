@@ -9,8 +9,8 @@ namespace Rynex{
 	using RenderProxyKey = uint64_t;
 	struct RenderMeshBatch
 	{
-		Ref<MeshSingle> m_Mesh = nullptr;
-		Ref<Material> m_Materiel = nullptr;
+		Shared<MeshSingle> m_Mesh = nullptr;
+		Shared<Material> m_Materiel = nullptr;
 
 		void Check() const
 		{
@@ -20,7 +20,7 @@ namespace Rynex{
 		
 		RenderProxyKey GetKey() const
 		{
-			Ref<Texture> texture = m_Materiel->GetAlbedoTextures();
+			Shared<Texture> texture = m_Materiel->GetAlbedoTextures();
 			const uint64_t keyTexture = robin_hood::hash<void*>{}(texture.get());
 			const uint64_t keyMateriel = robin_hood::hash<void*>{}(m_Materiel.get());
 			const uint64_t keyMesh = robin_hood::hash<void*>{}(m_Mesh.get());
@@ -62,19 +62,19 @@ namespace Rynex{
 
 		RenderProxyKey GetKey() const { return m_MeshBatch.GetKey(); }
 
-		Ref<Material>& GetMaterial() { return m_MeshBatch.m_Materiel; }
-		Ref<MeshSingle>& GetMesh() { return m_MeshBatch.m_Mesh; }
+		Shared<Material>& GetMaterial() { return m_MeshBatch.m_Materiel; }
+		Shared<MeshSingle>& GetMesh() { return m_MeshBatch.m_Mesh; }
 
-		const Ref<Material>& GetMaterial() const { return m_MeshBatch.m_Materiel; }
-		const Ref<MeshSingle>& GetMesh() const { return m_MeshBatch.m_Mesh; }
+		const Shared<Material>& GetMaterial() const { return m_MeshBatch.m_Materiel; }
+		const Shared<MeshSingle>& GetMesh() const { return m_MeshBatch.m_Mesh; }
 	};
 
 	struct RenderProxyRef
 	{
 		int& m_EntityRef;
 		uint32_t& m_SubMeshRef;
-		Ref<MeshSingle>& m_MeshRef;
-		Ref<Material>& m_MaterielRef;
+		Shared<MeshSingle>& m_MeshRef;
+		Shared<Material>& m_MaterielRef;
 	};
 
 	struct ProxyGroupViewConst

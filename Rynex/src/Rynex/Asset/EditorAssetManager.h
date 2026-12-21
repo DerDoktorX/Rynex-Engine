@@ -24,7 +24,7 @@ namespace Rynex {
 		AssetMetadata m_Metadata;
 		AssetType m_Type = AssetType::None;
 		std::string TypeString;
-		Ref<Texture> m_Texture;
+		Shared<Texture> m_Texture;
 		AssetState m_State = AssetState::None;
 
 		
@@ -83,7 +83,7 @@ namespace Rynex {
 		bool IsAssetInternal(AssetHandle handle) const;
 
 		void CreateAsset(const FileSystem::Path& path, AssetHandle handle = AssetHandle(), AssetMetadata metadata = AssetMetadata(), bool findDirectOnDisc = true);
-		AssetHandle CreatLocaleAsset(Ref<Asset>& asset, AssetMetadata& metadata);
+		AssetHandle CreatLocaleAsset(Shared<Asset>& asset, AssetMetadata& metadata);
 
 		bool UpdateAssetData(AssetHandle handle, AssetMetadata metadata);
 		bool AddDirectoryToParent(const FileSystem::Path& parentPath);
@@ -128,7 +128,7 @@ namespace Rynex {
 		AssetMetadata Metadata = AssetMetadata();
 		AssetType Type = AssetType::None;
 		std::string TypeString;
-		Ref<Texture> Texture = nullptr;
+		Shared<Texture> Texture = nullptr;
 		AssetState State = AssetState::None;
 
 		std::string Name;
@@ -213,20 +213,20 @@ namespace Rynex {
 
 		void GetAssetHandleAsync(const FileSystem::Path& path, AssetHandle* handle);
 
-		virtual Ref<Asset> GetAsset(AssetHandle handle) override;
-		virtual Ref<Asset> GetAssetAsync(AssetHandle handle) override;
-		virtual Ref<Asset> GetAsset(const FileSystem::Path& path) override;
-		virtual Ref<Asset> GetAssetAsync(const FileSystem::Path& path) override;
+		virtual Shared<Asset> GetAsset(AssetHandle handle) override;
+		virtual Shared<Asset> GetAssetAsync(AssetHandle handle) override;
+		virtual Shared<Asset> GetAsset(const FileSystem::Path& path) override;
+		virtual Shared<Asset> GetAssetAsync(const FileSystem::Path& path) override;
 
 
-		virtual AssetHandle CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata) override;
-		virtual void CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata, AssetHandle handle) override;
+		virtual AssetHandle CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata) override;
+		virtual void CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata, AssetHandle handle) override;
 
-		virtual Ref<Asset> GetLocaleAsset(AssetHandle handle) override;
+		virtual Shared<Asset> GetLocaleAsset(AssetHandle handle) override;
 		virtual void DeleteLocaleAsset(AssetHandle handle) override;
 
-		AssetHandle CreatLocaleAssetAsync(Ref<Asset>& asset, AssetMetadata& metadata);
-		Ref<Asset> GetLocaleAssetAsync(AssetHandle handle);
+		AssetHandle CreatLocaleAssetAsync(Shared<Asset>& asset, AssetMetadata& metadata);
+		Shared<Asset> GetLocaleAssetAsync(AssetHandle handle);
 
 		void DeleteLocaleAssetAsync(AssetHandle handle);
 
@@ -272,7 +272,7 @@ namespace Rynex {
 		void DeleteFileAsset(const std::vector<AssetHandle>& handles);
 
 		
-        Ref<Asset> GetAssetLostConnection(AssetHandle handle);
+        Shared<Asset> GetAssetLostConnection(AssetHandle handle);
 	    void SetAssetMetadataLockState(AssetHandle handle, std::function<void(AssetMetadata&)> lambder);
 	    void SetAssetMetadataUpdateContentBrowser(AssetMetadata& metadata);
 	    void SetPathUpdateContentBrowser(const FileSystem::Path& metadata);
@@ -283,7 +283,7 @@ namespace Rynex {
 	    void SetAssetMetadataStateUpdating(int* aboutPtr, AssetMetadata& metadata);
 	    void SetAssetMetadataStateLostConnection(AssetMetadata& metadata);
 	private:
-		AssetMangerMap<AssetHandle, Ref<Asset>>							    m_LoadedAssets;
+		AssetMangerMap<AssetHandle, Shared<Asset>>							    m_LoadedAssets;
 		AssetMangerMap<AssetHandle, AssetMetadata>							m_HandleRegistry;
 		AssetMangerMap<FileSystem::Path, AssetHandle>					    m_PathRegistry;
 		AssetMangerMap<FileSystem::Path, AssetFileDirectoryThreade>         m_DirectoryRegistry;

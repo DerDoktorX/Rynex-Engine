@@ -258,7 +258,7 @@ namespace Rynex {
 	class PlatformTimer
 	{
 	public:
-		static Ref<PlatformTimer> Create(int64_t* timeElaps);
+		static Scope<PlatformTimer> Create(int64_t* timeElaps);
 		virtual ~PlatformTimer() {};
 
 		virtual void Start(int64_t* timeElaps) = 0;
@@ -290,5 +290,5 @@ namespace Rynex {
 	#define RY_PROFILE_FUNCTION()
 #endif
 
-#define RY_SCOPE_TIMER(timerValue) Ref<PlatformTimer> timer = PlatformTimer::Create(&timerValue);
+#define RY_SCOPE_TIMER(timerValue) Scope<PlatformTimer> timer = PlatformTimer::Create(&timerValue);
 

@@ -10,14 +10,14 @@ namespace Rynex {
 	class StaticMeshSerializer
 	{
 	public:
-		StaticMeshSerializer(const Ref<MeshStatic>& meshSource);
+		StaticMeshSerializer(const Shared<MeshStatic>& meshSource);
 
 		bool Serialize(const FileSystem::Path& filepath);
 		bool Deserialize(const FileSystem::Path& filepath);
 	private:
-		bool DeserializeMeshNodes(const YAML::Node& meshNodes, Ref<MeshSource>& sourceMesh);
+		bool DeserializeMeshNodes(const YAML::Node& meshNodes, Shared<MeshSource>& sourceMesh);
 	private:
-		Ref<MeshStatic> m_MeshStatic;
+		Shared<MeshStatic> m_MeshStatic;
 		
 	};
 

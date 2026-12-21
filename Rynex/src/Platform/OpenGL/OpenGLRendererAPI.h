@@ -63,25 +63,25 @@ namespace Rynex {
 		virtual void ClearNoDepth() override;
 		virtual void ClearDepth() override;
 
-		virtual void DrawIndexedMesh(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
-		virtual void DrawIndexedMeshInstancing(uint32_t instecing, const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
+		virtual void DrawIndexedMesh(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
+		virtual void DrawIndexedMeshInstancing(uint32_t instecing, const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
 
-		virtual void DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, uint32_t drawCount, void* indrictDraw, uint32_t size) override;
-		virtual void DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, const Ref<IndirectBuffer>& indriectBuffer, uint32_t drawCount) override;
-		virtual void DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, const Ref<IndirectBuffer>& indriectBuffer) override;
-		virtual void DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, uint32_t size, uint32_t drawCount) override;
+		virtual void DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, uint32_t drawCount, void* indrictDraw, uint32_t size) override;
+		virtual void DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, const Shared<IndirectBuffer>& indriectBuffer, uint32_t drawCount) override;
+		virtual void DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, const Shared<IndirectBuffer>& indriectBuffer) override;
+		virtual void DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, uint32_t size, uint32_t drawCount) override;
 
-		virtual void DrawElement(const Ref<VertexArray>& vertexArray, const Mesh::PerDrawObject& drawObject) override;
+		virtual void DrawElement(const Shared<VertexArray>& vertexArray, const Mesh::PerDrawObject& drawObject) override;
 
-		virtual void DrawStripsMesh(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0u)override;
+		virtual void DrawStripsMesh(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0u)override;
 
 
-		virtual void DrawIndexedLine(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0u)override;
-		virtual void DrawIndexedLineLoop(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
+		virtual void DrawIndexedLine(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0u)override;
+		virtual void DrawIndexedLineLoop(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
 
-		virtual void DrawIndexedPoints(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
+		virtual void DrawIndexedPoints(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
 
-		virtual void DrawPatches(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
+		virtual void DrawPatches(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0u) override;
 		virtual void RestPipline() override;
 		virtual void PrintCurrentStatePipline();
 

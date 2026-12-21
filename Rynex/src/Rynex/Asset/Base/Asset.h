@@ -49,10 +49,10 @@ namespace Rynex {
 		static std::string GetAssetTypeDragAndDropName(AssetType type);
 		static std::string GetAssetTypeMoveAssetInfosName(AssetType type);
 	    
-		static Ref<Asset> GetRefInPlace(Asset* assetPtr)
+		static Shared<Asset> GetRefInPlace(Asset* assetPtr)
 		{
 			RY_CORE_ASSERT(nullptr != assetPtr);
-			Ref<Asset> asset = assetPtr->shared_from_this();
+			Shared<Asset> asset = assetPtr->shared_from_this();
 			RY_CORE_ASSERT(nullptr != asset);
 			return asset;
 		}
@@ -66,19 +66,19 @@ namespace Rynex {
 		}
 
 		template<typename T>
-		static Ref<T> GetRefInPlaceType(T* resourcePtr)
+		static Shared<T> GetRefInPlaceType(T* resourcePtr)
 		{
 			Asset* assetPtr = reinterpret_cast<Asset*>(resourcePtr);
-			const Ref<Asset> assetRef = Asset::GetRefInPlace(assetPtr);
-			Ref<T> resourceRef = std::static_pointer_cast<T, Asset>(assetRef);
+			const Shared<Asset> assetRef = Asset::GetRefInPlace(assetPtr);
+			Shared<T> resourceRef = std::static_pointer_cast<T, Asset>(assetRef);
 			return resourceRef;
 		}
 
 		template<typename T, typename N>
-		static Ref<N> GetRefInPlaceType(T* assetPtr)
+		static Shared<N> GetRefInPlaceType(T* assetPtr)
 		{
-			Ref<T> resourceRefT = Asset::GetRefInPlaceType<T>(assetPtr);
-			Ref<N> resourceRefN = Ref<N>(resourceRefT);
+			Shared<T> resourceRefT = Asset::GetRefInPlaceType<T>(assetPtr);
+			Shared<N> resourceRefN = Ref<N>(resourceRefT);
 			RY_CORE_ASSERT(nullptr != resourceRefN);
 			return resourceRefN;
 		}
@@ -91,9 +91,9 @@ namespace Rynex {
 			const Weak<Asset> assetWeak = Asset::GetWeakInPlace(assetPtr);
 			Weak<T> assetWeakT;
 
-			if (const Ref<Asset> assetRef = assetWeak.lock())
+			if (const Shared<Asset> assetRef = assetWeak.lock())
 			{
-				Ref<T> assetRefT = std::static_pointer_cast<T, Asset>(assetRef);
+				Shared<T> assetRefT = std::static_pointer_cast<T, Asset>(assetRef);
 				assetWeakT = assetRefT;
 			}
 			return assetWeakT;
@@ -105,9 +105,9 @@ namespace Rynex {
 			Weak<T> assetWeakT = Asset::GetWeakInPlaceType<T>(assetPtr);
 			Weak<N> assetWeakN = nullptr;
 
-			if(Ref<T> assetRefT  = assetWeakT.lock())
+			if(Shared<T> assetRefT  = assetWeakT.lock())
 			{
-				Ref<T> assetRefN = std::static_pointer_cast<N, T>(assetRefT);
+				Shared<T> assetRefN = std::static_pointer_cast<N, T>(assetRefT);
 				assetWeakN = assetRefN;
 			}
 			return assetWeakN;

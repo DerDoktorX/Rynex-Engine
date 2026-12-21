@@ -11,7 +11,7 @@ protected:
     void SetUp() override;
     void TearDown() override;
 
-    Rynex::Ref<Rynex::Project> m_Project;
+    Rynex::Shared<Rynex::Project> m_Project;
 };
 
 

@@ -31,7 +31,7 @@ namespace Rynex {
 		{
 		}
 
-		BufferDataPackage(const Ref<T>& buffer)
+		BufferDataPackage(const Shared<T>& buffer)
 			: m_Buffer(buffer)
 			, m_Update(true)
 			, m_Data(N())
@@ -39,7 +39,7 @@ namespace Rynex {
 		}
 
 
-		BufferDataPackage(const Ref<T>& buffer, const N& data)
+		BufferDataPackage(const Shared<T>& buffer, const N& data)
 			: m_Buffer(buffer)
 			, m_Update(true)
 			, m_Data(data)
@@ -66,10 +66,10 @@ namespace Rynex {
 		bool IsNotRady() const { return (NeedUpdated() || HasNoBuffer()); }
 		operator bool() const { return !IsRady(); }
 		
-		const Ref<T>& GetBuffer()const { return m_Buffer; }
+		const Shared<T>& GetBuffer()const { return m_Buffer; }
 		const N& GetData()const { return m_Data; }
 
-		void SetBuffer(const Ref<T>& buffer) { m_Update = true; m_Buffer = buffer; }
+		void SetBuffer(const Shared<T>& buffer) { m_Update = true; m_Buffer = buffer; }
 		void SetData(const N& data) { m_Update = true; m_Data = data; }
 		
 		template<typename U>
@@ -137,7 +137,7 @@ namespace Rynex {
 		}
 
 	private:
-		Ref<T> m_Buffer;
+		Shared<T> m_Buffer;
 		N m_Data;
 		bool m_Update;
 
@@ -174,7 +174,7 @@ namespace Rynex {
 		{
 		}
 
-		BufferArrayPackage(const Ref<_T>& buffer)
+		BufferArrayPackage(const Shared<_T>& buffer)
 			: m_Buffer(buffer)
 			, m_ArrayData()
 			, m_Range(Range::MaxRange())
@@ -183,7 +183,7 @@ namespace Rynex {
 		}
 
 
-		BufferArrayPackage(const Ref<_T>& buffer, const Array& arrayData)
+		BufferArrayPackage(const Shared<_T>& buffer, const Array& arrayData)
 			: m_Buffer(buffer)
 			, m_ArrayData(arrayData)
 			, m_Range(Range::MaxRange())
@@ -192,7 +192,7 @@ namespace Rynex {
 			ArrayRange();
 		}
 
-		BufferArrayPackage(const Ref<_T>& buffer, const Array& arrayData, bool update)
+		BufferArrayPackage(const Shared<_T>& buffer, const Array& arrayData, bool update)
 			: m_Buffer(buffer)
 			, m_ArrayData(arrayData)
 			, m_Range(Range::MaxRange())
@@ -225,13 +225,13 @@ namespace Rynex {
 		bool EmptyArray() const { return m_ArrayData.empty(); }
 		operator bool() const { return !IsRady(); }
 
-		const Ref<_T>& GetBuffer() const { return m_Buffer; }
+		const Shared<_T>& GetBuffer() const { return m_Buffer; }
 		const Array& GetArrayData() const { return m_ArrayData; }
 
 		const N& GetElementData(SizeType index) const { return m_ArrayData.at(index); }
 		N& GetElementData(SizeType index) { SetRange(index);  return m_ArrayData.at(index); }
 
-		void SetBuffer(const Ref<_T>& buffer) { SetRange(0u, m_ArrayData.size()); m_Buffer = buffer; }
+		void SetBuffer(const Shared<_T>& buffer) { SetRange(0u, m_ArrayData.size()); m_Buffer = buffer; }
 		void SetData(const Array& arrayData) { SetRange(0u, arrayData.size()); m_ArrayData = arrayData; }
 		SizeType CountElements() const { return m_ArrayData.size(); }
 		SizeType GetByteSize() const { return m_ArrayData.size() * sizeof(N); }
@@ -543,7 +543,7 @@ namespace Rynex {
 				
 	private:
 		bool m_Update;
-		Ref<T> m_Buffer;
+		Shared<T> m_Buffer;
 		Array m_ArrayData;
 		Range m_Range;
 

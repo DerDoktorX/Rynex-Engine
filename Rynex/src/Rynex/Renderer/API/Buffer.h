@@ -414,20 +414,20 @@ namespace Rynex {
 		virtual void SetData(const void* data, uint32_t byteSize) = 0;
 		virtual void ResizeBuffer(const void* data, uint32_t byteSize) = 0;
 
-		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<VertexBuffer> vb) = 0;
-		virtual void AddCopyData(Ref<VertexBuffer> vb) = 0;
+		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Shared<VertexBuffer> vb) = 0;
+		virtual void AddCopyData(Shared<VertexBuffer> vb) = 0;
 		virtual uint32_t GetByteSize() const = 0;
 		virtual uint32_t GetRenderID() const = 0;
 
-		static Ref<VertexBuffer> Create(const uint32_t size);
-		static Ref<VertexBuffer> Create(const void* vertices, uint32_t size);
+		static Shared<VertexBuffer> Create(const uint32_t size);
+		static Shared<VertexBuffer> Create(const void* vertices, uint32_t size);
 
-		static Ref<VertexBuffer> Create(const void* vertices, uint32_t size, BufferFlagGPU flag);
-		static Ref<VertexBuffer> Create(const void* vertices, uint32_t size, BufferFlagGPU flag, const BufferLayout& layout);
-	    static Ref<VertexBuffer> Create(Span<const Byte> data, BufferFlagGPU flag, const BufferLayout& layout);
-		static Ref<VertexBuffer> CreateAsync(std::vector<uint8_t>&& data, uint32_t size, BufferFlagGPU flag, const BufferLayout& layout);
+		static Shared<VertexBuffer> Create(const void* vertices, uint32_t size, BufferFlagGPU flag);
+		static Shared<VertexBuffer> Create(const void* vertices, uint32_t size, BufferFlagGPU flag, const BufferLayout& layout);
+	    static Shared<VertexBuffer> Create(Span<const Byte> data, BufferFlagGPU flag, const BufferLayout& layout);
+		static Shared<VertexBuffer> CreateAsync(std::vector<uint8_t>&& data, uint32_t size, BufferFlagGPU flag, const BufferLayout& layout);
 
-        static Ref<VertexBuffer> Default();
+        static Shared<VertexBuffer> Default();
 
 	    virtual void LoadDataFromGpuToCpu() = 0;
 		virtual const std::vector<uint8_t>& GetBufferData() const = 0;
@@ -453,8 +453,8 @@ namespace Rynex {
 		virtual void SetData(const uint32_t* indices, uint32_t count) = 0;
 		virtual void SetData(const uint16_t* indices, uint32_t count) = 0;
 
-		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<IndexBuffer> ib) = 0;
-		virtual void AddCopyData(Ref<IndexBuffer> ib) = 0;
+		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Shared<IndexBuffer> ib) = 0;
+		virtual void AddCopyData(Shared<IndexBuffer> ib) = 0;
 
 	    virtual void LoadDataFromGpuToCpu() = 0;
 		virtual const std::vector<uint8_t>& GetBufferData() const = 0;
@@ -463,9 +463,9 @@ namespace Rynex {
 		virtual uint32_t GetByteSize() const = 0;
 		virtual uint32_t GetRenderID() const = 0;
 
-		static Ref<IndexBuffer> Create(const uint32_t* indices, uint32_t count, BufferFlagGPU flag = BufferFlag::None);
-		static Ref<IndexBuffer> Create(const uint16_t* indices, uint32_t count, BufferFlagGPU flag = BufferFlag::None);
-		static Ref<IndexBuffer> CreateAsync(std::vector<uint32_t>&& data, uint32_t size, BufferFlagGPU flag = BufferFlag::None);
+		static Shared<IndexBuffer> Create(const uint32_t* indices, uint32_t count, BufferFlagGPU flag = BufferFlag::None);
+		static Shared<IndexBuffer> Create(const uint16_t* indices, uint32_t count, BufferFlagGPU flag = BufferFlag::None);
+		static Shared<IndexBuffer> CreateAsync(std::vector<uint32_t>&& data, uint32_t size, BufferFlagGPU flag = BufferFlag::None);
 
 		static AssetType GetStaticType() { return AssetType::IndexBuffer; }
 		AssetType GetType() const override { return GetStaticType(); }
@@ -477,9 +477,9 @@ namespace Rynex {
 	class RYNEX_API StorageBuffer : public Asset
 	{		
 	public:
-		static Ref<StorageBuffer> Create(const void* data, uint32_t byteSize, BufferType bufferType, BufferFlagGPU flag);
-		static Ref<StorageBuffer> Create(uint32_t byteSize, BufferFlagGPU flag);
-		static Ref<StorageBuffer> Create(const void* data, uint32_t byteSize, BufferFlagGPU flag);
+		static Shared<StorageBuffer> Create(const void* data, uint32_t byteSize, BufferType bufferType, BufferFlagGPU flag);
+		static Shared<StorageBuffer> Create(uint32_t byteSize, BufferFlagGPU flag);
+		static Shared<StorageBuffer> Create(const void* data, uint32_t byteSize, BufferFlagGPU flag);
 
 
 		virtual ~StorageBuffer() {}
@@ -563,11 +563,11 @@ namespace Rynex {
 	class RYNEX_API IndirectBuffer : public Asset
 	{
 	public:
-		static Ref<IndirectBuffer> Create(const void* data, uint32_t byteSize);
-		static Ref<IndirectBuffer> Create(const DrawElementsIndirectCommand* data, uint32_t count);
-		static Ref<IndirectBuffer> Create(uint32_t byteSize);
-		static Ref<IndirectBuffer> Create(const void* data, uint32_t byteSize, const BufferLayout& layout);
-		static Ref<IndirectBuffer> Create(uint32_t byteSize, const BufferLayout& layout);
+		static Shared<IndirectBuffer> Create(const void* data, uint32_t byteSize);
+		static Shared<IndirectBuffer> Create(const DrawElementsIndirectCommand* data, uint32_t count);
+		static Shared<IndirectBuffer> Create(uint32_t byteSize);
+		static Shared<IndirectBuffer> Create(const void* data, uint32_t byteSize, const BufferLayout& layout);
+		static Shared<IndirectBuffer> Create(uint32_t byteSize, const BufferLayout& layout);
 
 		virtual ~IndirectBuffer() {}
 
@@ -613,12 +613,12 @@ namespace Rynex {
 		virtual uint32_t GetRenderID() const = 0;
 
 
-		static Ref<UniformBuffer> Create(uint32_t byteSize);
-		static Ref<UniformBuffer> Create(const void* data, uint32_t byteSize);
-		static Ref<UniformBuffer> Create(const void* data, uint32_t byteSize, const BufferLayout& layout);
-		static Ref<UniformBuffer> Create(const void* data, uint32_t byteSize, const BufferLayout& layout, BufferFlagGPU flag);
-		static Ref<UniformBuffer> CreateAsync(std::vector<uint8_t>&& data, const BufferLayout& layout, BufferFlagGPU flag);
-		static Ref<UniformBuffer> CreateCopy(const Ref<UniformBuffer>& uniformBuffer);
+		static Shared<UniformBuffer> Create(uint32_t byteSize);
+		static Shared<UniformBuffer> Create(const void* data, uint32_t byteSize);
+		static Shared<UniformBuffer> Create(const void* data, uint32_t byteSize, const BufferLayout& layout);
+		static Shared<UniformBuffer> Create(const void* data, uint32_t byteSize, const BufferLayout& layout, BufferFlagGPU flag);
+		static Shared<UniformBuffer> CreateAsync(std::vector<uint8_t>&& data, const BufferLayout& layout, BufferFlagGPU flag);
+		static Shared<UniformBuffer> CreateCopy(const Shared<UniformBuffer>& uniformBuffer);
 
 	    virtual void LoadDataFromGpuToCpu() = 0;
 		virtual const std::vector<uint8_t>& GetBufferData() const = 0;

@@ -15,12 +15,12 @@ namespace Rynex {
 		RenderWorld();
 		~RenderWorld();
 
-		UUID SubmitRenderObject(const glm::mat4& model, const Ref<MeshSingle>& mesh, const Ref<Material>& material, int entity);
+		UUID SubmitRenderObject(const glm::mat4& model, const Shared<MeshSingle>& mesh, const Shared<Material>& material, int entity);
 
 		void Remove(const UUID& uuid);
 		void ChangeTransform(const UUID& uuid, const glm::mat4& model);
-		void ChangeMesh(const UUID& uuid, const Ref<MeshSingle>& mesh);
-		void ChangeMesh(const UUID& uuid, const Ref<Material>& material);
+		void ChangeMesh(const UUID& uuid, const Shared<MeshSingle>& mesh);
+		void ChangeMesh(const UUID& uuid, const Shared<Material>& material);
 
 		
 

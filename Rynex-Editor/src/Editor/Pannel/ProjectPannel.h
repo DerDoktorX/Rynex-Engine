@@ -62,7 +62,7 @@ namespace Rynex {
 
 		int m_ChangeValue = 0;
 		bool m_Change = false;
-		Ref<Project> m_CurentProject = nullptr;
+		Shared<Project> m_CurentProject = nullptr;
 	};
 }
 

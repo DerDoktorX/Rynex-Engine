@@ -15,15 +15,15 @@ namespace Rynex {
 	constexpr size_t g_StorageBindArrayCount = 8ull;
 
 #ifdef RY_TEXTURE_VARIANTS
-	using TextureVariants = std::variant<Ref<Texture>, Ref<LinkedTextureArray>>;
+	using TextureVariants = std::variant<Shared<Texture>, Shared<LinkedTextureArray>>;
 	using TextureBindArray = std::array<TextureVariants, g_TextureBindArrayCount>;
 #else
 	using TextureBindArray = std::array<Ref<Texture>, g_TextureBindArrayCount>;
 #endif
 
-	using UniformBindArray = std::array<Ref<UniformBuffer>, g_UniformBindArrayCount>;
+	using UniformBindArray = std::array<Shared<UniformBuffer>, g_UniformBindArrayCount>;
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
-	using StorageBufferVarints = std::variant<Ref<StorageBuffer>, Ref<BindlessTextureArray>>;
+	using StorageBufferVarints = std::variant<Shared<StorageBuffer>, Shared<BindlessTextureArray>>;
 	using StorageBindArray = std::array<StorageBufferVarints, g_StorageBindArrayCount>;
 #else
 	using StorageBindArray = std::array<Ref<StorageBuffer>, g_StorageBindArrayCount >;
@@ -37,7 +37,7 @@ namespace Rynex {
 		UniformBindArray m_BindUniform;
 		StorageBindArray m_BindStorage;
 
-		bool operator==(const Ref<BindingShaderLayoutStatic>& right) const
+		bool operator==(const Shared<BindingShaderLayoutStatic>& right) const
 		{
 			return IsEqualSort(right);
 		}
@@ -53,8 +53,8 @@ namespace Rynex {
 		}
 
 		bool IsEqualSort(const BindingShaderLayoutStatic& right) const;
-        bool IsEqualSort(const Ref<BindingShaderLayoutStatic>& right) const;
-        bool IsEqualComplete(const Ref<BindingShaderLayoutStatic>& right) const;
+        bool IsEqualSort(const Shared<BindingShaderLayoutStatic>& right) const;
+        bool IsEqualComplete(const Shared<BindingShaderLayoutStatic>& right) const;
 
         void Sort();
         void Clear();
@@ -77,19 +77,19 @@ namespace Rynex {
 
 	struct ShaderDrawList
 	{
-		Ref<Shader> m_ShaderProgram;
-		Ref<VertexArray> m_VAO;
+		Shared<Shader> m_ShaderProgram;
+		Shared<VertexArray> m_VAO;
 		uint32_t m_IndicesCount = 0u;
-		Ref<IndirectBuffer> m_DrawBuffer;
+		Shared<IndirectBuffer> m_DrawBuffer;
 		DrawElementsIndirectCommand m_DrawElement;
 		BindingShaderLayoutStatic m_BindingLayout;
 		int m_RenderMode = 0;
 
 		ShaderDrawList();
 
-		ShaderDrawList(const Ref<Shader>& program, const Ref<VertexArray>& vao
+		ShaderDrawList(const Shared<Shader>& program, const Shared<VertexArray>& vao
 		    , const uint32_t indicesCount = 0u
-			, const Ref<IndirectBuffer>& drawBuffer = nullptr
+			, const Shared<IndirectBuffer>& drawBuffer = nullptr
 			, const DrawElementsIndirectCommand& drawElement = DrawElementsIndirectCommand{}
 			, const BindingShaderLayoutStatic& bindingLayout = BindingShaderLayoutStatic{}
 			, const int renderMode = 0
@@ -113,20 +113,20 @@ namespace Rynex {
 	    StorageBindArray& GetBindStorage();
 
 	    TextureVariants& GetBindTextureAt(uint32_t index);
-	    Ref<UniformBuffer>& GetBindUniformAt(uint32_t index);
+	    Shared<UniformBuffer>& GetBindUniformAt(uint32_t index);
 	    StorageBufferVarints& GetBindStorageAt(uint32_t index);
 
 	    template<typename Buffer>
-	    Ref<Buffer> GetBindTextureAtAs(const uint32_t index) { return std::get<Ref<Buffer>>(GetBindTextureAt(index)); }
+	    Shared<Buffer> GetBindTextureAtAs(const uint32_t index) { return std::get<Shared<Buffer>>(GetBindTextureAt(index)); }
 	    template<typename Buffer>
-	    Ref<Buffer> GetBindStorageAtAs(const uint32_t index) { return std::get<Ref<Buffer>>(GetBindStorageAt(index)); }
+	    Shared<Buffer> GetBindStorageAtAs(const uint32_t index) { return std::get<Shared<Buffer>>(GetBindStorageAt(index)); }
 
 		const TextureBindArray& GetBindTexture() const;
 		const UniformBindArray& GetBindUniform() const;
 		const StorageBindArray& GetBindStorage() const;
 
 	    const TextureVariants& GetBindTextureAt(uint32_t index) const;
-	    const Ref<UniformBuffer>& GetBindUniformAt(uint32_t index) const;
+	    const Shared<UniformBuffer>& GetBindUniformAt(uint32_t index) const;
 	    const StorageBufferVarints& GetBindStorageAt(uint32_t index) const;
 
 	    bool IsEmpty();

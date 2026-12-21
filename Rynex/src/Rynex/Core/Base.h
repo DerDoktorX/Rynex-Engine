@@ -576,10 +576,10 @@ namespace Rynex {
 	};
 
 	template<typename T>
-	using Ref = std::shared_ptr<T>;
+	using Shared = std::shared_ptr<T>;
 
 	template<typename T, typename ... Args>
-	constexpr Ref<T> CreateRef(Args&& ... args)
+	constexpr Shared<T> CreateShared(Args&& ... args)
 	{
 		return std::make_shared<T>(std::forward<Args>(args)...);
 	}
@@ -633,14 +633,14 @@ namespace Rynex {
 		static_assert(IsWeakPtr<T>::value, "No Weak Ptr!");
 	}
 	template<typename T>
-	constexpr bool CheckAllRefsValid(Ref<T>& ref)
+	constexpr bool CheckAllRefsValid(Shared<T>& ref)
 	{
 		bool v = nullptr != ref;
 		return v;
 	}
 
 	template<typename T, typename ... Args>
-	constexpr bool CheckAllRefsValid(Ref<T>& ref, Ref<Args>& ... args)
+	constexpr bool CheckAllRefsValid(Shared<T>& ref, Shared<Args>& ... args)
 	{
 		bool v = CheckAllRefsVaild(ref);
 
@@ -696,9 +696,9 @@ namespace Rynex {
 namespace std {
 #if 0
 	template<typename T>
-	struct hash<Rynex::Ref<T>>
+	struct hash<Rynex::Shared<T>>
 	{
-		std::size_t operator()(const Rynex::Ref<T>& ptrObject) const
+		std::size_t operator()(const Rynex::Shared<T>& ptrObject) const
 		{
 			if (nullptr == ptrObject)
 			{
@@ -718,7 +718,7 @@ namespace std {
 	{
 		std::size_t operator()(const Rynex::Weak<T>& ptrObjectWeak) const
 		{
-			if (Rynex::Ref<T> ptrObjectRef = ptrObjectWeak.lock())
+			if (Rynex::Shared<T> ptrObjectRef = ptrObjectWeak.lock())
 			{
 				T* ptrObject = ptrObjectRef.get();
 				uint64_t ptrAdresse = static_cast<uint64_t>(ptrObject);

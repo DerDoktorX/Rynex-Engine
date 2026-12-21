@@ -45,9 +45,9 @@ namespace Rynex {
 
 	struct BatchedRenderObjectVAO
 	{
-		Ref<VertexArray> vertexArray;
-		Ref<VertexBuffer> instanceObjectBuffer;
-		Ref<UniformBuffer> materielUB;
+		Shared<VertexArray> vertexArray;
+		Shared<VertexBuffer> instanceObjectBuffer;
+		Shared<UniformBuffer> materielUB;
 		std::vector<Batch::Render3DMeshObject> renderObjectVec;
 		std::vector<Batch::Render3DMeshObjectTransform> renderObjectTransformVec;
 
@@ -116,7 +116,7 @@ namespace Rynex {
 
 	struct BatchedTexture
 	{
-		Ref<LinkedTextureArray> linkedTextureArray;
+		Shared<LinkedTextureArray> linkedTextureArray;
 		uint32_t currentIndex;
 
 		void Reset()
@@ -124,7 +124,7 @@ namespace Rynex {
 			currentIndex = 0u;
 		}
 
-		void AddTexture(const Ref<Texture>& texture)
+		void AddTexture(const Shared<Texture>& texture)
 		{
 			if (nullptr == linkedTextureArray)
 			{

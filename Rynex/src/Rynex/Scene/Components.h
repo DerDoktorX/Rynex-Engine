@@ -187,7 +187,7 @@ namespace Rynex {
 	{
 		
 		std::string m_TextString = "";
-		Ref<Font> m_FontAsset = Font::GetDefault();
+		Shared<Font> m_FontAsset = Font::GetDefault();
 		glm::vec4 m_Color{ 1.0f };
 		float m_Kerning = 0.0f;
 		float m_LineSpacing = 0.0f;
@@ -243,8 +243,8 @@ namespace Rynex {
 
 	struct GeometryComponent
 	{
-		Ref<VertexArray> m_Geometry = nullptr;
-		Ref<VertexBuffer> m_Buffer = nullptr;
+		Shared<VertexArray> m_Geometry = nullptr;
+		Shared<VertexBuffer> m_Buffer = nullptr;
 
 		GeometryComponent() = default;
 		GeometryComponent(const GeometryComponent&) = default;
@@ -252,7 +252,7 @@ namespace Rynex {
 
 	struct MaterialComponent
 	{
-		Ref<Material> m_Material = nullptr;
+		Shared<Material> m_Material = nullptr;
 		MaterialComponent() = default;
 		MaterialComponent(const MaterialComponent&) = default;
 	};
@@ -351,13 +351,13 @@ namespace Rynex {
 		PrimitiveComponent() = default;
 		PrimitiveComponent(const PrimitiveComponent&) = default;
 
-		std::vector<Ref<StaticMeshInstanceBatchRenderProxy>> m_ProxyVec;
+		std::vector<Shared<StaticMeshInstanceBatchRenderProxy>> m_ProxyVec;
 
 	};
 
 	struct RenderTargetComponent
 	{
-		Ref<RenderTarget> m_Target;
+		Shared<RenderTarget> m_Target;
 		std::string m_RenderPassName = "None";
 		bool m_RenderImage = true;
 		bool m_ClearImage = true;
@@ -404,7 +404,7 @@ namespace Rynex {
 
 	struct FrameBufferComponent
 	{
-		Ref<Framebuffer> m_FrameBuffer = nullptr;
+		Shared<Framebuffer> m_FrameBuffer = nullptr;
 		
 		uint32_t m_FrameBufferLayoutIndex = 0;
 		glm::vec3 m_ClearColor{0.0f,0.0f,0.0f};
@@ -414,7 +414,7 @@ namespace Rynex {
 		FrameBufferComponent() = default;
 		FrameBufferComponent(const FrameBufferComponent&) = default;
 
-        explicit FrameBufferComponent(const Ref<Framebuffer>& framebuffer)
+        explicit FrameBufferComponent(const Shared<Framebuffer>& framebuffer)
 			: m_FrameBuffer(framebuffer)
 			, m_ClearColor(0.0f,0.0f,0.0f)
 			, m_FramebufferSize(FrameBufferImageSize::StaticSize)
@@ -426,7 +426,7 @@ namespace Rynex {
 #define RY_DISABLE_FLAT_2D_VEC 0
 	struct ModelMangerComponent
 	{
-		Ref<MeshStatic> m_MeshStatic;
+		Shared<MeshStatic> m_MeshStatic;
 		std::vector<UUID> m_SingleMeshes;
 		std::vector<std::vector<uint32_t>> m_RenderStoreIndexVec2;
 
@@ -440,8 +440,8 @@ namespace Rynex {
 	struct StaticMeshComponent
 	{
 		UUID m_EntitySource;
-		Ref<Material> m_Material;
-		Ref<MeshSingle> m_MeshSingle;
+		Shared<Material> m_Material;
+		Shared<MeshSingle> m_MeshSingle;
 		std::vector<uint32_t> m_RenderStoreIndexVec;
 		std::vector<ObjectRenderIndex> m_ObjectRenderIndexPiplineVec;
 		StaticMeshComponent()
@@ -453,7 +453,7 @@ namespace Rynex {
 			RY_CORE_WARN("Entity Component StaticMeshComponent, should be created with init args!");
 		}
 
-		StaticMeshComponent(const UUID& uuid, const Ref<MeshSingle>& meshSingle, const Ref<Material>& materiel)
+		StaticMeshComponent(const UUID& uuid, const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel)
 			: m_EntitySource(uuid)
 			, m_Material(materiel)
 			, m_MeshSingle(meshSingle)
@@ -468,8 +468,8 @@ namespace Rynex {
 
 	struct DynamicMeshComponent
 	{
-		Ref<MeshDynamic> m_MeshR = nullptr;
-		Ref<Material> m_Material = nullptr;
+		Shared<MeshDynamic> m_MeshR = nullptr;
+		Shared<Material> m_Material = nullptr;
 		
 
 		DynamicMeshComponent() = default;
@@ -488,7 +488,7 @@ namespace Rynex {
 
 	struct EnvironmentMap
 	{
-		Ref<TextureCubeMap> m_TextureCubeMap;
+		Shared<TextureCubeMap> m_TextureCubeMap;
 	    std::vector<ObjectRenderIndex> m_IndexPiplineVec;
 
 		EnvironmentMap() = default;
@@ -564,7 +564,7 @@ namespace Rynex {
 
 	struct PostProcessingComponent
 	{
-		Ref<Shader> m_Shader = nullptr;
+		Shared<Shader> m_Shader = nullptr;
 		glm::vec<3, uint16_t> m_Dispatch = { 1, 1, 1 };
 		// this is an Index how Defined the using order
 		uint8_t m_Order;

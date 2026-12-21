@@ -133,11 +133,11 @@ namespace Rynex {
 		OnSpecifcationChangeCall();
 	}
 
-	void OpenGLVertexBuffer::CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<VertexBuffer> vb)
+	void OpenGLVertexBuffer::CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Shared<VertexBuffer> vb)
 	{
 		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLVertexBuffer::CopyData, fromPoint, toPoint, byteSize, vb);
 
-		Ref<OpenGLVertexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vb);
+		Shared<OpenGLVertexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vb);
 		uint32_t readVB_ID = vbOpenGL->GetRenderID();
 		uint32_t size = vbOpenGL->GetByteSize();
 		int32_t space = byteSize + fromPoint;
@@ -153,11 +153,11 @@ namespace Rynex {
 		OnDataChangeCall();
 	}
 
-	void OpenGLVertexBuffer::AddCopyData( Ref<VertexBuffer> vb)
+	void OpenGLVertexBuffer::AddCopyData( Shared<VertexBuffer> vb)
 	{
 		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLVertexBuffer::AddCopyData, vb);
 
-		Ref<OpenGLVertexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vb);
+		Shared<OpenGLVertexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vb);
 		uint32_t readVB_ID = vbOpenGL->GetRenderID();
 		uint32_t sizeRead = vbOpenGL->GetByteSize();
 		uint32_t oldSizeWrith = m_Buffer.GetByteSize();
@@ -209,7 +209,7 @@ namespace Rynex {
 	{
 
 
-		Ref<OpenGLVertexArray> openGLVertexArrayRef = Asset::GetRefInPlaceType(vertexArrayPtr);
+		Shared<OpenGLVertexArray> openGLVertexArrayRef = Asset::GetRefInPlaceType(vertexArrayPtr);
 		for (auto& parent : m_ParentVec)
 		{
 			if (std::visit([&openGLVertexArrayRef](auto& openGLWeak)
@@ -230,7 +230,7 @@ namespace Rynex {
 
 	void OpenGLVertexBuffer::RemoveParent(OpenGLVertexArray* vertexArrayPtr)
 	{
-		Ref<OpenGLVertexArray> openGLVertexArrayRef = Asset::GetRefInPlaceType(vertexArrayPtr);
+		Shared<OpenGLVertexArray> openGLVertexArrayRef = Asset::GetRefInPlaceType(vertexArrayPtr);
 		uint32_t index = 0u;
 
 		for (auto& parent : m_ParentVec)
@@ -403,12 +403,12 @@ namespace Rynex {
 		OnSpecifcationChangeCall();
 	}
 
-	void OpenGLIndexBuffer::CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<IndexBuffer> ib)
+	void OpenGLIndexBuffer::CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Shared<IndexBuffer> ib)
 	{
 		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLIndexBuffer::CopyData, fromPoint, toPoint, byteSize, ib);
 		RY_CORE_ASSERT(0u != m_Buffer.GetRenderID(), "Not set Buffer ID!");
 
-		Ref<OpenGLIndexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(ib);
+		Shared<OpenGLIndexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(ib);
 		uint32_t readVB_ID = vbOpenGL->GetRenderID();
 		RY_CORE_ASSERT(0u != readVB_ID, "Not set Buffer ID!");
 		uint32_t sizebyteRead = vbOpenGL->GetByteSize();
@@ -427,11 +427,11 @@ namespace Rynex {
 		OnSpecifcationChangeCall();
 	}
 
-	void OpenGLIndexBuffer::AddCopyData(Ref<IndexBuffer> ib)
+	void OpenGLIndexBuffer::AddCopyData(Shared<IndexBuffer> ib)
 	{
 		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLIndexBuffer::AddCopyData, ib);
 
-		Ref<OpenGLIndexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(ib);
+		Shared<OpenGLIndexBuffer> vbOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(ib);
 		uint32_t readVB_ID = vbOpenGL->GetRenderID();
 		RY_CORE_ASSERT(0u != m_Buffer.GetRenderID(), "Not set Buffer ID!");
 		RY_CORE_ASSERT(0u != readVB_ID, "Not set Buffer ID!");
@@ -494,7 +494,7 @@ namespace Rynex {
 
 	void OpenGLIndexBuffer::AddParent(OpenGLVertexArray* vertexArrayPtr)
 	{
-		Ref<OpenGLVertexArray> openGLStorageBufferRef = Asset::GetRefInPlaceType(vertexArrayPtr);
+		Shared<OpenGLVertexArray> openGLStorageBufferRef = Asset::GetRefInPlaceType(vertexArrayPtr);
 		for (Weak<OpenGLVertexArray>& openGLStorageBufferWeek : m_ParentVec)
 		{
 			if (openGLStorageBufferWeek.lock() == openGLStorageBufferRef)
@@ -505,7 +505,7 @@ namespace Rynex {
 
 	void OpenGLIndexBuffer::RemoveParent(OpenGLVertexArray* vertexArrayPtr)
 	{
-		Ref<OpenGLVertexArray> openGLVertexArrayRef = Asset::GetRefInPlaceType(vertexArrayPtr);
+		Shared<OpenGLVertexArray> openGLVertexArrayRef = Asset::GetRefInPlaceType(vertexArrayPtr);
 		uint32_t index = 0u;
 		for (Weak<OpenGLVertexArray>& openGLVertexArrayWeek : m_ParentVec)
 		{
@@ -522,7 +522,7 @@ namespace Rynex {
 	{
 		for (Weak<OpenGLVertexArray>& vaoWeak : m_ParentVec)
 		{
-			if (Ref<OpenGLVertexArray> vaoRef = vaoWeak.lock())
+			if (Shared<OpenGLVertexArray> vaoRef = vaoWeak.lock())
 			{
 				vaoRef->OnChildeSpecifcationChange(this);
 			}
@@ -533,7 +533,7 @@ namespace Rynex {
 	{
 		for (Weak<OpenGLVertexArray>& vaoWeak : m_ParentVec)
 		{
-			if (Ref<OpenGLVertexArray> vaoRef = vaoWeak.lock())
+			if (Shared<OpenGLVertexArray> vaoRef = vaoWeak.lock())
 			{
 				vaoRef->OnChildeDataChange(this);
 			}
@@ -544,7 +544,7 @@ namespace Rynex {
 	{
 		for (Weak<OpenGLVertexArray>& vaoWeak : m_ParentVec)
 		{
-			if (Ref<OpenGLVertexArray> vaoRef = vaoWeak.lock())
+			if (Shared<OpenGLVertexArray> vaoRef = vaoWeak.lock())
 			{
 				vaoRef->OnChildeDestroy(this);
 			}
@@ -725,7 +725,7 @@ namespace Rynex {
 		RY_CORE_ASSERT(m_Buffer.GetByteSize() % 16 == 0, "OpenGL UniformBuffer need to be 16 bytes");
 	}
 
-	OpenGLUniformBuffer::OpenGLUniformBuffer(const Ref<OpenGLUniformBuffer>& uniformBufferOpenGL)
+	OpenGLUniformBuffer::OpenGLUniformBuffer(const Shared<OpenGLUniformBuffer>& uniformBufferOpenGL)
 		: m_Layout(uniformBufferOpenGL->m_Layout)
 		, m_Buffer(s_Target, uniformBufferOpenGL->m_Buffer)
 		, m_FlagTypes(uniformBufferOpenGL->m_FlagTypes)
@@ -795,7 +795,7 @@ namespace Rynex {
 
 	void OpenGLUniformBuffer::AddParent(OpenGLStorageBuffer* storageBufferPtr)
 	{	
-		Ref<OpenGLStorageBuffer> openGLStorageBufferRef = Asset::GetRefInPlaceType(storageBufferPtr);
+		Shared<OpenGLStorageBuffer> openGLStorageBufferRef = Asset::GetRefInPlaceType(storageBufferPtr);
 		for (Weak<OpenGLStorageBuffer>& openGLStorageBufferWeek : m_ParentVec)
 		{
 			if (openGLStorageBufferWeek.lock() == openGLStorageBufferRef)
@@ -809,7 +809,7 @@ namespace Rynex {
 
 	void OpenGLUniformBuffer::RemoveParent(OpenGLStorageBuffer* storageBufferPtr)
 	{
-		Ref<OpenGLStorageBuffer> openGLStorageBufferRef = Asset::GetRefInPlaceType(storageBufferPtr);
+		Shared<OpenGLStorageBuffer> openGLStorageBufferRef = Asset::GetRefInPlaceType(storageBufferPtr);
 		uint32_t index = 0u;
 		for (Weak<OpenGLStorageBuffer>& openGLStorageBufferWeek : m_ParentVec)
 		{

@@ -27,8 +27,8 @@ namespace Rynex::Controller {
 
             DrawElementsIndirectCommand GetGeometryInfo()
             {
-                Ref<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, 0>();
-                Ref<IndexBuffer> indexBuffer = GetBuffer<IndexBuffer, 0>();
+                Shared<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, 0>();
+                Shared<IndexBuffer> indexBuffer = GetBuffer<IndexBuffer, 0>();
                 constexpr uint32_t firstIndex = 0u;
                 constexpr uint32_t instancesCount = 0u;
                 constexpr uint32_t baseVertex = 0u;
@@ -50,13 +50,13 @@ namespace Rynex::Controller {
             template<size_t Index>
             BufferLayout GetBufferLayout() const
             {
-                const Ref<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, Index>();
+                const Shared<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, Index>();
                 const BufferLayout& bufferLayout = vertexBuffer->GetLayout();
                 return bufferLayout;
             }
 
             template<typename Buffer, size_t Index>
-            Ref<Buffer> GetBuffer()
+            Shared<Buffer> GetBuffer()
             {
                 if constexpr (std::is_same_v<Buffer, VertexBuffer>)
                 {
@@ -73,7 +73,7 @@ namespace Rynex::Controller {
                     || std::is_same_v<Buffer, VertexBuffer>,
                     "GetBuffer No valid Buffer!"
                 );
-                return Ref<Buffer>{ nullptr };
+                return Shared<Buffer>{ nullptr };
             }
 
         };

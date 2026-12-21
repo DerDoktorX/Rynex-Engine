@@ -83,7 +83,7 @@ TEST_F(TestApplicationSystem, basicInitWorkingAPI)
 {
     const int test[] {127, 63, 31, 15};
 
-    Rynex::Ref<Rynex::UniformBuffer> uniformBuffer = Rynex::UniformBuffer::Create(&test, sizeof(test));
+    Rynex::Shared<Rynex::UniformBuffer> uniformBuffer = Rynex::UniformBuffer::Create(&test, sizeof(test));
 }
 
 TEST_F(TestApplicationSystem, TestVSyncTrue)

@@ -62,7 +62,7 @@ namespace Rynex {
 		
 		//Files
 		FileSystem::Path path("Engine-Resources/Resources/Icons/ContentBrowser/FileIconDefault.png");
-		Ref<Texture> defaultIcon = TextureImporter::LoadTexture(path);
+		Shared<Texture> defaultIcon = TextureImporter::LoadTexture(path);
 #if 0
 		AssetManager::CreatLocaleAsset<Texture>(defaultIcon);
 		m_FileIconDefault	= AssetManager::GetAsset<Texture>(defaultIcon->m_Handle);
@@ -324,7 +324,7 @@ namespace Rynex {
 		std::string& typeString = data.TypeString;
 		ImGui::PushID(name.c_str());
 
-		Ref<Texture>& texture = data.Texture;
+		Shared<Texture>& texture = data.Texture;
 		if (!texture)
 		{
 			
@@ -606,33 +606,33 @@ namespace Rynex {
 		{
 			case filewatch::Event::modified:
 			{
-				Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+				Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 				assetManger->EventAsyncModified(path);
 
 				break;
 			}
 			case filewatch::Event::added:
 			{
-				Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+				Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 				assetManger->EventAsyncAdded(path);
 				break;
 
 			}
 			case filewatch::Event::removed:
 			{
-				Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+				Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 				assetManger->EventAsyncRemoved(path);
 				break;
 			}
 			case filewatch::Event::renamed_new:
 			{
-				Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+				Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 				assetManger->EventAsyncRenamedNew(path);
 				break;
 			}
 			case filewatch::Event::renamed_old:
 			{
-				Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+				Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 				assetManger->EventAsyncRenamedOld(path);
 				break;
 			}
@@ -655,32 +655,32 @@ namespace Rynex {
 		case filewatch::Event::modified:
 		{
 
-			Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+			Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 			assetManger->EventAsyncModified(path);
 			break;
 		}
 		case filewatch::Event::added:
 		{
-			Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+			Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 			assetManger->EventAsyncAdded(path);
 			break;
 
 		}
 		case filewatch::Event::removed:
 		{
-			Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+			Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 			assetManger->EventAsyncRemoved(path);
 			break;
 		}
 		case filewatch::Event::renamed_new:
 		{
-			Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+			Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 			assetManger->EventAsyncRenamedNew(path);
 			break;
 		}
 		case filewatch::Event::renamed_old:
 		{
-			Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+			Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 			assetManger->EventAsyncRenamedOld(path);
 			break;
 		}
@@ -719,7 +719,7 @@ namespace Rynex {
 	{
 		for (const AssetHandle assetLoaded : m_OnLoadeAsset)
 		{
-			const Ref<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
+			const Shared<EditorAssetManagerThread> assetManger = Project::GetActive()->GetEditorAssetManger();
 			assetManger->UnLodeFileAsset(assetLoaded);
 		}
 		m_OnLoadeAsset.clear();

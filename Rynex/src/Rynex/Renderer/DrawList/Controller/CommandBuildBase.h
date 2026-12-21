@@ -36,7 +36,7 @@ namespace Rynex {
     namespace Utils {
 
         template<typename Buffer, size_t Index,  BufferFlagGPU GpuFlag,  bool StoreHash, typename Interface>
-        static Ref<Buffer> CreateBufferUnique(const Span<const Byte>& dataBuffer, const Interface& source, CachedBufferRegister& cache)
+        static Shared<Buffer> CreateBufferUnique(const Span<const Byte>& dataBuffer, const Interface& source, CachedBufferRegister& cache)
         {
             BufferLayout layout = source.template GetBufferLayout<Index>();
             auto [hash, buffer] = cache.template AcquireUniqueBuffer<Buffer>(dataBuffer, layout, GpuFlag);
@@ -46,12 +46,12 @@ namespace Rynex {
         }
 
         template<typename Buffer, size_t Index, BufferFlagGPU GpuFlag, typename Interface>
-        static Ref<Buffer> AcquireBufferSourceUniqueCachedHash(Interface& source, BuildContext& context)
+        static Shared<Buffer> AcquireBufferSourceUniqueCachedHash(Interface& source, BuildContext& context)
         {
             Hash64 hash = source.template GetHash<Index>();
             if (0ull!= hash)
             {
-                Ref<Buffer> buffer = context.m_Cache.template AcquireUniqueBufferHash<Buffer>(hash);
+                Shared<Buffer> buffer = context.m_Cache.template AcquireUniqueBufferHash<Buffer>(hash);
                 if (nullptr != buffer)
                     return buffer;
             }
@@ -60,7 +60,7 @@ namespace Rynex {
         }
 
         template<typename Buffer, CacheBufferMode Mode, size_t Index, BufferFlagGPU GpuFlag, typename Interface>
-        static Ref<Buffer> AcquireBufferSource(Interface& source, BuildContext& context)
+        static Shared<Buffer> AcquireBufferSource(Interface& source, BuildContext& context)
         {
             if constexpr(CacheBufferMode::None == Mode)
             {
@@ -83,7 +83,7 @@ namespace Rynex {
                 }
             }
 
-            return Ref<Buffer>{ nullptr };
+            return Shared<Buffer>{ nullptr };
         }
     }
 
@@ -174,7 +174,7 @@ namespace Rynex {
         template<typename Interface, typename Element>
         static void Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
         {
-            Ref<Buffer> buffer = Utils::template AcquireBufferSource<Buffer, Mode, Index, s_GpuFlag, Interface>(source, context);
+            Shared<Buffer> buffer = Utils::template AcquireBufferSource<Buffer, Mode, Index, s_GpuFlag, Interface>(source, context);
             Element& bufferSlot = elementSpan[Slot];
 
             if constexpr (BindingKind::Vertex == s_Kind && CacheBufferMode::AcquireBuffer == Mode)
@@ -207,11 +207,11 @@ namespace Rynex {
         static constexpr uint64_t s_Bit = 1ull << Index;
         static constexpr BufferFlagGPU s_GpuFlag = GpuFlag;
 
-        using Element = Ref<Buffer>;
+        using Element = Shared<Buffer>;
         template<typename Interface>
         static void Apply(Interface& source, BuildContext& context)
         {
-            Ref<Buffer> buffer = Utils::AcquireBufferSource<Buffer, Mode, Index, GpuFlag, Interface>(source, context);
+            Shared<Buffer> buffer = Utils::AcquireBufferSource<Buffer, Mode, Index, GpuFlag, Interface>(source, context);
             if constexpr (std::is_same_v<Buffer, StorageBuffer> || std::is_same_v<Buffer, BindlessTextureArray> )
                 context.m_Draw.GetBindStorageAt(Slot) = buffer;
             if constexpr (std::is_same_v<Buffer, UniformBuffer>)
@@ -243,12 +243,12 @@ namespace Rynex {
         static constexpr BindingKind s_Kind = BindingKind::Texture;
         static constexpr uint64_t s_Bit = 1ull << Index;
 
-        using Element = Ref<Texture>;
+        using Element = Shared<Texture>;
 
         template<typename Interface>
         static void Apply(Interface& source, BuildContext& context)
         {
-            Ref<Texture> texture = nullptr;
+            Shared<Texture> texture = nullptr;
             if constexpr (CacheBufferMode::None == Mode)
             {
                 texture = source.template GetTexture<Index>();
@@ -278,12 +278,12 @@ namespace Rynex {
         static constexpr BindingKind s_Kind = BindingKind::Other;
         static constexpr uint64_t s_Bit = 1ull << Index;
 
-        using Element = Ref<Shader>;
+        using Element = Shared<Shader>;
 
         template<typename Interface>
         static void Apply(Interface& source, BuildContext& context)
         {
-            const Ref<Shader> shader = source.template GetShader<Index>();
+            const Shared<Shader> shader = source.template GetShader<Index>();
             context.m_Draw.m_ShaderProgram = shader;
         }
 
@@ -397,9 +397,9 @@ namespace Rynex {
 
         }
 
-        void CollectIndexBuffer(Span<Ref<IndexBuffer>>& elements)
+        void CollectIndexBuffer(Span<Shared<IndexBuffer>>& elements)
         {
-            (CollectOne<Bindings, Span<Ref<IndexBuffer>>, BindingKind::Index>(elements), ...);
+            (CollectOne<Bindings, Span<Shared<IndexBuffer>>, BindingKind::Index>(elements), ...);
         }
 
         void BindCommand()

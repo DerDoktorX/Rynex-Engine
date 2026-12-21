@@ -17,5 +17,5 @@ protected:
 // protected member variable --------------------------------------------------------------------------------------------------
     std::array<int, 4> m_Value;
     Rynex::BufferLayout m_Layout;
-    Rynex::Ref<Rynex::CachedBufferRegister> m_Cache;
+    Rynex::Shared<Rynex::CachedBufferRegister> m_Cache;
 };

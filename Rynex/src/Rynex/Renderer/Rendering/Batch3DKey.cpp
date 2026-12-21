@@ -13,14 +13,14 @@ namespace Rynex {
     {
     }
 
-    Batch3DKey::Batch3DKey(const Ref<Material>& materiel, const Ref<MeshSingle>& mesh, const BufferLayout& outPut, int lodTier)
+    Batch3DKey::Batch3DKey(const Shared<Material>& materiel, const Shared<MeshSingle>& mesh, const BufferLayout& outPut, int lodTier)
         : m_Mesh(mesh)
         , m_Materiel(materiel)
         , m_LOD_Level(lodTier)
         
     {
 
-        const Ref<Shader>& shader = m_Materiel->GetShaderForDraw(outPut, m_LOD_Level);
+        const Shared<Shader>& shader = m_Materiel->GetShaderForDraw(outPut, m_LOD_Level);
         int drawSpec = m_Materiel->GetDrawSpecification(outPut, m_LOD_Level);
         int renderMode = m_Materiel->GetRenderMode(outPut, m_LOD_Level);
 
@@ -116,7 +116,7 @@ namespace Rynex {
         return value;
     }
 
-    uint64_t Batch3DKey::GetMaterielHash(uint64_t hash, uint64_t& bitsUsed, const Ref<Material>& materiel)
+    uint64_t Batch3DKey::GetMaterielHash(uint64_t hash, uint64_t& bitsUsed, const Shared<Material>& materiel)
     {
 #ifdef RY_BATCH_KEY_HASH
         constexpr uint32_t materielBitsCount = 15;
@@ -134,7 +134,7 @@ namespace Rynex {
         return hash;
     }
 
-    uint64_t Batch3DKey::GetMeshHash(uint64_t hash, uint64_t& bitsUsed, const Ref<MeshSingle>& mesh)
+    uint64_t Batch3DKey::GetMeshHash(uint64_t hash, uint64_t& bitsUsed, const Shared<MeshSingle>& mesh)
     {
 #ifdef RY_BATCH_KEY_HASH        
         constexpr uint32_t meshBitsCount = 15;
@@ -159,7 +159,7 @@ namespace Rynex {
         return hash;
     }
 
-    uint64_t Batch3DKey::GetShaderHash(uint64_t hash, uint64_t& bitsUsed, const Ref<Shader>& shader)
+    uint64_t Batch3DKey::GetShaderHash(uint64_t hash, uint64_t& bitsUsed, const Shared<Shader>& shader)
     {
 
 #ifdef RY_BATCH_KEY_HASH        

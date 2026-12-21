@@ -21,7 +21,7 @@ namespace Rynex {
 		{
 			SingleObjectMeshData() = default;
 			SingleObjectMeshData(const SingleObjectMeshData&) = default;
-			SingleObjectMeshData(const Ref<MeshSingle>& meshSingle, const Ref<Material>& materiel, const glm::mat4& localeMatrix, const std::string& nodeName, uint32_t localeMeshIndex, uint32_t localeMaterielIndex)
+			SingleObjectMeshData(const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel, const glm::mat4& localeMatrix, const std::string& nodeName, uint32_t localeMeshIndex, uint32_t localeMaterielIndex)
 				: SingleMeshObject(materiel, meshSingle)
 				, m_LocaleCildrenMatrix(localeMatrix)
 				, NodeName(nodeName)
@@ -63,25 +63,25 @@ namespace Rynex {
 		};
 	public:
 		MeshStatic();
-		MeshStatic(const Ref<MeshSource>& source);
-		MeshStatic(const Ref<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas);
+		MeshStatic(const Shared<MeshSource>& source);
+		MeshStatic(const Shared<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas);
 		virtual ~MeshStatic();
 
 		virtual Mesh::Type GetMeshType() const override { return Mesh::Type::Static; }
 
 		bool NeedUpdating() const { return m_Change; }
 		const std::vector<MeshSource::VertexBufferSlotArray>& GetVertexBufferSlotArrayVec() const { return m_VertexBufferSlotArrayVec; }
-		const std::vector<Ref<IndexBuffer>>& GetShadeIndexBufferVec() const { return m_ShadeIABvec; }
-		const std::vector<Ref<IndexBuffer>>& GetDepthIndexBufferVec() const { return m_DepthIABvec; }
+		const std::vector<Shared<IndexBuffer>>& GetShadeIndexBufferVec() const { return m_ShadeIABvec; }
+		const std::vector<Shared<IndexBuffer>>& GetDepthIndexBufferVec() const { return m_DepthIABvec; }
 #if 0
-		const Ref<StorageBuffer>& GetDefaultMaterialBuffer() const { return m_DefaultMaterialPackage->GetBuffer(); }
+		const Shared<StorageBuffer>& GetDefaultMaterialBuffer() const { return m_DefaultMaterialPackage->GetBuffer(); }
 #endif
-		const Ref<BindlessTextureArray>& GetBindlesTexureArray() const { return m_BindlesAlbedoTextureArray; }
+		const Shared<BindlessTextureArray>& GetBindlesTexureArray() const { return m_BindlesAlbedoTextureArray; }
 
 		const std::vector<MeshStatic::SingleObjectMeshData>& GetSingleObjectMesDataVec() const { return m_SingleObjectDataVec; }
 		const MeshStatic::SingleObjectMeshData& GetSingleObjectData(uint32_t index) const;
-		const Ref<MeshSingle>& GetMeshFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_MeshSingle; }
-		const Ref<Material>& GetMaterialFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_Material; }
+		const Shared<MeshSingle>& GetMeshFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_MeshSingle; }
+		const Shared<Material>& GetMaterialFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_Material; }
 		const glm::mat4& GetChildrenMatriceFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_LocaleCildrenMatrix; }
 		const UUID& GetMeshesIDFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetHandle(); }
 		const Mesh::PerDrawObject& GetPerDrawObjectFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetShadePerDrawObjectIndrect(); }
@@ -92,17 +92,17 @@ namespace Rynex {
 
 		void UpdateData(uint32_t offset, uint32_t size, uint32_t steps, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& loaleMat) const;
 
-		void UpdateBuffer(Ref<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& loaleMat) const;
-		void GenarteBuffer(Ref<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& glloaleMatobleMat) const;
+		void UpdateBuffer(Shared<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& loaleMat) const;
+		void GenarteBuffer(Shared<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& glloaleMatobleMat) const;
 		void UpdateOffsetData(uint32_t curentOffset, uint32_t offset, uint32_t size, uint32_t steps, std::vector<int>& offsetData)const;
 		void AddMeshHandles(std::vector<UUID>& handles, const std::vector<uint32_t>& MeshIndicices)const;
-		void AddMeshMateriels(std::vector<Ref<Material>>& materiels, const std::vector<uint32_t>& MeshIndicices)const;
+		void AddMeshMateriels(std::vector<Shared<Material>>& materiels, const std::vector<uint32_t>& MeshIndicices)const;
 		void AddMeshPerDrawObject(std::vector<Mesh::PerDrawObject>& perDrawObjects, const std::vector<uint32_t>& MeshIndicices)const;
 		void AddMeshLocaleChildrensMatrices(std::vector<glm::mat4>& matrices, const std::vector<uint32_t>& MeshIndicices)const;
 
-		Ref<MeshSource> GetMeshSource() const 
+		Shared<MeshSource> GetMeshSource() const
 		{ 
-			Ref<MeshSource> source = m_Source.lock();
+			Shared<MeshSource> source = m_Source.lock();
 			return source; 
 		}
 	private:
@@ -128,19 +128,19 @@ namespace Rynex {
 		template<typename T, typename N>
 		void SetMeshData(const SingleObjectMeshData& singleMeshData, MapVector<T, N>& map);
 
-		void Create(const Ref<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas);
+		void Create(const Shared<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas);
 		void Cear();
 		void GenarteMeshDataVec();
 		void GenartaSingleMeshVecItrativ(const MeshSource::EntityNodes& sourceNodes, const glm::mat4& parentMatrix);
 	private:
 		std::vector<MeshSource::VertexBufferSlotArray>	m_VertexBufferSlotArrayVec;
-		std::vector<Ref<IndexBuffer>>					m_DepthIABvec;
-		std::vector<Ref<IndexBuffer>>					m_ShadeIABvec;
+		std::vector<Shared<IndexBuffer>>					m_DepthIABvec;
+		std::vector<Shared<IndexBuffer>>					m_ShadeIABvec;
 		std::vector<SingleObjectMeshData>	m_SingleObjectDataVec;
 #if 0
-		Ref<DefaultMaterial::PackageArrayDynamic>	m_DefaultMaterialPackage;
+		Shared<DefaultMaterial::PackageArrayDynamic>	m_DefaultMaterialPackage;
 #endif
-		Ref<BindlessTextureArray>					m_BindlesAlbedoTextureArray;
+		Shared<BindlessTextureArray>					m_BindlesAlbedoTextureArray;
 
 
 		Weak<MeshSource>						m_Source;

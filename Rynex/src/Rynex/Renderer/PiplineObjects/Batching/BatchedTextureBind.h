@@ -6,7 +6,7 @@ namespace Rynex {
 	class TextureResourceBindRange : public TextureResource
 	{
 	public:
-		using BiningTextureRange = std::tuple<Range, std::vector<Ref<Texture>>>;
+		using BiningTextureRange = std::tuple<Range, std::vector<Shared<Texture>>>;
 	public:
 		TextureResourceBindRange(const std::initializer_list<Range>& list);
 		TextureResourceBindRange(const std::vector<Range>& textureTypeVec);
@@ -15,11 +15,11 @@ namespace Rynex {
 
 		// Add Textures list to the all Texture types it is expeted that all texture types have the same size
 		// return the index count from start of all textureTypes it schoud be the same other wise we return -1 and befor that we have a error break
-		virtual int AddTexture(const std::vector<Ref<Texture>>& textureVec) override;
+		virtual int AddTexture(const std::vector<Shared<Texture>>& textureVec) override;
 
 		// Add Textures list to the all Texture types it is expeted that all texture types have the same size
 		// return the index count from start of all textureTypes it schoud be the same other wise we return -1 and befor that we have a error break
-		virtual int AddTexture(const std::initializer_list<Ref<Texture>>& texturelist) override;
+		virtual int AddTexture(const std::initializer_list<Shared<Texture>>& texturelist) override;
 
 		// rerturn how many texture other alle textureType we curently have
 		virtual uint32_t GetTextureCount() const override;
@@ -41,7 +41,7 @@ namespace Rynex {
 
 		// Add a Texture to the textureType set if we store more then one katigury this is importent
 		// return the index count from start of type we push this
-		virtual int AddTexture(const Ref<Texture>& texture, int textureTypeIndex = 0) override;
+		virtual int AddTexture(const Shared<Texture>& texture, int textureTypeIndex = 0) override;
 
 		// rerturn how many texture other textureType we curently have
 		virtual uint32_t GetTextureCountFromType(int textureTypeIndex = 0) const override;
@@ -69,7 +69,7 @@ namespace Rynex {
 	class TextureResourceBindles : TextureResource
 	{
 	public:
-		using BidlesTextures = std::tuple<int, Ref<BindlessTextureArray>>;
+		using BidlesTextures = std::tuple<int, Shared<BindlessTextureArray>>;
 
 	public:
 		TextureResourceBindles(const std::initializer_list<int>& list);
@@ -79,11 +79,11 @@ namespace Rynex {
 
 		// Add Textures list to the all Texture types it is expeted that all texture types have the same size
 		// return the index count from start of all textureTypes it schoud be the same other wise we return -1 and befor that we have a error break
-		virtual int AddTexture(const std::vector<Ref<Texture>>& textureVec) override;
+		virtual int AddTexture(const std::vector<Shared<Texture>>& textureVec) override;
 
 		// Add Textures list to the all Texture types it is expeted that all texture types have the same size
 		// return the index count from start of all textureTypes it schoud be the same other wise we return -1 and befor that we have a error break
-		virtual int AddTexture(const std::initializer_list<Ref<Texture>>& texturelist) override;
+		virtual int AddTexture(const std::initializer_list<Shared<Texture>>& texturelist) override;
 
 		// rerturn how many texture other alle textureType we curently have
 		virtual uint32_t GetTextureCount() const override;
@@ -105,7 +105,7 @@ namespace Rynex {
 
 		// Add a Texture to the textureType set if we store more then one katigury this is importent
 		// return the index count from start of type we push this
-		virtual int AddTexture(const Ref<Texture>& texture, int textureTypeIndex = 0) override;
+		virtual int AddTexture(const Shared<Texture>& texture, int textureTypeIndex = 0) override;
 
 		// rerturn how many texture other textureType we curently have
 		virtual uint32_t GetTextureCountFromType(int textureTypeIndex = 0) const override;

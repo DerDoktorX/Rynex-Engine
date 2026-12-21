@@ -217,12 +217,12 @@ namespace Rynex {
 	class RYNEX_API Texture : public Asset
 	{
 	public:
-		static Ref<Texture> Create(TextureSpecification spec, void* dataPtr, uint32_t size);
-		static Ref<Texture> CreateAsync(TextureSpecification spec, std::vector<unsigned char>&& data);
-		static Ref<Texture> Create(TextureSpecification spec);
-		static Ref<Texture> Default();
+		static Shared<Texture> Create(TextureSpecification spec, void* dataPtr, uint32_t size);
+		static Shared<Texture> CreateAsync(TextureSpecification spec, std::vector<unsigned char>&& data);
+		static Shared<Texture> Create(TextureSpecification spec);
+		static Shared<Texture> Default();
 		
-		static Ref<Texture> White();
+		static Shared<Texture> White();
 		static void Shutdown();
 
 	    // ReSharper disable once CppEnforceOverridingDestructorStyle
@@ -271,7 +271,7 @@ namespace Rynex {
 	class RYNEX_API LinkedTextureArray : public Asset
 	{
 	public:
-		static Ref<LinkedTextureArray> Create(TextureSpecification spec);
+		static Shared<LinkedTextureArray> Create(TextureSpecification spec);
 		virtual ~LinkedTextureArray() {};
 
 		virtual const TextureSpecification& GetValidTextureSpecification() const = 0;
@@ -289,10 +289,10 @@ namespace Rynex {
 		virtual void UnBindImage(Access access, uint32_t slot = 0) const = 0;
 
 
-		virtual void SetTextureToArray(int index, const Ref<Texture>& texture, bool instantlyGPUploade = false) = 0;
+		virtual void SetTextureToArray(int index, const Shared<Texture>& texture, bool instantlyGPUploade = false) = 0;
 		virtual void SetTextureToArray(int index, std::nullptr_t, bool instantlyGPUploade = false) = 0;
 
-		virtual Ref<Texture> GetTextureToArray(int index) = 0;
+		virtual Shared<Texture> GetTextureToArray(int index) = 0;
 		virtual void ResizeTextureArray(int size, bool instantlyGPUploade = false) = 0;
 
 		virtual const std::vector<Weak<Texture>>& GetTextureVec() const = 0;

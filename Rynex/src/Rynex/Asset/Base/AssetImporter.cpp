@@ -10,7 +10,7 @@
 
 namespace Rynex {
 
-	using AssetsImportFunction = std::function <Ref<Asset>(AssetHandle, const AssetMetadata)>;
+	using AssetsImportFunction = std::function <Shared<Asset>(AssetHandle, const AssetMetadata)>;
 
 	static std::map<AssetType, AssetsImportFunction> s_AssetsImportFuncs = {
 		{ AssetType::Texture2D, TextureImporter::ImportTexture },
@@ -35,7 +35,7 @@ namespace Rynex {
 	};
 	
 	
-	Ref<Asset> AssetImporter::ImportAsset(const AssetHandle handle, const AssetMetadata& metadata)
+	Shared<Asset> AssetImporter::ImportAsset(const AssetHandle handle, const AssetMetadata& metadata)
 	{		
 		RY_LOG_DISABLE_NUMBER;
 

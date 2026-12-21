@@ -179,7 +179,7 @@ namespace Rynex {
 		m_DrawCallsVec.emplace_back(m_CurentDrawCall);
 
 		constexpr int levelLOD = 0;
-		const Ref<Material>& materiel = m_ProxyPtr->GetMaterial();
+		const Shared<Material>& materiel = m_ProxyPtr->GetMaterial();
 		if (materiel->HasSpecForDraw(m_RenderTragetLayoute, levelLOD))
 		{
 			// Renderer::GetDrawContext().PopScope();
@@ -357,7 +357,7 @@ namespace Rynex {
 #ifdef RY_OPENGL_USE_ARRAY_BUFFER
 	void ProxyDrawCallGenarter::UplodedeVertexBufferFromContainer(Ref<VertexBuffer>& vertexBuffer, const BufferLayout& layout, BufferDataUsage usage, const uint8_t* dataPtr, uint64_t bytesSize)
 #else
-	void ProxyDrawCallGenarter::UplodedeVertexBufferFromContainer(Ref<VertexBuffer>& vertexBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize)
+	void ProxyDrawCallGenarter::UplodedeVertexBufferFromContainer(Shared<VertexBuffer>& vertexBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize)
 
 #endif
 	{
@@ -387,7 +387,7 @@ namespace Rynex {
 	}
 
 
-	void ProxyDrawCallGenarter::UplodedeStorageBufferFromContainer(Ref<StorageBuffer>& storageBuffer, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize)
+	void ProxyDrawCallGenarter::UplodedeStorageBufferFromContainer(Shared<StorageBuffer>& storageBuffer, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize)
 	{
 		if (nullptr == storageBuffer)
 		{
@@ -410,7 +410,7 @@ namespace Rynex {
 #ifdef RY_OPENGL_OLD_UNIFORM
 	void ProxyDrawCallGenarter::UplodedeUniformBufferFromContainer(Ref<UniformBuffer>& uniformBuffer, const BufferLayout& layout, BufferDataUsage usage, const uint8_t* dataPtr, uint64_t bytesSize)
 #else
-	void ProxyDrawCallGenarter::UplodedeUniformBufferFromContainer(Ref<UniformBuffer>& uniformBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize)
+	void ProxyDrawCallGenarter::UplodedeUniformBufferFromContainer(Shared<UniformBuffer>& uniformBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize)
 #endif
 	{
 		if (nullptr == uniformBuffer)
@@ -451,7 +451,7 @@ namespace Rynex {
 	void ProxyDrawCallGenarter::AddDrawListGlobleResourcesCameraData()
 	{
 		constexpr uint32_t bindSlotCameraUB = 1;
-		Ref<UniformBuffer> buffer;
+		Shared<UniformBuffer> buffer;
 		if (m_RenderTragetLayoute.Empty())
 		{
 			buffer = Renderer::GetPackegeCameraUniformCurrent();
@@ -481,19 +481,19 @@ namespace Rynex {
 				if ("Shadow" != renderPass.m_Name)
 					return;
 
-				const Ref<RenderTarget>& target = renderPass.m_Target;
+				const Shared<RenderTarget>& target = renderPass.m_Target;
 				if (nullptr == target)
 					return;
 
-				const Ref<Framebuffer>& fb = target->GetFramebuffer();
+				const Shared<Framebuffer>& fb = target->GetFramebuffer();
 				if (nullptr == fb)
 					return;
 
-				Ref<Texture> tex = fb->GetDepthTexture();
+				Shared<Texture> tex = fb->GetDepthTexture();
 				if (nullptr == tex)
 					return;
 
-				const Ref<UniformBuffer>& ub = renderPass.m_CameraDataPackBufferUB;
+				const Shared<UniformBuffer>& ub = renderPass.m_CameraDataPackBufferUB;
 				if (nullptr == ub)
 					return;
 
@@ -520,19 +520,19 @@ namespace Rynex {
 		constexpr uint32_t bindTexAlbedo = 0;
 
 		constexpr int levelLOD = 0;
-		const Ref<Material>& materiel = m_ProxyPtr->GetMaterial();
-		const Ref<MeshSingle>& meshSingle = m_ProxyPtr->GetMesh();
+		const Shared<Material>& materiel = m_ProxyPtr->GetMaterial();
+		const Shared<MeshSingle>& meshSingle = m_ProxyPtr->GetMesh();
 
-		Ref<VertexArray>& vertexArrayObject = m_BatchRenderObjectVAOPtr->vertexArray;
-		const Ref<IndexBuffer>& iab = m_RenderTragetLayoute.Empty() ? meshSingle->GetDepthIndexBuffer() : meshSingle->GetShadeIndexBuffer();
+		Shared<VertexArray>& vertexArrayObject = m_BatchRenderObjectVAOPtr->vertexArray;
+		const Shared<IndexBuffer>& iab = m_RenderTragetLayoute.Empty() ? meshSingle->GetDepthIndexBuffer() : meshSingle->GetShadeIndexBuffer();
 		
 		// Renderer::GetDrawContext().PushScope("Mesh", mesh->Handle);
 		if (nullptr == vertexArrayObject)
 		{
 			vertexArrayObject = VertexArray::Create();
-		    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+		    const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 		    vertexArrayObject->AddVertexBuffer(vertexAttributeBufferPosition);
 		    vertexArrayObject->AddVertexBuffer(vertexAttributeBufferTextureCoord);
 		    vertexArrayObject->AddVertexBuffer(vertexAttributeBufferNormale);
@@ -738,8 +738,8 @@ namespace Rynex {
 	bool ProxyDrawCallGenarter::CheckMaterielConfigs(const RenderMeshBatch& meshBatch)
 	{
 		constexpr int levelLOD = 0;
-		const Ref<Material>& materiel = meshBatch.m_Materiel;
-		const Ref<MeshSingle>& mesh = meshBatch.m_Mesh;
+		const Shared<Material>& materiel = meshBatch.m_Materiel;
+		const Shared<MeshSingle>& mesh = meshBatch.m_Mesh;
 		DrawSpecification::BatchConfig darwSpec = materiel->GetDrawSpecification(m_RenderTragetLayoute, levelLOD);
 		Batch3DKey batch3DKey = Batch3DKey(materiel, mesh, m_RenderTragetLayoute, levelLOD);
 		bool result = batch3DKey == m_Batch3DKey;

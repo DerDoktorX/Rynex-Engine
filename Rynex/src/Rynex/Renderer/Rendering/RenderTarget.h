@@ -19,11 +19,11 @@ namespace Rynex {
 	private:
 		struct AlphaPiplineBase
 		{
-			Ref<PiplineRenderBase> m_BindingLayoutPipline;
+			Shared<PiplineRenderBase> m_BindingLayoutPipline;
 			float m_Distend;
 
 
-			AlphaPiplineBase(const Ref<PiplineRenderBase>& piline, float distenz)
+			AlphaPiplineBase(const Shared<PiplineRenderBase>& piline, float distenz)
 				: m_BindingLayoutPipline(piline)
 				, m_Distend(distenz)
 			{
@@ -36,20 +36,20 @@ namespace Rynex {
 		};
 	public:
 		RenderTarget();
-		RenderTarget(const Ref<Framebuffer>& fb);
-		static Ref<RenderTarget> Copy(const Ref<RenderTarget>& renderTarget);
+		RenderTarget(const Shared<Framebuffer>& fb);
+		static Shared<RenderTarget> Copy(const Shared<RenderTarget>& renderTarget);
 		~RenderTarget();
 		
 		void AddDrawPassVec(std::vector<ShaderDrawResource>& drawListVec);
 		void AddDrawPass(Const_ShaderDrawResource_Ref drawList);
-		ShaderDrawResource GetDrawPassOrAdd(const Ref<Shader>& shader);
+		ShaderDrawResource GetDrawPassOrAdd(const Shared<Shader>& shader);
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
 		bool HasDrawPass(Const_ShaderDrawResource_RefPtr drawList);
 #endif
 		static bool HasDrawPass(Const_ShaderDrawResourceWeak_Ref drawList);
-		bool HasDrawPass(const Ref<Shader>& shader, uint32_t index) const;
+		bool HasDrawPass(const Shared<Shader>& shader, uint32_t index) const;
 		ShaderDrawResourceWeak_Ref GetDrawPass(uint32_t index);
-		uint32_t AddNewDrawPass(const Ref<Shader>& shader, Const_ShaderDrawResourceWeak_Ref shaderDrawList);
+		uint32_t AddNewDrawPass(const Shared<Shader>& shader, Const_ShaderDrawResourceWeak_Ref shaderDrawList);
 
 		void BindFramebuffer()const;
 		int DrawBufferList();
@@ -76,25 +76,25 @@ namespace Rynex {
 		void ClearFramebuffer() { m_FB = nullptr; m_ClearColorFuncVec.clear(); };
 
 
-		void SetFramebuffer(const Ref<Framebuffer>& fb);
+		void SetFramebuffer(const Shared<Framebuffer>& fb);
 		void SetClearColorAttachment(uint32_t index, glm::vec4 clearColor);
 		void SetClearColorAttachment(uint32_t index, glm::ivec4 clearColor);
 		void SetClearColorAttachment(uint32_t index, int clearColor);
 
-		std::vector<Ref<PiplineRenderBase>> GetPiplineRefVecCopy() const;
+		std::vector<Shared<PiplineRenderBase>> GetPiplineRefVecCopy() const;
 
 
 		const std::vector<ShaderDrawResourceWeak>& GetShaderDrawList() const { return m_ShadeDrawList; }
 
-		const Ref<Framebuffer>& GetFramebuffer() const { return m_FB; }
+		const Shared<Framebuffer>& GetFramebuffer() const { return m_FB; }
 
 
-		bool HasShader(const Ref<Shader>& shader) const;
+		bool HasShader(const Shared<Shader>& shader) const;
 
 		const glm::vec4& GetRenderViewSize() const { return m_RenderViewSize; }
 
-		void AddPipline(Ref<PiplineRenderBase> pipline);
-		void AddPiplineAlpha(Ref<PiplineRenderBase> pipline, float distenz);
+		void AddPipline(Shared<PiplineRenderBase> pipline);
+		void AddPiplineAlpha(Shared<PiplineRenderBase> pipline, float distenz);
 
 		void SetPiplineAlphaDistend(uint32_t index, float distend);//distend
 
@@ -124,7 +124,7 @@ namespace Rynex {
 		static bool IsDataTypeValidToAttachment(const FramebufferTextureSpecification& frameTexSpec, const int& value);
 		static bool IsDataTypeValidToAttachment(const FramebufferTextureSpecification& frameTexSpec, const glm::vec4& value);
 		static bool SortRenderList(ShaderDrawResourceWeak_Ref aWeak, ShaderDrawResourceWeak_Ref bWeak);
-		static bool SortRenderListNotEqualShader(const Ref<Shader>& aShader, const Ref<Shader>& bShader);
+		static bool SortRenderListNotEqualShader(const Shared<Shader>& aShader, const Shared<Shader>& bShader);
 		static bool SortRenderListNotEqual(Const_ShaderDrawResource_RefPtr aWeak, Const_ShaderDrawResource_RefPtr bWeak);
 		template<typename T, size_t _Size>
 		constexpr static glm::u64vec2 SortRenderListChangeBindBointCount(const std::array<T, _Size>& aBindArray, const std::array<T, _Size>& bBindArray)
@@ -133,7 +133,7 @@ namespace Rynex {
 			size_t equalCount = 0ull;
 			for (size_t i = 0; i < _Size; i++)
 			{
-				if constexpr (std::is_same_v<T, std::variant<Ref<Texture>, Ref<LinkedTextureArray>>>)
+				if constexpr (std::is_same_v<T, std::variant<Shared<Texture>, Shared<LinkedTextureArray>>>)
 				{
 
 					bool aResult = std::visit([](auto& textureA) { return nullptr == textureA; }, aBindArray[i]);
@@ -142,7 +142,7 @@ namespace Rynex {
 					if (aResult && bResult)
 						continue;
 				}
-				if constexpr (!std::is_same_v<T, std::variant<Ref<Texture>, Ref<LinkedTextureArray>>>)
+				if constexpr (!std::is_same_v<T, std::variant<Shared<Texture>, Shared<LinkedTextureArray>>>)
 				{
 					if (nullptr == aBindArray[i] && nullptr == bBindArray[i])
 						continue;
@@ -158,15 +158,15 @@ namespace Rynex {
 
 		void CheckExecuteDrawList(uint32_t drawListCount);
 	private:
-		Ref<Framebuffer> m_FB;
-		std::vector<std::function<void(const Ref<Framebuffer>&, uint32_t)>> m_ClearColorFuncVec;
+		Shared<Framebuffer> m_FB;
+		std::vector<std::function<void(const Shared<Framebuffer>&, uint32_t)>> m_ClearColorFuncVec;
 		glm::vec4 m_RenderViewSize;	// Size(x,y) / Offset(z,w)	
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
 		MapVectorWeak<ShaderDrawList>		m_ShadeDrawList;
 #else
 		std::vector<ShaderDrawResource>		m_ShadeDrawList;
 #endif
-		std::vector<Ref<PiplineRenderBase>> m_PiplineBaseVec;
+		std::vector<Shared<PiplineRenderBase>> m_PiplineBaseVec;
 
 
 		
@@ -176,7 +176,7 @@ namespace Rynex {
 	};
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
 	template<>
-	inline glm::u64vec2 RenderTarget::SortRenderListChangeBindBointCount<std::variant<Ref<StorageBuffer>, Ref<BindlessTextureArray>>, g_StorageBindArrayCount>(
+	inline glm::u64vec2 RenderTarget::SortRenderListChangeBindBointCount<std::variant<Shared<StorageBuffer>, Shared<BindlessTextureArray>>, g_StorageBindArrayCount>(
 		const StorageBindArray& aBindArray, const StorageBindArray& bBindArray)
 	{
 		size_t equalNotCount = 0ull;

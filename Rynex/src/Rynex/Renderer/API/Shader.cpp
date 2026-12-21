@@ -8,7 +8,7 @@
 
 namespace Rynex {
 	
-	Ref<Shader> Shader::Create(const std::string& source, const std::string& name)
+	Shared<Shader> Shader::Create(const std::string& source, const std::string& name)
 	{
 		switch (Renderer::GetAPI())
 		{
@@ -19,7 +19,7 @@ namespace Rynex {
 		return nullptr;
 	}
 
-	Ref<Shader> Shader::Create(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc)
+	Shared<Shader> Shader::Create(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc)
 	{
 		switch (Renderer::GetAPI())
 		{
@@ -30,7 +30,7 @@ namespace Rynex {
 		return nullptr;
 	}
 
-	Ref<Shader> Shader::CreateAsync(std::string&& source)
+	Shared<Shader> Shader::CreateAsync(std::string&& source)
 	{
 		switch (Renderer::GetAPI())
 		{
@@ -41,7 +41,7 @@ namespace Rynex {
 		return nullptr;
 	}
 
-	Ref<Shader> Shader::Default()
+	Shared<Shader> Shader::Default()
 	{
 
 		if(Renderer::IsInit())
@@ -60,20 +60,20 @@ namespace Rynex {
 	
 
 
-	void ShaderLibary::Add(const std::string& name,const Ref<Shader>& shader)
+	void ShaderLibary::Add(const std::string& name,const Shared<Shader>& shader)
 	{
 		RY_CORE_ASSERT(!Exist(name), "Shader olrady exist");
 		m_Shaders[name] = shader;
 	}
 
-	void ShaderLibary::Add(const Ref<Shader>& shader)
+	void ShaderLibary::Add(const Shared<Shader>& shader)
 	{
 		auto name = shader->GetName();;
 		Add(name, shader);
 	}
 
 
-	Ref<Shader> ShaderLibary::Get(const std::string& name)
+	Shared<Shader> ShaderLibary::Get(const std::string& name)
 	{
 		RY_CORE_ASSERT(Exist(name), "Shader not exist!");
 		return m_Shaders[name];

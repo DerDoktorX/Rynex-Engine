@@ -102,7 +102,7 @@ namespace Rynex {
 				}
 
 				template<typename T>
-				Ref<T> Get() const
+				Shared<T> Get() const
 				{
 					static_assert(is_one_of_v<T, Args...>, "Typ T need to exist in Template-Type list");
 
@@ -202,20 +202,20 @@ namespace Rynex {
 			}
 
 			template<typename T>
-			Ref<T> Get(SizeType index) const
+			Shared<T> Get(SizeType index) const
 			{
 				static_assert(is_one_of_v<T, Args...>, "Typ T need to exist in Template-Type list");
 
 				const SizeType count = m_Container.size();
 				RY_CORE_ASSERT(index < count, "tried to set a Nullptr Value!");
 				const Item& item = m_Container.at(index);
-				Ref<T> valueRef;
+				Shared<T> valueRef;
 				valueRef = item.template Get<T>();
 				return valueRef;
 			}
 
 			template<typename T>
-			Ref<T> Get(SizeType index)
+			Shared<T> Get(SizeType index)
 			{
 				static_assert(is_one_of_v<T, Args...>, "Typ T need to exist in Template-Type list");
 
@@ -223,7 +223,7 @@ namespace Rynex {
 				const SizeType count = m_Container.size();
 				RY_CORE_ASSERT(index < count, "tried to set a Nullptr Value!");
 				Item& item = m_Container.at(index);
-				Ref<T> valueRef = item.Get();
+				Shared<T> valueRef = item.Get();
 				return valueRef;
 			}
 

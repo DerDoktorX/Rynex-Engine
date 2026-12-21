@@ -974,8 +974,8 @@ namespace Serializer {
 	
 	void AssetFormate(YAML::Emitter& out, Rynex::AssetHandle handle)
 	{
-		const Rynex::Ref<Rynex::Project> project = Rynex::Project::GetActive();
-		Rynex::Ref<Rynex::EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
+		const Rynex::Shared<Rynex::Project> project = Rynex::Project::GetActive();
+		Rynex::Shared<Rynex::EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
 		const Rynex::AssetMetadata metadata = editorAssetManger->GetMetadata(handle);
 	    const Rynex::FileSystem::Path& path = metadata.m_Path;
 
@@ -1000,7 +1000,7 @@ namespace Deserialize {
 
 
     template<typename T>
-    static bool AssetFormateType(YAML::Node nodeE, Rynex::Ref<T>* entityC, bool async)
+    static bool AssetFormateType(YAML::Node nodeE, Rynex::Shared<T>* entityC, bool async)
     {
         if (!nodeE)
             return false;
@@ -1023,13 +1023,13 @@ namespace Deserialize {
         return true;
     }
 
-	bool AssetFormate(YAML::Node nodeE, Rynex::Ref<Rynex::Texture>* entityC, bool async)
+	bool AssetFormate(YAML::Node nodeE, Rynex::Shared<Rynex::Texture>* entityC, bool async)
 	{
         return AssetFormateType<Rynex::Texture>(nodeE, entityC, async);
 	}
 
 
-	bool AssetFormate(YAML::Node nodeE, Rynex::Ref<Rynex::MeshStatic>* entityC, bool async)
+	bool AssetFormate(YAML::Node nodeE, Rynex::Shared<Rynex::MeshStatic>* entityC, bool async)
     {
         return AssetFormateType<Rynex::MeshStatic>(nodeE, entityC, async);
     }

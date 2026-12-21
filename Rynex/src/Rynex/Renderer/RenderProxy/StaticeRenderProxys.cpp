@@ -46,7 +46,7 @@ namespace Rynex {
         m_ProxyDrawCallGenarterCurent.ClearBatchManger();
     }
 
-    void StaticeRenderProxys::Add(int entity, uint32_t subMesh, const Ref<MeshSingle>& mesh, const Ref<Material>& materiel, const glm::mat4& model)
+    void StaticeRenderProxys::Add(int entity, uint32_t subMesh, const Shared<MeshSingle>& mesh, const Shared<Material>& materiel, const glm::mat4& model)
     {
         m_RenderProxysListData.Add(entity, subMesh, mesh, materiel, model);
     }
@@ -365,14 +365,14 @@ namespace Rynex {
         const glm::mat4& firstModelMatrix = firstProxy.m_Model;
         glm::mat4 firstNormlaeMatrix = glm::inverse(glm::transpose(firstModelMatrix));
 
-        const Ref<Material>& materiel = firstProxy.materiel;
-        const Ref<MeshSingle>& meshSingle = firstProxy.mesh;
+        const Shared<Material>& materiel = firstProxy.materiel;
+        const Shared<MeshSingle>& meshSingle = firstProxy.mesh;
 
-        Ref<Shader>	shader = materiel->GetShaderForDraw(drawResources.layoutOutPut, lodLevel);
+        Shared<Shader>	shader = materiel->GetShaderForDraw(drawResources.layoutOutPut, lodLevel);
         int	renderMode = materiel->GetRenderMode(drawResources.layoutOutPut, lodLevel);
 
-        Ref<UniformBuffer> materielUniform = materiel->GetMaterielUniformBuffer();
-        Ref<Texture> texture = materiel->GetAlbedoTextures();
+        Shared<UniformBuffer> materielUniform = materiel->GetMaterielUniformBuffer();
+        Shared<Texture> texture = materiel->GetAlbedoTextures();
         Batch3DKey batchHandle = Batch3DKey(materiel, meshSingle, drawResources.layoutOutPut, lodLevel);
 
         BatchVAO& storeSubmiteVAO = m_BatchManager.GetBatchVAO(batchHandle);
@@ -520,7 +520,7 @@ namespace Rynex {
 
         RY_CORE_ASSERT(0 < drawElement.m_InstancesCount);
 
-        const Ref<VertexArray>& vao = batchVAO.vertexArray;
+        const Shared<VertexArray>& vao = batchVAO.vertexArray;
         ShaderDrawResource drawListRef = CreateShaderDrawResource();
 
 
@@ -556,10 +556,10 @@ namespace Rynex {
     
 
 
-    void StaticeRenderProxys::SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel)
+    void StaticeRenderProxys::SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Shared<MeshSingle>& meshSingle, int lodLevel)
     {
-        Ref<VertexArray>& vertexArray = batchedRenderObjectVAO.vertexArray;       
-        Ref<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
+        Shared<VertexArray>& vertexArray = batchedRenderObjectVAO.vertexArray;
+        Shared<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
 
         uint32_t instance = batchedRenderObjectVAO.currentIndex;
         uint32_t byteSize = instance * sizeof(Batch::Render3DMeshObject);
@@ -585,13 +585,13 @@ namespace Rynex {
 
     }
 
-    void StaticeRenderProxys::CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel)
+    void StaticeRenderProxys::CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Shared<MeshSingle>& meshSingle, int lodLevel)
     {
         constexpr uint32_t instanceIndex = 1u;
         constexpr bool aktive = true;
 
-        Ref<VertexArray>& vertexArrayObject = batchedRenderObjectVAO.vertexArray;
-        Ref<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
+        Shared<VertexArray>& vertexArrayObject = batchedRenderObjectVAO.vertexArray;
+        Shared<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
 
         uint32_t instance = batchedRenderObjectVAO.currentIndex;
         uint32_t byteSize = instance * sizeof(Batch::Render3DMeshObject);
@@ -607,11 +607,11 @@ namespace Rynex {
 
         instanceObjectVAB = VertexBuffer::Create(batchDataPtr, byteSize, BufferFlag::None, layout);
 
-        const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-        const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-        const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+        const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+        const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+        const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 
-        const Ref<IndexBuffer>& geometryIAB = meshSingle->GetShadeIndexBuffer( /* lodLevel */);
+        const Shared<IndexBuffer>& geometryIAB = meshSingle->GetShadeIndexBuffer( /* lodLevel */);
 
         vertexArrayObject->ClearVertexBuffers();
 
@@ -629,7 +629,7 @@ namespace Rynex {
         uint32_t byteSize = instance * sizeof(Batch::Render3DMeshObject);
         Batch::Render3DMeshObject* batchDataPtr = batchedRenderObjectVAO.renderObjectVec.data();
 
-        Ref<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
+        Shared<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
         instanceObjectVAB->ResizeBuffer(batchDataPtr, byteSize);
     }
 
@@ -642,7 +642,7 @@ namespace Rynex {
         uint32_t byteSize = instance * sizeof(Batch::Render3DMeshObject);
         Batch::Render3DMeshObject* batchDataPtr = batchedRenderObjectVAO.renderObjectVec.data();
 
-        Ref<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
+        Shared<VertexBuffer>& instanceObjectVAB = batchedRenderObjectVAO.instanceObjectBuffer;
         instanceObjectVAB->SetData(batchDataPtr, byteSize);
     }
 

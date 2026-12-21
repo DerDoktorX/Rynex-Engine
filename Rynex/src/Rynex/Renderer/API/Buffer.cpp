@@ -9,71 +9,71 @@
 namespace Rynex {
 
 
-	Ref<VertexBuffer> VertexBuffer::Create(uint32_t byteSize)
+	Shared<VertexBuffer> VertexBuffer::Create(uint32_t byteSize)
 	{
 		
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLVertexBuffer>(byteSize);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLVertexBuffer>(byteSize);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<VertexBuffer> VertexBuffer::Create(const void* vextices, uint32_t byteSize)
+	Shared<VertexBuffer> VertexBuffer::Create(const void* vextices, uint32_t byteSize)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLVertexBuffer>(vextices, byteSize);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLVertexBuffer>(vextices, byteSize);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
 
-	Ref<VertexBuffer> VertexBuffer::Create(const void* vertices, uint32_t byteSize, BufferFlagGPU flag)
+	Shared<VertexBuffer> VertexBuffer::Create(const void* vertices, uint32_t byteSize, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLVertexBuffer>(vertices, byteSize, flag);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLVertexBuffer>(vertices, byteSize, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<VertexBuffer> VertexBuffer::Create(const void* vertices, uint32_t byteSize, BufferFlagGPU flag, const BufferLayout& layout)
+	Shared<VertexBuffer> VertexBuffer::Create(const void* vertices, uint32_t byteSize, BufferFlagGPU flag, const BufferLayout& layout)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLVertexBuffer>(vertices, byteSize, flag, layout);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLVertexBuffer>(vertices, byteSize, flag, layout);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-    Ref<VertexBuffer> VertexBuffer::Create(Span<const Byte> data, BufferFlagGPU flag, const BufferLayout& layout)
+    Shared<VertexBuffer> VertexBuffer::Create(Span<const Byte> data, BufferFlagGPU flag, const BufferLayout& layout)
 	{
 
 	    switch (Renderer::GetAPI())
 	    {
 	    case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-	    case RendererAPI::API::OpenGL: return CreateRef<OpenGLVertexBuffer>(data.data(), data.size(), flag, layout);
+	    case RendererAPI::API::OpenGL: return CreateShared<OpenGLVertexBuffer>(data.data(), data.size(), flag, layout);
 	    }
 	    RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 	    return nullptr;
 	}
 
-	Ref<VertexBuffer> VertexBuffer::CreateAsync(std::vector<unsigned char>&& data, uint32_t byteSize, BufferFlagGPU flag, const BufferLayout& layout)
+	Shared<VertexBuffer> VertexBuffer::CreateAsync(std::vector<unsigned char>&& data, uint32_t byteSize, BufferFlagGPU flag, const BufferLayout& layout)
 	{
 
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLVertexBuffer>(std::move(data), byteSize, flag, layout);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLVertexBuffer>(std::move(data), byteSize, flag, layout);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
@@ -81,9 +81,9 @@ namespace Rynex {
 
 
 
-	Ref<VertexBuffer> VertexBuffer::Default()
+	Shared<VertexBuffer> VertexBuffer::Default()
 	{
-		static Ref<VertexBuffer> DefaultVertexBuffer;
+		static Shared<VertexBuffer> DefaultVertexBuffer;
 		if (!DefaultVertexBuffer)
 		{
 			float vertecies[] = {
@@ -102,68 +102,68 @@ namespace Rynex {
 		return DefaultVertexBuffer;
 	}
 
-	Ref<IndexBuffer> IndexBuffer::Create(const uint32_t* indices, uint32_t count, BufferFlagGPU flag)
+	Shared<IndexBuffer> IndexBuffer::Create(const uint32_t* indices, uint32_t count, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLIndexBuffer>(indices, count, flag);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLIndexBuffer>(indices, count, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<IndexBuffer> IndexBuffer::Create(const uint16_t* indices, uint32_t count, BufferFlagGPU flag)
+	Shared<IndexBuffer> IndexBuffer::Create(const uint16_t* indices, uint32_t count, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLIndexBuffer>(indices, count, flag);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLIndexBuffer>(indices, count, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<IndexBuffer> IndexBuffer::CreateAsync(std::vector<uint32_t>&& data, uint32_t size, BufferFlagGPU flag)
+	Shared<IndexBuffer> IndexBuffer::CreateAsync(std::vector<uint32_t>&& data, uint32_t size, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLIndexBuffer>(std::move(data), size, flag);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLIndexBuffer>(std::move(data), size, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
 
-	Ref<StorageBuffer> StorageBuffer::Create(const void* data, uint32_t byteSize, BufferType bufferType, BufferFlagGPU flag)
+	Shared<StorageBuffer> StorageBuffer::Create(const void* data, uint32_t byteSize, BufferType bufferType, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!") return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLStorageBuffer>(data, byteSize, bufferType, flag);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLStorageBuffer>(data, byteSize, bufferType, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<StorageBuffer> StorageBuffer::Create(uint32_t byteSize, BufferFlagGPU flag)
+	Shared<StorageBuffer> StorageBuffer::Create(uint32_t byteSize, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!") return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLStorageBuffer>(byteSize, flag);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLStorageBuffer>(byteSize, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<StorageBuffer> StorageBuffer::Create(const void* data, uint32_t byteSize, BufferFlagGPU flag)
+	Shared<StorageBuffer> StorageBuffer::Create(const void* data, uint32_t byteSize, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLStorageBuffer>(data,byteSize, flag);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLStorageBuffer>(data,byteSize, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
@@ -171,72 +171,72 @@ namespace Rynex {
 
 
 
-    Ref<UniformBuffer> UniformBuffer::Create( uint32_t byteSize)
+    Shared<UniformBuffer> UniformBuffer::Create( uint32_t byteSize)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLUniformBuffer>(byteSize);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLUniformBuffer>(byteSize);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<UniformBuffer> UniformBuffer::Create(const void* data, uint32_t byteSize)
+	Shared<UniformBuffer> UniformBuffer::Create(const void* data, uint32_t byteSize)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLUniformBuffer>(data, byteSize);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLUniformBuffer>(data, byteSize);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<UniformBuffer> UniformBuffer::Create(const void* data, uint32_t byteSize, const BufferLayout& layout)
+	Shared<UniformBuffer> UniformBuffer::Create(const void* data, uint32_t byteSize, const BufferLayout& layout)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLUniformBuffer>(data, byteSize, layout);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLUniformBuffer>(data, byteSize, layout);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
 
-	Ref<UniformBuffer> UniformBuffer::Create(const void* data, uint32_t byteSize, const BufferLayout& layout, BufferFlagGPU flag)
+	Shared<UniformBuffer> UniformBuffer::Create(const void* data, uint32_t byteSize, const BufferLayout& layout, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLUniformBuffer>(data, byteSize, layout, flag);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLUniformBuffer>(data, byteSize, layout, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<UniformBuffer> UniformBuffer::CreateAsync(std::vector<unsigned char>&& data, const BufferLayout& layout, BufferFlagGPU flag)
+	Shared<UniformBuffer> UniformBuffer::CreateAsync(std::vector<unsigned char>&& data, const BufferLayout& layout, BufferFlagGPU flag)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLUniformBuffer>(std::move(data), layout, flag);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLUniformBuffer>(std::move(data), layout, flag);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
 
-	Ref<UniformBuffer> UniformBuffer::CreateCopy(const Ref<UniformBuffer>& uniformBuffer)
+	Shared<UniformBuffer> UniformBuffer::CreateCopy(const Shared<UniformBuffer>& uniformBuffer)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!"); return nullptr;
 		case RendererAPI::API::OpenGL: 
 		{
-			Ref<OpenGLUniformBuffer> uniformBufferOpenGL = std::static_pointer_cast<OpenGLUniformBuffer, UniformBuffer>(uniformBuffer);
-			return CreateRef<OpenGLUniformBuffer>(uniformBufferOpenGL);
+			Shared<OpenGLUniformBuffer> uniformBufferOpenGL = std::static_pointer_cast<OpenGLUniformBuffer, UniformBuffer>(uniformBuffer);
+			return CreateShared<OpenGLUniformBuffer>(uniformBufferOpenGL);
 		}
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
@@ -245,52 +245,52 @@ namespace Rynex {
 
 	
 	
-	Ref<IndirectBuffer> IndirectBuffer::Create(const void* data, uint32_t byteSize)
+	Shared<IndirectBuffer> IndirectBuffer::Create(const void* data, uint32_t byteSize)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!") return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLIndirectBuffer>(data, byteSize);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLIndirectBuffer>(data, byteSize);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<IndirectBuffer> IndirectBuffer::Create(const DrawElementsIndirectCommand* data, uint32_t count)
+	Shared<IndirectBuffer> IndirectBuffer::Create(const DrawElementsIndirectCommand* data, uint32_t count)
 	{
 		uint32_t byteSize = count * sizeof(DrawElementsIndirectCommand);
 		const void* ptr = reinterpret_cast<const void*>(data);
 		return Create(ptr, byteSize);
 	}
 
-	Ref<IndirectBuffer> IndirectBuffer::Create(uint32_t byteSize)
+	Shared<IndirectBuffer> IndirectBuffer::Create(uint32_t byteSize)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!") return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLIndirectBuffer>(byteSize);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLIndirectBuffer>(byteSize);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<IndirectBuffer> IndirectBuffer::Create(const void* data, uint32_t byteSize, const BufferLayout& layout)
+	Shared<IndirectBuffer> IndirectBuffer::Create(const void* data, uint32_t byteSize, const BufferLayout& layout)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!") return nullptr;
-		case RendererAPI::API::OpenGL: return CreateRef<OpenGLIndirectBuffer>(data, byteSize, layout);
+		case RendererAPI::API::OpenGL: return CreateShared<OpenGLIndirectBuffer>(data, byteSize, layout);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<IndirectBuffer> IndirectBuffer::Create(uint32_t byteSize, const BufferLayout& layout)
+	Shared<IndirectBuffer> IndirectBuffer::Create(uint32_t byteSize, const BufferLayout& layout)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None: RY_CORE_ASSERT(false, "RendererAPI::None is not supported!") return nullptr;
-		case RendererAPI::API::OpenGL: return  CreateRef<OpenGLIndirectBuffer>(byteSize, layout);
+		case RendererAPI::API::OpenGL: return  CreateShared<OpenGLIndirectBuffer>(byteSize, layout);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;

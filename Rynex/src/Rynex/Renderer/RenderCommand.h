@@ -91,72 +91,72 @@ namespace Rynex {
 			s_RendererAPI->ClearDepth();
 		};
 
-		inline static void DrawIndexedMesh(const Ref<VertexArray>& vertexArray, uint32_t indexcount = 0)
+		inline static void DrawIndexedMesh(const Shared<VertexArray>& vertexArray, uint32_t indexcount = 0)
 		{
 			s_RendererAPI->DrawIndexedMesh(vertexArray, indexcount);
 		};
 		
-		inline static void DrawIndexedMeshInstecing(uint32_t instecing, const Ref<VertexArray>& vertexArray, uint32_t indexcount = 0)
+		inline static void DrawIndexedMeshInstecing(uint32_t instecing, const Shared<VertexArray>& vertexArray, uint32_t indexcount = 0)
 		{
 			s_RendererAPI->DrawIndexedMeshInstancing(instecing, vertexArray, indexcount);
 		};
 
 
-		inline static void DrawMultyMeshIndriect(const Ref<VertexArray>& vertexArray, uint32_t drawCount, void* indirectData, uint32_t indirectStrideSize)
+		inline static void DrawMultyMeshIndriect(const Shared<VertexArray>& vertexArray, uint32_t drawCount, void* indirectData, uint32_t indirectStrideSize)
 		{
 			s_RendererAPI->DrawMultyMeshIndirect(vertexArray, drawCount, indirectData, indirectStrideSize);
 		};
 
 		template<typename T>
-		inline static void DrawMultyMeshIndriect(const Ref<VertexArray>& vertexArray, uint32_t drawCount, T* indirectData)
+		inline static void DrawMultyMeshIndriect(const Shared<VertexArray>& vertexArray, uint32_t drawCount, T* indirectData)
 		{
 			s_RendererAPI->DrawMultyMeshIndirect(vertexArray, drawCount, indirectData, sizeof(T));
 		}
 
-		inline static void DrawMultyMeshIndriect(const Ref<VertexArray>& vertexArray, uint32_t drawCount, uint32_t indirectStrideSize)
+		inline static void DrawMultyMeshIndriect(const Shared<VertexArray>& vertexArray, uint32_t drawCount, uint32_t indirectStrideSize)
 		{
 			s_RendererAPI->DrawMultyMeshIndirect(vertexArray, drawCount, indirectStrideSize);
 		};
 
-		inline static void DrawMultyMeshIndriect(const Ref<VertexArray>& vertexArray, const Ref<IndirectBuffer>& indriectBuffer, uint32_t drawCount)
+		inline static void DrawMultyMeshIndriect(const Shared<VertexArray>& vertexArray, const Shared<IndirectBuffer>& indriectBuffer, uint32_t drawCount)
 		{
 			s_RendererAPI->DrawMultyMeshIndirect(vertexArray, indriectBuffer, drawCount);
 		};
 
-		inline static void DrawMultyMeshIndriect(const Ref<VertexArray>& vertexArray, const Ref<IndirectBuffer>& indriectBuffer)
+		inline static void DrawMultyMeshIndriect(const Shared<VertexArray>& vertexArray, const Shared<IndirectBuffer>& indriectBuffer)
 		{
 			s_RendererAPI->DrawMultyMeshIndirect(vertexArray, indriectBuffer);
 		};
 
-		inline static void DrawElement(const Ref<VertexArray>& vertexArray, const Mesh::PerDrawObject& drawObject)
+		inline static void DrawElement(const Shared<VertexArray>& vertexArray, const Mesh::PerDrawObject& drawObject)
 		{
 			s_RendererAPI->DrawElement(vertexArray, drawObject);
 		};
 
 		
 
-		inline static void DrawStripsMesh(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0)
+		inline static void DrawStripsMesh(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0)
 		{
 			s_RendererAPI->DrawStripsMesh(vertexArray, indexCount);
 		};
 
-		inline static void DrawIndexedLine(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0)
+		inline static void DrawIndexedLine(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0)
 		{
 			s_RendererAPI->DrawIndexedLine(vertexArray, indexCount);
 		};
 
 
-		inline static void DrawIndexedLineLoop(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0)
+		inline static void DrawIndexedLineLoop(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0)
 		{
 			s_RendererAPI->DrawIndexedLineLoop(vertexArray, indexCount);
 		};
 
-		inline static void DrawIndexedPoints(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0)
+		inline static void DrawIndexedPoints(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0)
 		{
 			s_RendererAPI->DrawIndexedPoints(vertexArray, indexCount);
 		};
 
-		inline static void DrawPatches(const Ref<VertexArray>& vertexArray, uint32_t indexCount = 0)
+		inline static void DrawPatches(const Shared<VertexArray>& vertexArray, uint32_t indexCount = 0)
 		{
 			s_RendererAPI->DrawPatches(vertexArray, indexCount);
 		};
@@ -178,6 +178,6 @@ namespace Rynex {
 
 
 	private:
-		inline static Ref<RendererAPI> s_RendererAPI = nullptr;
+		inline static Shared<RendererAPI> s_RendererAPI = nullptr;
 	};
 }

@@ -16,7 +16,7 @@
 
 namespace Rynex {
 
-	MaterialSerializer::MaterialSerializer(Ref<Material>& materiel)
+	MaterialSerializer::MaterialSerializer(Shared<Material>& materiel)
 		: m_Materiel(materiel)
 	{
 	}
@@ -58,8 +58,8 @@ namespace Rynex {
 				std::string passName;
 				out << YAML::Key << "Name" << passName;
 
-				Ref<Shader> shader;
-				Ref<RenderPipline> pipline;
+				Shared<Shader> shader;
+				Shared<RenderPipline> pipline;
 
 				Serializer::AssetFormate(out, "Shader", shader->m_Handle);
 				Serializer::AssetFormate(out, "Pipline", pipline->m_Handle);
@@ -87,7 +87,7 @@ namespace Rynex {
 						for (uint8_t i = 0; i < 0; i++)
 						{
 							out << YAML::BeginMap;
-							Ref<Texture> texture;
+							Shared<Texture> texture;
 							std::string textureName;
 							out << YAML::Key << "Name" << textureName;
 							out << YAML::Key << "Index" << i;

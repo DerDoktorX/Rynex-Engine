@@ -34,7 +34,7 @@ namespace Rynex {
 	{
 	}
 
-	MeshStatic::MeshStatic(const Ref<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas)
+	MeshStatic::MeshStatic(const Shared<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas)
 		: m_SingleObjectDataVec(singleMeshDatas)
 		, m_VertexBufferSlotArrayVec(source->GetVertexBufferVecConst())
 		, m_ShadeIABvec(source->GetShadeIndexBufferVecConst())
@@ -45,7 +45,7 @@ namespace Rynex {
 		Generator();
 	}
 
-	MeshStatic::MeshStatic(const Ref<MeshSource>& source)
+	MeshStatic::MeshStatic(const Shared<MeshSource>& source)
 		: m_SingleObjectDataVec()
 		, m_VertexBufferSlotArrayVec(source->GetVertexBufferVecConst())
 		, m_ShadeIABvec(source->GetShadeIndexBufferVecConst())
@@ -62,7 +62,7 @@ namespace Rynex {
 		Cear();
 	}
 
-	void MeshStatic::GenarteBuffer(Ref<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& globleMat) const
+	void MeshStatic::GenarteBuffer(Shared<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& globleMat) const
 	{
 		globleChildrenMat.reserve(m_SingleObjectDataVec.size());
 		for (const SingleObjectMeshData& meshSingle : m_SingleObjectDataVec)
@@ -101,7 +101,7 @@ namespace Rynex {
 	{
 	}
 
-	void MeshStatic::AddMeshMateriels(std::vector<Ref<Material>>& materiels, const std::vector<uint32_t>& MeshIndicices) const
+	void MeshStatic::AddMeshMateriels(std::vector<Shared<Material>>& materiels, const std::vector<uint32_t>& MeshIndicices) const
 	{
 	}
 
@@ -121,21 +121,21 @@ namespace Rynex {
 
 	void MeshStatic::SetupDepthVAA()
 	{
-		Ref<MeshSource> source = m_Source.lock();
+		Shared<MeshSource> source = m_Source.lock();
 		RY_CORE_ASSERT(source != nullptr);
 		m_DepthIABvec = source->GetDepthIndexBufferVecConst();
 	}
 
 	void MeshStatic::SetupShadeVAA()
 	{
-		Ref<MeshSource> source = m_Source.lock();
+		Shared<MeshSource> source = m_Source.lock();
 		RY_CORE_ASSERT(source != nullptr);
 		m_ShadeIABvec = source->GetShadeIndexBufferVecConst();
 	}
 
 	void MeshStatic::SetDefaultMateriel(SingleObjectMeshData& singleMeshData, MapVector<UUID, MaterielShaderData>& defaultMaterielMap)
 	{
-		const Ref<Material>& materiel = singleMeshData.m_Material;
+		const Shared<Material>& materiel = singleMeshData.m_Material;
 		singleMeshData.LocaleIndexMateriel = Material::SetupMaterielObjectMapVector<UUID, MaterielShaderData>(materiel, defaultMaterielMap, m_BindlesAlbedoTextureArray);
 	}
 
@@ -218,7 +218,7 @@ namespace Rynex {
 #endif
 	}
 
-	void MeshStatic::Create(const Ref<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas)
+	void MeshStatic::Create(const Shared<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas)
 	{
 		m_SingleObjectDataVec = singleMeshDatas;
 		m_VertexBufferSlotArrayVec = source->GetVertexBufferVecConst();
@@ -247,7 +247,7 @@ namespace Rynex {
 
 	void MeshStatic::GenarteMeshDataVec()
 	{
-		Ref<MeshSource> source = m_Source.lock();
+		Shared<MeshSource> source = m_Source.lock();
 		RY_CORE_ASSERT(source != nullptr);
 
 		glm::mat4 matrix = glm::mat4(1.0f);
@@ -257,15 +257,15 @@ namespace Rynex {
 
 	void MeshStatic::GenartaSingleMeshVecItrativ(const MeshSource::EntityNodes& sourceNodes, const glm::mat4& parentMatrix)
 	{
-		Ref<MeshSource> source = m_Source.lock();
+		Shared<MeshSource> source = m_Source.lock();
 		RY_CORE_ASSERT(source != nullptr);
 
 		const std::vector<MeshSource::EntityNodes>& childrens = sourceNodes.m_Childrens;
 		glm::mat4 globleMatrix = parentMatrix * sourceNodes.m_Matrics;
 		const std::string& nameNode = sourceNodes.m_NodeName;
 		const std::vector<MeshSource::SourceMesh>& sourceMeshesVec = source->GetMeshSourcesConst();
-		const std::vector<Ref<MeshSingle>>& singleMeshVec = source->GetMeshSingleVecConst();
-		const std::vector<Ref<Material>>& materielVec = source->GetMaterialsVecConst();
+		const std::vector<Shared<MeshSingle>>& singleMeshVec = source->GetMeshSingleVecConst();
+		const std::vector<Shared<Material>>& materielVec = source->GetMaterialsVecConst();
 
 
 		for (const uint32_t& meshIndex : sourceNodes.m_ObjectMeshIndexVec)
@@ -275,8 +275,8 @@ namespace Rynex {
 			uint32_t meshDataIndex = meshSource.m_MeshDataIndex;
 			RY_CORE_ASSERT(meshIndex == meshSource.m_MeshIndex, "Index Are not expected equal!");
 
-			const Ref<Material>& materiel = materielVec.at(indexMateriel);
-			const Ref<MeshSingle>& meshSingle = singleMeshVec.at(meshDataIndex);
+			const Shared<Material>& materiel = materielVec.at(indexMateriel);
+			const Shared<MeshSingle>& meshSingle = singleMeshVec.at(meshDataIndex);
 			m_SingleObjectDataVec.emplace_back(meshSingle, materiel, globleMatrix, nameNode, meshDataIndex, indexMateriel);
 		}
 		for (const MeshSource::EntityNodes& node : childrens)
@@ -294,11 +294,11 @@ namespace Rynex {
 	template<>
 	void MeshStatic::SetMeshData<UUID, MaterielShaderData>(const SingleObjectMeshData& singleMeshData, MapVector<UUID, MaterielShaderData>& defaultMaterielMap)
 	{
-		const Ref<Material>& materiel = singleMeshData.m_Material;
+		const Shared<Material>& materiel = singleMeshData.m_Material;
 		Material::SetupMaterielObjectMapVector<UUID, MaterielShaderData>(materiel, defaultMaterielMap, m_BindlesAlbedoTextureArray);
 	}
 
-	void MeshStatic::UpdateBuffer(Ref<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& globleMat) const
+	void MeshStatic::UpdateBuffer(Shared<StorageBuffer>& buffer, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& globleMat) const
 	{
 		globleChildrenMat.clear();
 		for (const SingleObjectMeshData& meshSingle : m_SingleObjectDataVec)

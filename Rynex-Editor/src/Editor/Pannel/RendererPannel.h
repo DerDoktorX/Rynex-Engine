@@ -72,8 +72,8 @@ namespace Rynex {
 		std::vector<Timers> m_Timers;
 
 		EditorLayer* m_EditorLayer = nullptr;
-		Ref<Framebuffer> m_MainFrameB = nullptr;
-		Ref<PlatformTimer> m_FrameTimer;
+		Shared<Framebuffer> m_MainFrameB = nullptr;
+		Shared<PlatformTimer> m_FrameTimer;
 
 		TimeStep m_CurentTS;
 		TimeStep m_HigestTS[2];

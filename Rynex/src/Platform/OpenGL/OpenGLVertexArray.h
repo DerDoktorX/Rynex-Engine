@@ -17,18 +17,18 @@ namespace Rynex{
 		virtual void SetPrimitive(Primitive primitv) override;
 		virtual Primitive GetPrimitive() override;
 		virtual void ClearVertexBuffers() override;
-		virtual void AddVertexBuffer(const Ref<VertexBuffer>& vertexBuffer) override;
-		virtual void AddVertexBuffer(const Ref<VertexBuffer>& vertexBuffer, const BufferLayout& layout)override;
-		virtual void SetIndexBuffer(const Ref<IndexBuffer>& indexBuffer) override;
-		virtual void SetVertexBufferNew(const Ref<VertexBuffer>& vertexBuffer) override;
+		virtual void AddVertexBuffer(const Shared<VertexBuffer>& vertexBuffer) override;
+		virtual void AddVertexBuffer(const Shared<VertexBuffer>& vertexBuffer, const BufferLayout& layout)override;
+		virtual void SetIndexBuffer(const Shared<IndexBuffer>& indexBuffer) override;
+		virtual void SetVertexBufferNew(const Shared<VertexBuffer>& vertexBuffer) override;
 		virtual uint32_t GetVertexBuffersCount()const override;
-		virtual const Ref<IndexBuffer>& GetIndexBuffer() const override;
+		virtual const Shared<IndexBuffer>& GetIndexBuffer() const override;
 		
 		virtual uint32_t GetRenderID() const override { return m_RendererID; }
 		virtual void SetBoxAABB(BufferElement postionElement) override;
 		virtual const BoundingVolume GetBoxAABB() const override { return m_Box; }
 #if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		virtual const std::vector<Ref<VertexBuffer>>& GetVertexBuffers() const override { return m_VertexBuffers; }
+		virtual const std::vector<Shared<VertexBuffer>>& GetVertexBuffers() const override { return m_VertexBuffers; }
 #else
 		virtual const std::vector<VertexArray::VertexElements>& GetVertexBuffers() const override { return m_VertexElements; }
 #endif
@@ -49,14 +49,14 @@ namespace Rynex{
 		void OnChildeDestroy(OpenGLIndexBuffer* vertexBufferPtr);
 
 	private:
-		void AddVertexBufferToList(const Ref<VertexBuffer>& vb, const BufferLayout& layout);
+		void AddVertexBufferToList(const Shared<VertexBuffer>& vb, const BufferLayout& layout);
 		void CreateID();
 		void DestroyID();
 		void Invalidate();
 
-		static bool IsLayouteEqual(const BufferLayout& layout, const Ref<OpenGLVertexBuffer>& vertexBufferOpenGL);
-		bool SetupVertexBuffersToVAO(uint32_t bindIndex, const BufferLayout& layout, const Ref<OpenGLVertexBuffer>& vertexBufferOpenGL);
-		void SetupVertexBuffersToLayoutVAO(uint32_t bindIndex, uint32_t& offsetEllment, const BufferLayout& layout, const Ref<OpenGLVertexBuffer>& vertexBufferOpenGL);
+		static bool IsLayouteEqual(const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL);
+		bool SetupVertexBuffersToVAO(uint32_t bindIndex, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL);
+		void SetupVertexBuffersToLayoutVAO(uint32_t bindIndex, uint32_t& offsetEllment, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL);
 		uint32_t AddFloatBufferEllementToVAO(uint32_t& indexElemment, uint32_t bindIndex, const BufferElement& element, uint32_t ellementReserverdComponts);
 		uint32_t AddIntBufferEllementToVAO(uint32_t& indexElemment, uint32_t bindIndex, const BufferElement& element, uint32_t ellementReserverdComponts);
 		uint32_t AddUintBufferEllementToVAO(uint32_t& indexElemment, uint32_t bindIndex, const BufferElement& element, uint32_t ellementReserverdComponts);
@@ -67,11 +67,11 @@ namespace Rynex{
 	private:
 		uint32_t m_RendererID = 0;
 #if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		std::vector<Ref<VertexBuffer>> m_VertexBuffers;
+		std::vector<Shared<VertexBuffer>> m_VertexBuffers;
 #endif
 		std::vector<VertexElements> m_VertexElements;
 		
-		Ref<IndexBuffer> m_IndexBuffer;
+		Shared<IndexBuffer> m_IndexBuffer;
 		Primitive m_Primitv = Primitive::None;
 		BoundingVolume m_Box;
 		uint32_t m_RenderResterRiezer = 0;

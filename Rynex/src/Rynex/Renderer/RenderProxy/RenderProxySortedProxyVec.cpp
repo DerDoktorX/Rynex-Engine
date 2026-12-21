@@ -375,8 +375,8 @@ namespace Rynex {
                 {
                     RenderProxy& proxy = AtSortedProxy(i);
                     constexpr int levelLOD = 0;
-                    const Ref<Material>& materiel = proxy.GetMaterial();
-                    const Ref<MeshSingle>& mesh = proxy.GetMesh();
+                    const Shared<Material>& materiel = proxy.GetMaterial();
+                    const Shared<MeshSingle>& mesh = proxy.GetMesh();
                     DrawSpecification::BatchConfig darwSpec = materiel->GetDrawSpecification(renderTargetLayout, levelLOD);
                     curentBatch3DKey = Batch3DKey(materiel, mesh, renderTargetLayout, levelLOD);
 
@@ -392,8 +392,8 @@ namespace Rynex {
 
                         {
                             constexpr int levelLOD = 0;
-                            const Ref<Material>& materiel = proxy.GetMaterial();
-                            const Ref<MeshSingle>& mesh = proxy.GetMesh();
+                            const Shared<Material>& materiel = proxy.GetMaterial();
+                            const Shared<MeshSingle>& mesh = proxy.GetMesh();
                             DrawSpecification::BatchConfig drawSpec = materiel->GetDrawSpecification(renderTargetLayout, levelLOD);
                             proxyBatch3DKey = Batch3DKey(materiel, mesh, renderTargetLayout, levelLOD);
                         }
@@ -411,8 +411,8 @@ namespace Rynex {
                         RenderProxy& nextProxy = AtSortedProxy(i);
 
                         constexpr int levelLOD = 0;
-                        const Ref<Material>& materiel = nextProxy.GetMaterial();
-                        const Ref<MeshSingle>& mesh = nextProxy.GetMesh();
+                        const Shared<Material>& materiel = nextProxy.GetMaterial();
+                        const Shared<MeshSingle>& mesh = nextProxy.GetMesh();
                         DrawSpecification::BatchConfig drawSpec = materiel->GetDrawSpecification(renderTargetLayout, levelLOD);
                         proxyBatch3DKey = Batch3DKey(materiel, mesh, renderTargetLayout, levelLOD);
                     }

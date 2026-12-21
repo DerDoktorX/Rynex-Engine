@@ -13,13 +13,13 @@ void TestDrawListImpl::SetUp()
     TestApplicationSystem::SetUp();
     constexpr size_t byteSize = 1E9; // 1 gigabyte = 1 * 10^9
 
-    m_Cache = Rynex::CreateRef<Rynex::CachedBufferRegister>();
+    m_Cache = Rynex::CreateShared<Rynex::CachedBufferRegister>();
     m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(byteSize);
     m_Cache->SetFrame(0);
 
     Rynex::FileSystem::Path pathMesh("Engine-Resources/Editor-Assets/Models/Cube2.rystmesh");
     m_MeshStatic = Rynex::AssetManager::GetAsset<Rynex::MeshStatic>(pathMesh);
-    m_DrawList = Rynex::CreateRef<DrawListType>();
+    m_DrawList = Rynex::CreateShared<DrawListType>();
 }
 
 void TestDrawListImpl::TearDown()
@@ -30,28 +30,28 @@ void TestDrawListImpl::TearDown()
     TestApplicationSystem::TearDown();
 }
 
-Rynex::Ref<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingle(const uint32_t meshIndex) const
+Rynex::Shared<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingle(const uint32_t meshIndex) const
 {
     return GetMeshSingleFromMeshStatic(m_MeshStatic, meshIndex);
 }
 
-Rynex::Ref<Rynex::Material> TestDrawListImpl::GetMaterialSingle(const uint32_t meshIndex) const
+Rynex::Shared<Rynex::Material> TestDrawListImpl::GetMaterialSingle(const uint32_t meshIndex) const
 {
     return GetMaterialFromMeshStatic(m_MeshStatic, meshIndex);
 }
 
-Rynex::Ref<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingleFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
+Rynex::Shared<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingleFromMeshStatic(const Rynex::Shared<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
 {
     const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = meshStatic->GetSingleObjectData(indexMeshSingle);
-    const Rynex::Ref<Rynex::MeshSingle>& meshSingle = singleObjectMeshData.m_MeshSingle;
+    const Rynex::Shared<Rynex::MeshSingle>& meshSingle = singleObjectMeshData.m_MeshSingle;
     EXPECT_NE(nullptr, meshSingle);
     return meshSingle;
 }
 
-Rynex::Ref<Rynex::Material> TestDrawListImpl::GetMaterialFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
+Rynex::Shared<Rynex::Material> TestDrawListImpl::GetMaterialFromMeshStatic(const Rynex::Shared<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
 {
     const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = meshStatic->GetSingleObjectData(indexMeshSingle);
-    const Rynex::Ref<Rynex::Material>& materiel = singleObjectMeshData.m_Material;
+    const Rynex::Shared<Rynex::Material>& materiel = singleObjectMeshData.m_Material;
     EXPECT_NE(nullptr, materiel);
     return materiel;
 }
@@ -96,14 +96,14 @@ TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand()
         }
     };
 
-    Rynex::Ref<Rynex::UniformBuffer> uniformBuffer = Rynex::UniformBuffer::Create(
+    Rynex::Shared<Rynex::UniformBuffer> uniformBuffer = Rynex::UniformBuffer::Create(
         &packege,
         sizeof(packege),
         layout,
         Rynex::BufferFlag::BufferFlagBit::Dynamic
     );
     const Rynex::FileSystem::Path shaderPath{ "Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl", Rynex::FileSystem::Path::Origin::Engine};
-    const Rynex::Ref<Rynex::Shader> instanceShaderShade = Rynex::AssetManager::GetAsset<Rynex::Shader>(shaderPath);
+    const Rynex::Shared<Rynex::Shader> instanceShaderShade = Rynex::AssetManager::GetAsset<Rynex::Shader>(shaderPath);
 
     DrawCommandSourceType source{
         uniformBuffer,
@@ -112,7 +112,7 @@ TestDrawListImpl::DrawCommandSourceType TestDrawListImpl::GetSourceDrawCommand()
     return source;
 }
 
-Rynex::Ref<Rynex::VertexBuffer> TestDrawListImpl::GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource)
+Rynex::Shared<Rynex::VertexBuffer> TestDrawListImpl::GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource)
 {
     const std::vector<Rynex::VertexArray::VertexElements>& vertexElementVec = shaderDrawResource.m_VAO->GetVertexBuffers();
     constexpr uint32_t instanceBufferSlot = 3;
@@ -135,7 +135,7 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
 
 
 
-void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, const uint32_t instanceCount, const Rynex::Ref<Rynex::MeshSingle>& meshSingle, const Rynex::Ref<Rynex::Material>& material)
+void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, const uint32_t instanceCount, const Rynex::Shared<Rynex::MeshSingle>& meshSingle, const Rynex::Shared<Rynex::Material>& material)
 {
     EXPECT_FALSE(shaderDrawResource.IsEmpty());
     EXPECT_FALSE(shaderDrawResource.m_DrawElement.IsEmpty());
@@ -147,16 +147,16 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
 
     for (uint32_t i = 0; i < 3; i++)
     {
-        const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferGeometryMeshSingle = meshSingle->GetVertexAttributeBuffer(i);
-        const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferGeometryShaderDrawResource = vertexElementVec.at(i).m_Buffer;
+        const Rynex::Shared<Rynex::VertexBuffer>& vertexBufferGeometryMeshSingle = meshSingle->GetVertexAttributeBuffer(i);
+        const Rynex::Shared<Rynex::VertexBuffer>& vertexBufferGeometryShaderDrawResource = vertexElementVec.at(i).m_Buffer;
         EXPECT_EQ(vertexBufferGeometryShaderDrawResource, vertexBufferGeometryMeshSingle);
     }
 
 
     EXPECT_EQ(0, shaderDrawResource.m_DrawElement.m_BaseVertex);
 
-    const Rynex::Ref<Rynex::IndexBuffer>& indexBufferGeometryShaderDrawResource = shaderDrawResource.m_VAO->GetIndexBuffer();
-    const Rynex::Ref<Rynex::IndexBuffer>& indexBufferGeometryMeshSingle = meshSingle->GetShadeIndexBuffer();
+    const Rynex::Shared<Rynex::IndexBuffer>& indexBufferGeometryShaderDrawResource = shaderDrawResource.m_VAO->GetIndexBuffer();
+    const Rynex::Shared<Rynex::IndexBuffer>& indexBufferGeometryMeshSingle = meshSingle->GetShadeIndexBuffer();
     const uint32_t indexBufferGeometryShaderDrawResourceCount = indexBufferGeometryShaderDrawResource->GetCount();
     EXPECT_EQ(indexBufferGeometryShaderDrawResource, indexBufferGeometryMeshSingle);
     EXPECT_EQ(indexBufferGeometryShaderDrawResourceCount, shaderDrawResource.m_DrawElement.m_IndexCount);
@@ -164,7 +164,7 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
 
     const Rynex::VertexArray::VertexElements& vertexElementsInstanceShaderDrawResource = vertexElementVec.at(3);
     const Rynex::BufferLayout& layoutInstanceShaderDrawResource = vertexElementsInstanceShaderDrawResource.m_UseLayout;
-    const Rynex::Ref<Rynex::VertexBuffer>& vertexBufferInstanceShaderDrawResource = vertexElementsInstanceShaderDrawResource.m_Buffer;
+    const Rynex::Shared<Rynex::VertexBuffer>& vertexBufferInstanceShaderDrawResource = vertexElementsInstanceShaderDrawResource.m_Buffer;
     const uint32_t stride = layoutInstanceShaderDrawResource.GetStride();
     const uint32_t vertexBufferInstanceByteSize = vertexBufferInstanceShaderDrawResource->GetByteSize();
     const uint32_t vertexBufferInstanceCount = vertexBufferInstanceByteSize /  stride;
@@ -176,8 +176,8 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
     EXPECT_EQ(nullptr, shaderDrawResource.m_DrawBuffer);
     EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(0));
 
-    const Rynex::Ref<Rynex::UniformBuffer>& uniformBufferMateriel = material->GetMaterielUniformBuffer();
-    const Rynex::Ref<Rynex::Texture>& textureMateriel = material->GetAlbedoTextures();
+    const Rynex::Shared<Rynex::UniformBuffer>& uniformBufferMateriel = material->GetMaterielUniformBuffer();
+    const Rynex::Shared<Rynex::Texture>& textureMateriel = material->GetAlbedoTextures();
     EXPECT_EQ(textureMateriel, shaderDrawResource.GetBindTextureAtAs<Rynex::Texture>(0));
     EXPECT_EQ(uniformBufferMateriel, shaderDrawResource.GetBindUniformAt(2));
 
@@ -187,7 +187,7 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
 
 void TestDrawListImpl::SetupMaterielNoAssert()
 {
-    Rynex::Ref<Rynex::Material> materiel = GetMaterialSingle();
+    Rynex::Shared<Rynex::Material> materiel = GetMaterialSingle();
     EXPECT_NO_ASSERT(
         m_DrawList->SetMateriel(materiel);
     );
@@ -198,7 +198,7 @@ void TestDrawListImpl::SetupMaterielNoAssert()
 
 void TestDrawListImpl::SetupGeometryNoAssert()
 {
-    Rynex::Ref<Rynex::MeshSingle> meshSingle = GetMeshSingle();
+    Rynex::Shared<Rynex::MeshSingle> meshSingle = GetMeshSingle();
     EXPECT_NO_ASSERT(
         m_DrawList->SetGeometry(meshSingle);
     );
@@ -290,16 +290,16 @@ void TestDrawListImpl::CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_
     if (shaderDrawResourceVec.empty())
         return;
 
-    const Rynex::Ref<Rynex::VertexBuffer> instanceVertexBufferCompare = GetInstanceVertexBuffer(shaderDrawResourceVec.front());
+    const Rynex::Shared<Rynex::VertexBuffer> instanceVertexBufferCompare = GetInstanceVertexBuffer(shaderDrawResourceVec.front());
 
     for (Rynex::ShaderDrawResource& shaderDrawResourceA : shaderDrawResourceVec)
     {
-        const Rynex::Ref<Rynex::VertexBuffer> instanceVertexBufferA = GetInstanceVertexBuffer(shaderDrawResourceA);
+        const Rynex::Shared<Rynex::VertexBuffer> instanceVertexBufferA = GetInstanceVertexBuffer(shaderDrawResourceA);
         uint32_t instanceVertexBufferCount = 0;
 
         for (Rynex::ShaderDrawResource& shaderDrawResourceB : shaderDrawResourceVec)
         {
-            const Rynex::Ref<Rynex::VertexBuffer> instanceVertexBufferB = GetInstanceVertexBuffer(shaderDrawResourceB);
+            const Rynex::Shared<Rynex::VertexBuffer> instanceVertexBufferB = GetInstanceVertexBuffer(shaderDrawResourceB);
             if(instanceVertexBufferA == instanceVertexBufferB)
                 instanceVertexBufferCount++;
 
@@ -380,8 +380,8 @@ TEST_F(TestDrawListImpl, AddToListDoubleAndHaflMaxInstances)
         EXPECT_EQ(shaderDrawResourceCount, shaderDrawResourceVec.size());
     );
 
-    const Rynex::Ref<Rynex::MeshSingle>& meshSingle = GetMeshSingle();
-    const Rynex::Ref<Rynex::Material>& materialSingle = GetMaterialSingle();
+    const Rynex::Shared<Rynex::MeshSingle>& meshSingle = GetMeshSingle();
+    const Rynex::Shared<Rynex::Material>& materialSingle = GetMaterialSingle();
 
     CheckShaderDrawResourceFilledNoAssert(shaderDrawResourceVec.at(0), maxInstances, meshSingle, materialSingle);
     CheckShaderDrawResourceFilledNoAssert(shaderDrawResourceVec.at(1), maxInstances, meshSingle, materialSingle);
@@ -531,7 +531,7 @@ TEST_F(TestDrawListImpl, SetubEmptyGeometrySourceData)
        EXPECT_TRUE(m_DrawList->IsEmpty());
     );
     CheckDrawListSlotCountNoAssert(0);
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = nullptr;
+    Rynex::Shared<Rynex::MeshSingle> meshStatic = nullptr;
     EXPECT_ASSERT(
         m_DrawList->SetGeometry(meshStatic);
     );
@@ -543,7 +543,7 @@ TEST_F(TestDrawListImpl, SetubEmptyMaterielSourceData)
        EXPECT_TRUE(m_DrawList->IsEmpty());
     );
     CheckDrawListSlotCountNoAssert(0);
-    Rynex::Ref<Rynex::Material> material = nullptr;
+    Rynex::Shared<Rynex::Material> material = nullptr;
     EXPECT_ASSERT(
         m_DrawList->SetMateriel(material);
     );
@@ -638,7 +638,7 @@ TEST_F(TestDrawListImpl, SetubGeomtrySourceDataTwice)
        EXPECT_TRUE(m_DrawList->IsEmpty());
     );
     CheckDrawListSlotCountNoAssert(0);
-    Rynex::Ref<Rynex::MeshSingle> meshSingle = GetMeshSingle();
+    Rynex::Shared<Rynex::MeshSingle> meshSingle = GetMeshSingle();
     EXPECT_NO_ASSERT(
         m_DrawList->SetGeometry(meshSingle);
     );

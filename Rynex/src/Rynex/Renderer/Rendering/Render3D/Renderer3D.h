@@ -67,47 +67,47 @@ namespace Rynex {
 		static void MeshComponentSetData(const glm::mat4& model, StaticMeshComponent& comp, int entityID);
 
 
-		static void SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererPiplineVec);
-		static void SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererPiplineVec);
-		static void SubmitShadeMeshObjectMain(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline);
-		static void SubmitShadeMeshObjectCurrent(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline);
+		static void SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererPiplineVec);
+		static void SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererPiplineVec);
+		static void SubmitShadeMeshObjectMain(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline);
+		static void SubmitShadeMeshObjectCurrent(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline);
 
-		static void SubmitShapeMeshObjectDirect(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID);
+		static void SubmitShapeMeshObjectDirect(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID);
 
-		static void SubmitShadeMeshStaticObject(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<std::vector<ObjectRenderIndex>>& objectRendererVec);
-		static void SubmitShadeMeshStaticObject(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData2D<ObjectRenderIndex>& objectRendererVec);
-		static void SubmitShadeMeshStaticObjectMain(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererVec);
-		static void SubmitShadeMeshStaticObjectMain(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererVec);
+		static void SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<std::vector<ObjectRenderIndex>>& objectRendererVec);
+		static void SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData2D<ObjectRenderIndex>& objectRendererVec);
+		static void SubmitShadeMeshStaticObjectMain(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererVec);
+		static void SubmitShadeMeshStaticObjectMain(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererVec);
 
-		static void SubmitShadeMeshStaticObject(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<SingleMeshRender>& objectRendererVec);
-		static void SubmitShadeMeshStaticObjectCurrent(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererVec);
-		static void SubmitShadeMeshStaticObjectCurrent(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererVec);
+		static void SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<SingleMeshRender>& objectRendererVec);
+		static void SubmitShadeMeshStaticObjectCurrent(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererVec);
+		static void SubmitShadeMeshStaticObjectCurrent(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererVec);
 
 		static void SubmitShadeDataMeshObjectToPipline();
 		static void SubmitDepthDataMeshObjectToPipline();
 
 
-		static void SubmitShapeMeshStaticObjectDirect(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID);
+		static void SubmitShapeMeshStaticObjectDirect(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID);
 
 
-		static void SubmitMeshObjectToHash(const Ref<MeshSingle>& meshSingle, const Ref<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRenderer);
+		static void SubmitMeshObjectToHash(const Shared<MeshSingle>& meshSingle, const Shared<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRenderer);
 
 		static void SubmitHashMeshesToPipline();
-		static void SubmitMeshObjectToPipline(const Ref<MeshSingle>& meshSingle, const Ref<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRenderer);
+		static void SubmitMeshObjectToPipline(const Shared<MeshSingle>& meshSingle, const Shared<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRenderer);
 
 
-		static Ref<PiplineRenderBase> SubmitMeshObjectToRenderTargetMain(const SingleMeshObject& meshObject, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer);
-		static Ref<PiplineRenderBase> SubmitMeshObjectToRenderTargetCurrent(const SingleMeshObject& meshObject, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer);
-		static Ref<PiplineRenderBase> SubmitMeshObjectToRenderTargetCurrentDirect(const SingleMeshObject& meshObject, const Ref<Shader>& shader, const glm::mat4& model, int entityID);
+		static Shared<PiplineRenderBase> SubmitMeshObjectToRenderTargetMain(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer);
+		static Shared<PiplineRenderBase> SubmitMeshObjectToRenderTargetCurrent(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer);
+		static Shared<PiplineRenderBase> SubmitMeshObjectToRenderTargetCurrentDirect(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID);
 
 
-		static Ref<Texture> GetDefaultCheckerboardTexture();
-		static Ref<Texture> GetErrorTex();
+		static Shared<Texture> GetDefaultCheckerboardTexture();
+		static Shared<Texture> GetErrorTex();
 
 
 		static void FrameFinshed();
 	private:
-		static Ref<Material> GetMaterilNotInFustrem();
-		static Ref<PiplineRenderBase> GetPipline(const Ref<MeshSingle>& meshSingle, const Ref<Material>& materiel);
+		static Shared<Material> GetMaterilNotInFustrem();
+		static Shared<PiplineRenderBase> GetPipline(const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel);
 	};
 }

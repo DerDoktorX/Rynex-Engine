@@ -140,7 +140,7 @@ namespace Rynex {
 		VertexQuadeBatching<IconVertex, 8> Icon;
 		VertexQuadeBatching<IconVertex, 8> IconSingle;
 
-		std::array<Ref<Texture>, 8> IconTexture;
+		std::array<Shared<Texture>, 8> IconTexture;
 		bool Aktiv = false;
 	};
 
@@ -351,7 +351,7 @@ namespace Rynex {
 		s_Storarage2D->IconTexture[IconTexture::DirectionelLigthe] = TextureImporter::LoadTexture(path);
 	    path = "Engine-Resources/Resources/Icons/ViewPort/CameraIcon.png";
 		s_Storarage2D->IconTexture[IconTexture::Camera] = TextureImporter::LoadTexture(path);
-		for (Ref<Texture> tex : s_Storarage2D->IconTexture)
+		for (Shared<Texture> tex : s_Storarage2D->IconTexture)
 		{
 			if (tex)
 			{
@@ -370,7 +370,7 @@ namespace Rynex {
 
 	void Renderer2D::ShutdownEditor()
 	{
-		for (Ref<Texture>& tex : s_Storarage2D->IconTexture)
+		for (Shared<Texture>& tex : s_Storarage2D->IconTexture)
 		{
 			if (nullptr != tex)
 			{
@@ -392,14 +392,14 @@ namespace Rynex {
 
 	void Renderer2D::SubmitSpriteSingle(const glm::mat4& transform, SpriteRendererComponent& src, int entityID)
 	{
-		Ref<Texture> tex = src.m_Texture.lock();
+		Shared<Texture> tex = src.m_Texture.lock();
 		SubmitQuadSingle(transform, tex, entityID);
 		
 	}
 
 	
 
-	void Renderer2D::SubmitQuadSingle(const glm::mat4& transform, const Ref<Texture>& texture, int entityID)
+	void Renderer2D::SubmitQuadSingle(const glm::mat4& transform, const Shared<Texture>& texture, int entityID)
 	{
 		int textureIndex = nullptr == texture ? 0 : s_Storarage2D->QuadesSingle.AddTexture(texture);
 
@@ -416,15 +416,15 @@ namespace Rynex {
 	{
 #ifndef RY_RENERER_DESIGN_CURENT_MAIN
 		RenderTarget& targetMain = Renderer::GetMainRenderTargetRef();
-		const Ref<UniformBuffer>& camerPackedUB = Renderer::GetMainPassViewCamerUniform();
-		const Ref<UniformBuffer>& displayUB = Renderer::GetMainPassViewDisblayUniform();
+		const Shared<UniformBuffer>& camerPackedUB = Renderer::GetMainPassViewCamerUniform();
+		const Shared<UniformBuffer>& displayUB = Renderer::GetMainPassViewDisblayUniform();
 
 
 #else
-		Ref<RenderTarget>& target = Renderer::GetRenderTargetMain();
+		Shared<RenderTarget>& target = Renderer::GetRenderTargetMain();
 		RenderTarget& targetMain = *target;
-		Ref<UniformBuffer>& camerPackedUB = Renderer::GetPackegeCameraUniformMain();
-		Ref<UniformBuffer>& displayUB = Renderer::GetPackegeCameraUniformMain();
+		Shared<UniformBuffer>& camerPackedUB = Renderer::GetPackegeCameraUniformMain();
+		Shared<UniformBuffer>& displayUB = Renderer::GetPackegeCameraUniformMain();
 
 #endif		
 		
@@ -449,7 +449,7 @@ namespace Rynex {
 #if RY_RENDER2D_TEST_BATCHING_SBO_UPDATE
 		if(src.Signel == RenderSignale::NotInit || src.Signel == RenderSignale::UpdateData)
 		{
-			if (Ref<Texture> tex = src.m_Texture.lock())
+			if (Shared<Texture> tex = src.m_Texture.lock())
 				SubmitQuad(transfrom, tex, entityID);
 			else
 				SubmitQuad(transfrom, src.m_Color, entityID);
@@ -461,7 +461,7 @@ namespace Rynex {
 			s_Storarage2D->QuadesT.MoveElementPtr();
 		}
 #else
-		if (Ref<Texture> tex = src.m_Texture.lock())
+		if (Shared<Texture> tex = src.m_Texture.lock())
 			SubmitQuad(transfrom, tex, entityID);
 		else
 			SubmitQuad(transfrom, src.m_Color, entityID);
@@ -511,7 +511,7 @@ namespace Rynex {
 #endif
 	}
 
-	void Renderer2D::SubmitQuad(const glm::mat4& transfrom, const Ref<Texture>& texture, int entityID)
+	void Renderer2D::SubmitQuad(const glm::mat4& transfrom, const Shared<Texture>& texture, int entityID)
 	{
 
 		
@@ -559,7 +559,7 @@ namespace Rynex {
 
 
 
-	void Renderer2D::SubmitRenderDrawListQuad(RenderTarget& target, const Ref<UniformBuffer>& cameraBuffer, const Ref<UniformBuffer>& displayBuffer)
+	void Renderer2D::SubmitRenderDrawListQuad(RenderTarget& target, const Shared<UniformBuffer>& cameraBuffer, const Shared<UniformBuffer>& displayBuffer)
 	{
 
 
@@ -579,7 +579,7 @@ namespace Rynex {
 	void Renderer2D::DrawQuads()
 	{
 
-		const Ref<UniformBuffer>& cameraB = Renderer::GetPackegeCameraUniformMain();
+		const Shared<UniformBuffer>& cameraB = Renderer::GetPackegeCameraUniformMain();
 		
 		uint32_t count = s_Storarage2D->QuadesT.FlushData();
 
@@ -587,7 +587,7 @@ namespace Rynex {
 		{
 			cameraB->Bind(0);
 			s_Storarage2D->QuadesT.Bind("u_Textures", 1u);
-			Ref<VertexArray> vertexArray = s_Storarage2D->QuadesT.GetVertexArray();
+			Shared<VertexArray> vertexArray = s_Storarage2D->QuadesT.GetVertexArray();
 			RenderCommand::DrawIndexedMesh(vertexArray, count);
 			s_Storarage2D->QuadesT.UnBind(1u);
 
@@ -602,12 +602,12 @@ namespace Rynex {
 
 #pragma region Text
 
-	void Renderer2D::SubmitString(const std::string& string, Ref<Font> font, const glm::mat4& transform, const TextParams& textParams, int entityID)
+	void Renderer2D::SubmitString(const std::string& string, Shared<Font> font, const glm::mat4& transform, const TextParams& textParams, int entityID)
 	{
 		const MSDFData* data = font->GetMSDFData();
 		const msdf_atlas::FontGeometry& fontGeometry = data->m_FontGeometry;
 		const msdfgen::FontMetrics& metrics = fontGeometry.getMetrics();
-		Ref<Texture> fontAtlas = font->GetAtlasTexture();
+		Shared<Texture> fontAtlas = font->GetAtlasTexture();
 		int textureIndex = s_Storarage2D->Text.AddTexture(fontAtlas);
 
 		double x = 0.0;
@@ -727,7 +727,7 @@ namespace Rynex {
 		SubmitString(textC.m_TextString, textC.m_FontAsset, transform, { textC.m_Color, textC.m_Kerning, textC.m_LineSpacing }, entityID);
 	}
 
-	void Renderer2D::SubmitRenderDrawListText(RenderTarget& target, const Ref<UniformBuffer>& camerbuffer, const Ref<UniformBuffer>& displaybuffer)
+	void Renderer2D::SubmitRenderDrawListText(RenderTarget& target, const Shared<UniformBuffer>& camerbuffer, const Shared<UniformBuffer>& displaybuffer)
 	{
 
 
@@ -743,8 +743,8 @@ namespace Rynex {
 		
 
 
-		const Ref<UniformBuffer>& camerB = Renderer::GetPackegeCameraUniformMain();
-		Ref<Framebuffer> framebuffer = Renderer::GetFramebufferMain();
+		const Shared<UniformBuffer>& camerB = Renderer::GetPackegeCameraUniformMain();
+		Shared<Framebuffer> framebuffer = Renderer::GetFramebufferMain();
 
 		framebuffer->Bind();
 		camerB->Bind(0);
@@ -752,7 +752,7 @@ namespace Rynex {
 		uint32_t count = s_Storarage2D->Text.Bind("u_Textures");
 		if (count > 0)
 		{
-			Ref<VertexArray> vertexArray = s_Storarage2D->Text.GetVertexArray();
+			Shared<VertexArray> vertexArray = s_Storarage2D->Text.GetVertexArray();
 			RenderCommand::DrawIndexedMesh(vertexArray, count);
 			s_Storarage2D->Text.Clear();
 			s_Storarage2D->Text.RestTextur();
@@ -790,7 +790,7 @@ namespace Rynex {
 
 	void Renderer2D::SubmitIcon(const glm::mat4& transform, int index, int entityID)
 	{
-		const Ref<Texture>& texture = s_Storarage2D->IconTexture[index];
+		const Shared<Texture>& texture = s_Storarage2D->IconTexture[index];
 		const int textureIndex = s_Storarage2D->Icon.AddTexture(texture);
 		
 		constexpr size_t iconVertexCount = 4;
@@ -809,7 +809,7 @@ namespace Rynex {
 
 	}
 	
-	void Renderer2D::SubmitRenderDrawListIcon(RenderTarget& target, const Ref<UniformBuffer>& cameraBuffer, const Ref<UniformBuffer>& displayBuffer)
+	void Renderer2D::SubmitRenderDrawListIcon(RenderTarget& target, const Shared<UniformBuffer>& cameraBuffer, const Shared<UniformBuffer>& displayBuffer)
 	{
 
 		s_Storarage2D->Icon.AddShadeDrawListToRenderTarget(target, cameraBuffer, displayBuffer);
@@ -826,8 +826,8 @@ namespace Rynex {
 
 
 
-		const Ref<UniformBuffer>& camerB = Renderer::GetPackegeCameraUniformMain();
-		Ref<UniformBuffer>& displayB = Renderer::GetViewUniformMain();
+		const Shared<UniformBuffer>& camerB = Renderer::GetPackegeCameraUniformMain();
+		Shared<UniformBuffer>& displayB = Renderer::GetViewUniformMain();
 
 		camerB->Bind(0);
 		displayB->Bind(1);
@@ -835,7 +835,7 @@ namespace Rynex {
 		uint32_t count = s_Storarage2D->Icon.Bind("u_Textures");
 		if (count > 0)
 		{
-			Ref<VertexArray> vertexArray = s_Storarage2D->Icon.GetVertexArray();
+			Shared<VertexArray> vertexArray = s_Storarage2D->Icon.GetVertexArray();
 			RenderCommand::DrawIndexedMesh(vertexArray, count);
 			// s_Storarage2D->Icon.UnBind();
 			s_Storarage2D->Icon.Clear();

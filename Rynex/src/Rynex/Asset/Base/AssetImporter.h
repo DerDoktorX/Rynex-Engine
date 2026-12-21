@@ -7,10 +7,10 @@ namespace Rynex {
 	class AssetImporter
 	{
 	public: 
-		static Ref<Asset> ImportAsset(AssetHandle handle, const AssetMetadata& metadata);
+		static Shared<Asset> ImportAsset(AssetHandle handle, const AssetMetadata& metadata);
 		static bool ReloadAsset(AssetHandle handle, const AssetMetadata& metadata);
 
-		static Ref<Asset> ImportFromAssetPack();
+		static Shared<Asset> ImportFromAssetPack();
 	};
 
 }

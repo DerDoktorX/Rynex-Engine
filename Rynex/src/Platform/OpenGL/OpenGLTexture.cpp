@@ -1031,7 +1031,7 @@ namespace Rynex{
 		return formate;
 	}
 
-	bool OpenGLTextureStorageModern::CopyFromTextureToTexture(const Ref<OpenGLTextureStorageModern>& textureSrc)
+	bool OpenGLTextureStorageModern::CopyFromTextureToTexture(const Shared<OpenGLTextureStorageModern>& textureSrc)
 	{
 		glm::uvec3 size = {
 			textureSrc->m_Specification.m_Width,
@@ -1041,7 +1041,7 @@ namespace Rynex{
 		return CopyFromTextureToTexture(textureSrc, size);
 	}
 
-	bool OpenGLTextureStorageModern::CopyFromTextureToTexture(const Ref<OpenGLTextureStorageModern>& textureSrc, const glm::uvec3& size)
+	bool OpenGLTextureStorageModern::CopyFromTextureToTexture(const Shared<OpenGLTextureStorageModern>& textureSrc, const glm::uvec3& size)
 	{
 		glm::uvec3 offsetDst = {
 			0u,
@@ -1057,7 +1057,7 @@ namespace Rynex{
 		return CopyFromTextureToTexture(textureSrc, size, offsetSrc, offsetDst);
 	}
 
-	bool OpenGLTextureStorageModern::CopyFromTextureToTexture(const Ref<OpenGLTextureStorageModern>& textureSrc, const glm::uvec3& size, const glm::uvec3& offsetSrc, const glm::uvec3& offsetDst)
+	bool OpenGLTextureStorageModern::CopyFromTextureToTexture(const Shared<OpenGLTextureStorageModern>& textureSrc, const glm::uvec3& size, const glm::uvec3& offsetSrc, const glm::uvec3& offsetDst)
 	{
 		bool result = m_Object.CopyFromTextureToTexture(
 			textureSrc->m_RendererIDTex, m_RendererIDTex
@@ -1112,7 +1112,7 @@ namespace Rynex{
 			{
 				if constexpr (std::is_same_v<std::decay_t<decltype(openGLTextureParentWeek)>, Weak<OpenGLLinkedTextureArray>>)
 				{
-					if (Ref<OpenGLLinkedTextureArray> openGLLinkedTextureArray = openGLTextureParentWeek.lock())
+					if (Shared<OpenGLLinkedTextureArray> openGLLinkedTextureArray = openGLTextureParentWeek.lock())
 						openGLLinkedTextureArray->OnChildeDataChange(this);
 				}
 			}
@@ -1125,7 +1125,7 @@ namespace Rynex{
 		m_ParentVec.ForEche([this](auto& openGLTextureParentWeek) {
 			if constexpr (std::is_same_v<std::decay_t<decltype(openGLTextureParentWeek)>, Weak<OpenGLLinkedTextureArray>>)
 			{
-				if (Ref<OpenGLLinkedTextureArray> openGLLinkedTextureArray = openGLTextureParentWeek.lock())
+				if (Shared<OpenGLLinkedTextureArray> openGLLinkedTextureArray = openGLTextureParentWeek.lock())
 					openGLLinkedTextureArray->OnChildeDestroy(this);
 			}
 		});
@@ -1222,9 +1222,9 @@ namespace Rynex{
 		int count = 0;
 		for (Weak<Texture>& textureWeak : m_LinkedTexturesVec)
 		{
-			if (Ref<Texture> texture = textureWeak.lock())
+			if (Shared<Texture> texture = textureWeak.lock())
 			{
-				Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 				if (texutureStorage.get() == ptrTex)
 				{
 					ChangeTextureIndex(index);
@@ -1246,9 +1246,9 @@ namespace Rynex{
 		int count = 0;
 		for (Weak<Texture>& textureWeak : m_LinkedTexturesVec)
 		{
-			if (Ref<Texture> texture = textureWeak.lock())
+			if (Shared<Texture> texture = textureWeak.lock())
 			{
-				Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 				if(texutureStorage.get() == ptrTex)
 				{
 					ChangeTextureIndex(index);
@@ -1269,9 +1269,9 @@ namespace Rynex{
 
 		for (Weak<Texture>& textureWeak : m_LinkedTexturesVec)
 		{
-			if (Ref<Texture> texture = textureWeak.lock())
+			if (Shared<Texture> texture = textureWeak.lock())
 			{
-				Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 				if (texutureStorage.get() == ptrTex)
 				{
 					RemovedTextureIndexFromChangeVec(index);
@@ -1292,13 +1292,13 @@ namespace Rynex{
 
 	}
 
-	bool OpenGLLinkedTextureArray::HasTextureMoreThenOnce(const Ref<Texture>& texture)
+	bool OpenGLLinkedTextureArray::HasTextureMoreThenOnce(const Shared<Texture>& texture)
 	{
 		uint32_t index = 0;
 		uint32_t count = 0;
 		for (Weak<Texture>& textureWeak : m_LinkedTexturesVec)
 		{
-			if (Ref<Texture> textureRef = textureWeak.lock())
+			if (Shared<Texture> textureRef = textureWeak.lock())
 			{
 				if (textureRef == texture)
 					count++;
@@ -1377,7 +1377,7 @@ namespace Rynex{
 	}
 
 
-	void OpenGLLinkedTextureArray::SetTextureToArray(int index, const Ref<Texture>& texture, bool instandGPUploade)
+	void OpenGLLinkedTextureArray::SetTextureToArray(int index, const Shared<Texture>& texture, bool instandGPUploade)
 	{
 		RY_CORE_ASSERT(index < m_LinkedTexturesVec.size());
 		const TextureSpecification& spec = texture->GetSpecification();
@@ -1391,13 +1391,13 @@ namespace Rynex{
 			RY_CORE_ERROR("Specifction are not equal!");
 		}
 		Weak<Texture>& textureIndexWeak = m_LinkedTexturesVec.at(index);
-		if (Ref<Texture> textureIndex = textureIndexWeak.lock())
+		if (Shared<Texture> textureIndex = textureIndexWeak.lock())
 		{
 			if (textureIndex != texture)
 			{
 				if (!HasTextureMoreThenOnce(textureIndex))
 				{
-					Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(textureIndex);
+					Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(textureIndex);
 					texutureStorage->RemoveParent(this);
 				}
 			}
@@ -1411,7 +1411,7 @@ namespace Rynex{
 			UpdateDataGPU();
 		else
 			ChangeTextureIndex(index);
-		Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+		Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 		texutureStorage->AddParent(this);
 	}
 
@@ -1420,11 +1420,11 @@ namespace Rynex{
 		RY_CORE_ASSERT(index < m_LinkedTexturesVec.size());
 
 		Weak<Texture>& textureIndexWeak = m_LinkedTexturesVec.at(index);
-		if (Ref<Texture> textureIndex = textureIndexWeak.lock())
+		if (Shared<Texture> textureIndex = textureIndexWeak.lock())
 		{
 			if (!HasTextureMoreThenOnce(textureIndex))
 			{
-				Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(textureIndex);
+				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(textureIndex);
 				texutureStorage->RemoveParent(this);
 			}
 		}
@@ -1435,7 +1435,7 @@ namespace Rynex{
 			RemovedTextureIndexFromChangeVec(index);
 	}
 
-	Ref<Texture> OpenGLLinkedTextureArray::GetTextureToArray(int index)
+	Shared<Texture> OpenGLLinkedTextureArray::GetTextureToArray(int index)
 	{
 		return m_LinkedTexturesVec.at(index).lock();
 	}
@@ -1462,9 +1462,9 @@ namespace Rynex{
 	{
 		for (Weak<Texture>& textureWeak : m_LinkedTexturesVec)
 		{
-			if (Ref<Texture> texture = textureWeak.lock())
+			if (Shared<Texture> texture = textureWeak.lock())
 			{
-				Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 				texutureStorage->RemoveParent(this);
 			}
 		}
@@ -1542,9 +1542,9 @@ namespace Rynex{
 		uint32_t index = 0u;
 		for(Weak<Texture>& textureWeak : m_LinkedTexturesVec)
 		{
-			if (Ref<Texture> texture = textureWeak.lock())
+			if (Shared<Texture> texture = textureWeak.lock())
 			{
-				Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 				glm::uvec3 dstOffset = {
 					0u, 0u, m_Specification.m_Depth * index,
 				};
@@ -1619,10 +1619,10 @@ namespace Rynex{
 
 		for (int indexChanges : m_ChangedTextureInidicesVec)
 		{
-			if(Ref<Texture> texture = m_LinkedTexturesVec.at(indexChanges).lock())
+			if(Shared<Texture> texture = m_LinkedTexturesVec.at(indexChanges).lock())
 			{
 				dstOffset.z = textureSize.z * indexChanges;
-				Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 				m_Object.CopyFromTextureToTexture(
 					texutureStorage->m_RendererIDTex, m_RendererIDTex
 					, texutureStorage->m_Object, 

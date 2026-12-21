@@ -31,96 +31,96 @@ namespace Rynex {
         ~CachedBufferRegister();
 
         template<typename Buffer>
-        Ref<Buffer> AcquireBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag);
+        Shared<Buffer> AcquireBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag);
 
         template<typename Buffer>
-        Ref<Buffer> AcquireUniqueBufferHash(Hash64 hash);
+        Shared<Buffer> AcquireUniqueBufferHash(Hash64 hash);
 
         template<typename Buffer>
-        std::pair<Hash64, Ref<Buffer>> AcquireUniqueBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag);
+        std::pair<Hash64, Shared<Buffer>> AcquireUniqueBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag);
 
 
         template<typename T>
-        Ref<StorageBuffer> AcquireStorageBuffer(const Span<T>& bufferData)
+        Shared<StorageBuffer> AcquireStorageBuffer(const Span<T>& bufferData)
         {
             const Span<const Byte> bytes = AsBytes(bufferData);
             return AcquireStorageBuffer(bytes);
         }
-        Ref<StorageBuffer> AcquireStorageBuffer(const Span<const Byte>& bufferData);
+        Shared<StorageBuffer> AcquireStorageBuffer(const Span<const Byte>& bufferData);
 
         template<typename T>
-        Ref<VertexBuffer> AcquireVertexBuffer(const Span<T>& bufferData)
+        Shared<VertexBuffer> AcquireVertexBuffer(const Span<T>& bufferData)
         {
             const Span<const Byte> bytes = AsBytes(bufferData);
             return AcquireVertexBuffer(bytes);
         }
-        Ref<VertexBuffer> AcquireVertexBuffer(const Span<const Byte>& bufferData);
+        Shared<VertexBuffer> AcquireVertexBuffer(const Span<const Byte>& bufferData);
 
 
         template<typename T>
-        Ref<UniformBuffer> AcquireUniformBuffer(const Span<T>& bufferData, const BufferFlagGPU flag)
+        Shared<UniformBuffer> AcquireUniformBuffer(const Span<T>& bufferData, const BufferFlagGPU flag)
         {
             const Span<const Byte> bytes = AsBytes(bufferData);
             return AcquireUniformBuffer(bytes, flag);
         }
         template<typename T>
-        Ref<UniformBuffer> AcquireUniformBuffer(const T& bufferData, const BufferFlagGPU flag)
+        Shared<UniformBuffer> AcquireUniformBuffer(const T& bufferData, const BufferFlagGPU flag)
         {
             const Span<const Byte> bytes( &bufferData, sizeof(T) );
             return AcquireUniformBuffer(bytes, flag);
         }
-        Ref<UniformBuffer> AcquireUniformBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag);
+        Shared<UniformBuffer> AcquireUniformBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag);
 
 
         template<typename T>
-        Ref<Texture> AcquireTexture(const TextureSpecification& spec, const Span<T>& bufferData);
-        Ref<Texture> AcquireTexture(const TextureSpecification& spec, const Span<const Byte>& bufferData);
-        Ref<Texture> AcquireTexture(const TextureSpecification& spec);
+        Shared<Texture> AcquireTexture(const TextureSpecification& spec, const Span<T>& bufferData);
+        Shared<Texture> AcquireTexture(const TextureSpecification& spec, const Span<const Byte>& bufferData);
+        Shared<Texture> AcquireTexture(const TextureSpecification& spec);
 
 
 
         template<typename T>
-        std::pair<Hash64, Ref<UniformBuffer>> AcquireUniqueUniformBuffer(const Span<T>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+        std::pair<Hash64, Shared<UniformBuffer>> AcquireUniqueUniformBuffer(const Span<T>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
         {
             const Span<const Byte> bytes = AsBytes(bufferData);
             return AcquireUniqueUniformBuffer(bytes, layout, flag);
         }
         template<typename T>
-        std::pair<Hash64, Ref<UniformBuffer>> AcquireUniqueUniformBuffer(const T& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+        std::pair<Hash64, Shared<UniformBuffer>> AcquireUniqueUniformBuffer(const T& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
         {
             const Span<const Byte> bytes( &bufferData, sizeof(T) );
             return AcquireUniqueUniformBuffer(bytes, layout, flag);
         }
-        std::pair<Hash64, Ref<UniformBuffer>> AcquireUniqueUniformBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag);
-        Ref<UniformBuffer> AcquireUniqueUniformBufferHash(Hash64 hash);
+        std::pair<Hash64, Shared<UniformBuffer>> AcquireUniqueUniformBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag);
+        Shared<UniformBuffer> AcquireUniqueUniformBufferHash(Hash64 hash);
 
-        std::pair<Hash64, Ref<StorageBuffer>> AcquireUniqueStorageBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag);
-        Ref<StorageBuffer> AcquireUniqueStorageBufferHash(Hash64 hash);
+        std::pair<Hash64, Shared<StorageBuffer>> AcquireUniqueStorageBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag);
+        Shared<StorageBuffer> AcquireUniqueStorageBufferHash(Hash64 hash);
 
-        std::pair<Hash64, Ref<IndexBuffer>> AcquireUniqueIndexBuffer32(const Span<uint32_t>& bufferData, BufferFlagGPU flag);
-        Ref<IndexBuffer> AcquireUniqueIndexBufferHash32(Hash64 hash);
+        std::pair<Hash64, Shared<IndexBuffer>> AcquireUniqueIndexBuffer32(const Span<uint32_t>& bufferData, BufferFlagGPU flag);
+        Shared<IndexBuffer> AcquireUniqueIndexBufferHash32(Hash64 hash);
 
-        std::pair<Hash64, Ref<IndexBuffer>> AcquireUniqueIndexBuffer16(const Span<uint16_t>& bufferData, BufferFlagGPU flag);
-        Ref<IndexBuffer> AcquireUniqueIndexBufferHash16(Hash64 hash);
+        std::pair<Hash64, Shared<IndexBuffer>> AcquireUniqueIndexBuffer16(const Span<uint16_t>& bufferData, BufferFlagGPU flag);
+        Shared<IndexBuffer> AcquireUniqueIndexBufferHash16(Hash64 hash);
 
 
-        std::pair<Hash64, Ref<Texture>> GetUniqueTextureHash(const Span<Byte>& bufferData, const TextureSpecification& specification);
-        Ref<Texture> AcquireUniqueTextureHash(Hash64 hash);
+        std::pair<Hash64, Shared<Texture>> GetUniqueTextureHash(const Span<Byte>& bufferData, const TextureSpecification& specification);
+        Shared<Texture> AcquireUniqueTextureHash(Hash64 hash);
 
 
         template<typename T>
-        std::pair<Hash64, Ref<VertexBuffer>> AcquireUniqueVertexBuffer(const Span<T>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+        std::pair<Hash64, Shared<VertexBuffer>> AcquireUniqueVertexBuffer(const Span<T>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
         {
             const Span<const Byte> bytes = AsBytes(bufferData);
             return AcquireUniqueVertexBuffer(bytes, layout, flag);
         }
-        std::pair<Hash64, Ref<VertexBuffer>> AcquireUniqueVertexBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag);
-        Ref<VertexBuffer> AcquireUniqueVertexBufferHash(Hash64 hash);
+        std::pair<Hash64, Shared<VertexBuffer>> AcquireUniqueVertexBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag);
+        Shared<VertexBuffer> AcquireUniqueVertexBufferHash(Hash64 hash);
 
 
-        std::pair<Hash64, Ref<VertexArray>> AcquireUniqueVertexArray(const Ref<IndexBuffer>& indexBuffer, std::initializer_list<VertexArray::VertexElements> vertexBufferList);
-        std::pair<Hash64, Ref<VertexArray>> AcquireUniqueVertexArray(const Ref<IndexBuffer>& indexBuffer, Span<const VertexArray::VertexElements> vertexBufferVec);
-        Ref<VertexArray> AcquireUniqueVertexArrayHash(Hash64 hash);
+        std::pair<Hash64, Shared<VertexArray>> AcquireUniqueVertexArray(const Shared<IndexBuffer>& indexBuffer, std::initializer_list<VertexArray::VertexElements> vertexBufferList);
+        std::pair<Hash64, Shared<VertexArray>> AcquireUniqueVertexArray(const Shared<IndexBuffer>& indexBuffer, Span<const VertexArray::VertexElements> vertexBufferVec);
+        Shared<VertexArray> AcquireUniqueVertexArrayHash(Hash64 hash);
 
 
 
@@ -154,21 +154,21 @@ namespace Rynex {
         uint64_t FreeGpuMemory(uint64_t requiredByteSize);
         uint64_t TrimAllUnused(uint64_t maxFrame);
     // private static methode -------------------------------------------------------------------------------------------------
-        static Hash64 HashVertexArray(const Ref<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements>& vertexBufferVec);
+        static Hash64 HashVertexArray(const Shared<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements>& vertexBufferVec);
     // private alias ----------------------------------------------------------------------------------------------------------
-        using StoredStorageRegister = StoredBufferRegister<StoredKey, Ref<StorageBuffer>, StoredBufferController<StorageBuffer>>;
-        using StoredVertexRegister = StoredBufferRegister<StoredKey, Ref<VertexBuffer>, StoredBufferController<VertexBuffer>>;
-        using StoredUniformRegister =  StoredBufferRegister<StoredKey, Ref<UniformBuffer>, StoredBufferController<UniformBuffer>>;
+        using StoredStorageRegister = StoredBufferRegister<StoredKey, Shared<StorageBuffer>, StoredBufferController<StorageBuffer>>;
+        using StoredVertexRegister = StoredBufferRegister<StoredKey, Shared<VertexBuffer>, StoredBufferController<VertexBuffer>>;
+        using StoredUniformRegister =  StoredBufferRegister<StoredKey, Shared<UniformBuffer>, StoredBufferController<UniformBuffer>>;
         // using StoredTextureRegister = StoredBufferRegister<StoredTextureKey, Ref<Texture>, StoredTextureController>;
 
-        using UniqueUniformRegister = UniqueBufferRegister<Hash64, Ref<UniformBuffer>, UniqueBufferController<UniformBuffer, Byte>>;
-        using UniqueIndexRegister32 = UniqueBufferRegister<Hash64, Ref<IndexBuffer>, UniqueBufferController<IndexBuffer, uint32_t>>;
-        using UniqueIndexRegister16 = UniqueBufferRegister<Hash64, Ref<IndexBuffer>, UniqueBufferController<IndexBuffer, uint16_t>>;
-        using UniqueStorageRegister = UniqueBufferRegister<Hash64, Ref<StorageBuffer>, UniqueBufferController<StorageBuffer, Byte>>;
+        using UniqueUniformRegister = UniqueBufferRegister<Hash64, Shared<UniformBuffer>, UniqueBufferController<UniformBuffer, Byte>>;
+        using UniqueIndexRegister32 = UniqueBufferRegister<Hash64, Shared<IndexBuffer>, UniqueBufferController<IndexBuffer, uint32_t>>;
+        using UniqueIndexRegister16 = UniqueBufferRegister<Hash64, Shared<IndexBuffer>, UniqueBufferController<IndexBuffer, uint16_t>>;
+        using UniqueStorageRegister = UniqueBufferRegister<Hash64, Shared<StorageBuffer>, UniqueBufferController<StorageBuffer, Byte>>;
         // using UniqueTextureRegister = UniqueBufferRegister<Hash64, Ref<Texture>, UniqueBufferController<Texture, Byte>>;
-        using UniqueVertexRegister = UniqueBufferRegister<Hash64, Ref<VertexBuffer>, UniqueBufferController<VertexBuffer, Byte>>;
+        using UniqueVertexRegister = UniqueBufferRegister<Hash64, Shared<VertexBuffer>, UniqueBufferController<VertexBuffer, Byte>>;
 
-        using UniqueVertexArrayRegister = UniqueBufferRegister<Hash64, Ref<VertexArray>, UniqueVertexObjectArrayController>;
+        using UniqueVertexArrayRegister = UniqueBufferRegister<Hash64, Shared<VertexArray>, UniqueVertexObjectArrayController>;
 
         enum RegisterFlagBits : uint32_t
         {
@@ -200,76 +200,76 @@ namespace Rynex {
     };
 
     template <typename  Buffer>
-    Ref<Buffer> CachedBufferRegister::AcquireBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag)
+    Shared<Buffer> CachedBufferRegister::AcquireBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag)
     {
         static_assert(false, "No default implemented!");
-        return Ref<Buffer>{nullptr};
+        return Shared<Buffer>{nullptr};
     }
 
     template <typename Buffer>
-    Ref<Buffer> CachedBufferRegister::AcquireUniqueBufferHash(Hash64 hash)
+    Shared<Buffer> CachedBufferRegister::AcquireUniqueBufferHash(Hash64 hash)
     {
         static_assert(false, "No default implemented!");
-        return Ref<Buffer>{nullptr};
+        return Shared<Buffer>{nullptr};
     }
 
     template <typename Buffer>
-    std::pair<Hash64, Ref<Buffer>> CachedBufferRegister::AcquireUniqueBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+    std::pair<Hash64, Shared<Buffer>> CachedBufferRegister::AcquireUniqueBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
         static_assert(false, "No default implemented!");
-        return std::pair<Hash64, Ref<Buffer>>(0ull, Ref<Buffer>{nullptr});
+        return std::pair<Hash64, Shared<Buffer>>(0ull, Shared<Buffer>{nullptr});
     }
 
     template<>
-    inline Ref<UniformBuffer> CachedBufferRegister::AcquireBuffer<UniformBuffer>(const Span<const Byte>& bufferData, BufferFlagGPU flag)
+    inline Shared<UniformBuffer> CachedBufferRegister::AcquireBuffer<UniformBuffer>(const Span<const Byte>& bufferData, BufferFlagGPU flag)
     {
         return AcquireUniformBuffer(bufferData, flag);
     }
 
     template<>
-    inline Ref<UniformBuffer> CachedBufferRegister::AcquireUniqueBufferHash<UniformBuffer>(Hash64 hash)
+    inline Shared<UniformBuffer> CachedBufferRegister::AcquireUniqueBufferHash<UniformBuffer>(Hash64 hash)
     {
         return AcquireUniqueUniformBufferHash(hash);
     }
 
     template<>
-    inline std::pair<Hash64, Ref<UniformBuffer>> CachedBufferRegister::AcquireUniqueBuffer<UniformBuffer>(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+    inline std::pair<Hash64, Shared<UniformBuffer>> CachedBufferRegister::AcquireUniqueBuffer<UniformBuffer>(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
         return AcquireUniqueUniformBuffer(bufferData, layout, flag);
     }
 
     template<>
-    inline Ref<VertexBuffer> CachedBufferRegister::AcquireBuffer<VertexBuffer>(const Span<const Byte>& bufferData, BufferFlagGPU flag)
+    inline Shared<VertexBuffer> CachedBufferRegister::AcquireBuffer<VertexBuffer>(const Span<const Byte>& bufferData, BufferFlagGPU flag)
     {
         return AcquireVertexBuffer(bufferData);
     }
 
     template<>
-    inline Ref<VertexBuffer> CachedBufferRegister::AcquireUniqueBufferHash<VertexBuffer>(Hash64 hash)
+    inline Shared<VertexBuffer> CachedBufferRegister::AcquireUniqueBufferHash<VertexBuffer>(Hash64 hash)
     {
         return AcquireUniqueVertexBufferHash(hash);
     }
 
     template<>
-    inline std::pair<Hash64, Ref<VertexBuffer>> CachedBufferRegister::AcquireUniqueBuffer<VertexBuffer>(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+    inline std::pair<Hash64, Shared<VertexBuffer>> CachedBufferRegister::AcquireUniqueBuffer<VertexBuffer>(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
         return AcquireUniqueVertexBuffer(bufferData, layout, flag);
     }
 
     template<>
-    inline Ref<StorageBuffer> CachedBufferRegister::AcquireBuffer<StorageBuffer>(const Span<const Byte>& bufferData, BufferFlagGPU flag)
+    inline Shared<StorageBuffer> CachedBufferRegister::AcquireBuffer<StorageBuffer>(const Span<const Byte>& bufferData, BufferFlagGPU flag)
     {
         return AcquireStorageBuffer(bufferData);
     }
 
     template<>
-    inline Ref<StorageBuffer> CachedBufferRegister::AcquireUniqueBufferHash<StorageBuffer>(Hash64 hash)
+    inline Shared<StorageBuffer> CachedBufferRegister::AcquireUniqueBufferHash<StorageBuffer>(Hash64 hash)
     {
         return AcquireUniqueStorageBufferHash(hash);
     }
 
     template<>
-    inline std::pair<Hash64, Ref<StorageBuffer>> CachedBufferRegister::AcquireUniqueBuffer<StorageBuffer>(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+    inline std::pair<Hash64, Shared<StorageBuffer>> CachedBufferRegister::AcquireUniqueBuffer<StorageBuffer>(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
         return AcquireUniqueStorageBuffer(bufferData, layout, flag);
     }

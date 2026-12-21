@@ -25,11 +25,11 @@ namespace Rynex {
 		virtual ~ElementPiplineEntityPtr() {};
 
 		virtual void SetTransform(const glm::mat4& matrix) = 0;
-		virtual void SetMateriel(Ref<Material> material) = 0;
+		virtual void SetMateriel(Shared<Material> material) = 0;
 
 		virtual bool IsValid() const = 0;
 		virtual void Clear() = 0;
-		
+
 	};
 
 	using PiplineResultState = enum PiplineResultState
@@ -37,7 +37,7 @@ namespace Rynex {
 		// Result_None is should never happen
 		Result_None							= 0,
 		Result_Success						= BIT(0),
-		
+
 
 		// state is set if we have not enough space for more RenderShape / Textures / Shading definition / RenderObject
 		Result_NoRenderShapeSpaceLeft		= BIT(1),
@@ -61,7 +61,7 @@ namespace Rynex {
 		    | Result_NoRenderObjectSpaceLeft
 		    | Result_NoRenderShapeSpaceLeft,
 
-		Result_AllNotAllowed				= Result_NotAllowedTexture 
+		Result_AllNotAllowed				= Result_NotAllowedTexture
 		    | Result_NotAllowedShadeDefinition
 		    | Result_NotAllowedRenderObject
 		    | Result_NotAllowedShader
@@ -71,7 +71,7 @@ namespace Rynex {
 
 	using PiplineManagingState = enum PiplineManagingState
 	{
-		// Managing_None is disable all Manager option 
+		// Managing_None is disable all Manager option
 		Managing_None						= 0,
 
 		// Managing_SortRenderObjEnable enable 1 of ... set how to Sort RenderObjects bevor in draw func draw to Target, disable option to
@@ -87,7 +87,7 @@ namespace Rynex {
 		// Prioritization is based on Managing_SortRenderObjTexture
 		Managing_SortRenderObjShade			= BIT(3),
 
-		// sort the RenderObj that all, withe the same Texture render in order. 
+		// sort the RenderObj that all, withe the same Texture render in order.
 		// Can used simultaneously, withe Managing_SortRenderObjShade
 		// Prioritization is based on Managing_SortRenderObjTexture
 		Managing_SortRenderObjTexture		= BIT(4),
@@ -96,19 +96,19 @@ namespace Rynex {
 		Managing_SortRenderObjEntity		= BIT(5)
 	};
 
-		
+
 
 	class PiplineRenderBase
 	{
 	public:
 		enum {
 			// Hash_BindingPointMultiplyNumberBitMove defines the bit shift per element when combining
-			// multiple pointers into a 64-bit hash. Each pointer is shifted by (index * 16) bits, 
+			// multiple pointers into a 64-bit hash. Each pointer is shifted by (index * 16) bits,
 			// allowing up to 4 pointers (16*4 = 64 bits) to be uniquely combined without overlap.
 			// This creates distinct hash values for different pointer combinations in the vector.
 			// Note: Limited to 4 elements due to 64-bit width, but sufficient for current use case.
 			Hash_BindingPointMultiplyNumberBitMove = 16
-											
+
 		};
 
 	// public member methode --------------------------------------------------------------------------------------------------
@@ -120,14 +120,14 @@ namespace Rynex {
 		// withe This Function you submit Some Resource From the RenderTarget to the Pipline,
 		// like some camera: position, view direction, matrix and / or Render-Textures from the Target (depth-texture(shadow), rgb-texture(miro))
 		virtual void SubmitRenderTargetResource(ViewPassStorage& viewPass) = 0;
-		virtual void SubmitRenderTargetResourceReadImg(const Ref<Texture>& renderTarget) = 0;
-		virtual void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>& buffer) = 0;
+		virtual void SubmitRenderTargetResourceReadImg(const Shared<Texture>& renderTarget) = 0;
+		virtual void SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>& buffer) = 0;
 
-		virtual void SetCameraUniformBuffer(Ref<UniformBuffer> cameraBuffer) = 0;
-		virtual void SetDisplayUniformBuffer(Ref<UniformBuffer> cameraBuffer) = 0;
+		virtual void SetCameraUniformBuffer(Shared<UniformBuffer> cameraBuffer) = 0;
+		virtual void SetDisplayUniformBuffer(Shared<UniformBuffer> cameraBuffer) = 0;
 
 
-		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, int entityID) = 0;
+		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, int entityID) = 0;
 		virtual void SubmitRenderObject(const glm::mat4& model, uint32_t& storeIndex, int entityID) = 0;
 
 
@@ -142,7 +142,7 @@ namespace Rynex {
 
 		virtual PiplineManagingState GetDataMangingFlags() const = 0;
 		virtual int GetRenderFlags() const = 0;
-		
+
 		// execute the current stored RenderObjects, withe the stored RenderFlags, withe a draw call auto clearing is a optione
 		virtual void DrawNow() = 0;
 
@@ -190,9 +190,9 @@ namespace Rynex {
 		virtual uint64_t GetUniformBufferNumber() const = 0;
 		virtual uint64_t GetStorageBufferNumber() const = 0;
 
-		virtual Ref<PiplineRenderBase> Copy() const = 0;
+		virtual Shared<PiplineRenderBase> Copy() const = 0;
 
-		static bool SortPiplineRenderBase(const Ref<PiplineRenderBase>& piplineRenderBaseA, const Ref<PiplineRenderBase>& piplineRenderBaseB)
+		static bool SortPiplineRenderBase(const Shared<PiplineRenderBase>& piplineRenderBaseA, const Shared<PiplineRenderBase>& piplineRenderBaseB)
 		{
 			RY_CORE_ASSERT(nullptr != piplineRenderBaseA && nullptr != piplineRenderBaseB);
 			using SortTuple = std::tuple<uint64_t, uint64_t, uint64_t>;
@@ -213,18 +213,18 @@ namespace Rynex {
 
 		// Check if vertex and index buffer are set or not and submit if necessary
 		// return shows if we had updated the buffer or not
-		static bool CheckVAOFromMeshSingleShade(Ref<VertexArray>& vertexObjectArray, Ref<MeshSingle>& meshSingle)
+		static bool CheckVAOFromMeshSingleShade(Shared<VertexArray>& vertexObjectArray, Shared<MeshSingle>& meshSingle)
 		{
 			if (HasVAOFromMeshSingleSomeShadeBuffer(vertexObjectArray, meshSingle))
 				return false;
 
 			RY_DESTROY_REF(vertexObjectArray);
 
-			const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
-			const Ref<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
-			
+			const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+			const Shared<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
+
 			vertexObjectArray = VertexArray::Create();
 			vertexObjectArray->AddVertexBuffer(vertexAttributeBufferPosition);
 		    vertexObjectArray->AddVertexBuffer(vertexAttributeBufferTextureCoord);
@@ -236,16 +236,16 @@ namespace Rynex {
 
 		// Check if vertex and index buffer are set or not and submit if necessary
 		// return shows if we had updated the buffer or not
-		static bool CheckVAOFromMeshSingleDepth(Ref<VertexArray>& vertexObjectArray, Ref<MeshSingle>& meshSingle)
+		static bool CheckVAOFromMeshSingleDepth(Shared<VertexArray>& vertexObjectArray, Shared<MeshSingle>& meshSingle)
 		{
 			if (HasVAOFromMeshSingleSomeDepthBuffer(vertexObjectArray, meshSingle))
 				return false;
 
 			RY_DESTROY_REF(vertexObjectArray);
-		    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
-			const Ref<IndexBuffer>& iabDepth = meshSingle->GetDepthIndexBuffer();
+		    const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+			const Shared<IndexBuffer>& iabDepth = meshSingle->GetDepthIndexBuffer();
 
 
 
@@ -261,13 +261,13 @@ namespace Rynex {
 
 		// Check if vertex and index buffer are set or not and submit if necessary
 		// return shows if we had updated the buffer or not
-		static bool CheckVAOFromMeshSingleShape(Ref<VertexArray>& vertexObjectArray, Ref<MeshSingle>& meshSingle)
+		static bool CheckVAOFromMeshSingleShape(Shared<VertexArray>& vertexObjectArray, Shared<MeshSingle>& meshSingle)
 		{
 			return CheckVAOFromMeshSingleShade(vertexObjectArray, meshSingle);
 		}
 
 
-		static bool HasVAOFromMeshSingleSomeBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleSomeBuffer(const Shared<VertexArray>& vertexObjectArray, const Shared<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 
@@ -281,7 +281,7 @@ namespace Rynex {
 			return result;
 		}
 
-		static bool HasVAOFromMeshSingleSomeShadeBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleSomeShadeBuffer(const Shared<VertexArray>& vertexObjectArray, const Shared<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 
@@ -293,7 +293,7 @@ namespace Rynex {
 			return result;
 		}
 
-		static bool HasVAOFromMeshSingleSomeDepthBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleSomeDepthBuffer(const Shared<VertexArray>& vertexObjectArray, const Shared<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 
@@ -305,18 +305,18 @@ namespace Rynex {
 			return result;
 		}
 
-		static bool HasVAOFromMeshSingleVertexBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleVertexBuffer(const Shared<VertexArray>& vertexObjectArray, const Shared<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 			RY_CORE_ASSERT(nullptr != vertexObjectArray);
-		    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-		    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-		    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+		    const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+		    const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+		    const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 
 			const std::vector<VertexArray::VertexElements>& vabVec = vertexObjectArray->GetVertexBuffers();
 			for (const VertexArray::VertexElements& e : vabVec)
 			{
-				const Ref<VertexBuffer>& buffer = e.m_Buffer;
+				const Shared<VertexBuffer>& buffer = e.m_Buffer;
 				if (vertexAttributeBufferPosition == buffer)
 					return true;
 			    if (vertexAttributeBufferTextureCoord == buffer)
@@ -327,23 +327,23 @@ namespace Rynex {
 			return false;
 		}
 
-		static bool HasVAOFromMeshSingleShadeIndexBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleShadeIndexBuffer(const Shared<VertexArray>& vertexObjectArray, const Shared<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 			RY_CORE_ASSERT(nullptr != vertexObjectArray);
 
-			const Ref<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
-			const Ref<IndexBuffer>& iab = vertexObjectArray->GetIndexBuffer();
+			const Shared<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
+			const Shared<IndexBuffer>& iab = vertexObjectArray->GetIndexBuffer();
 			return iabShade == iab;
 		}
 
-		static bool HasVAOFromMeshSingleDepthIndexBuffer(const Ref<VertexArray>& vertexObjectArray, const Ref<MeshSingle>& meshSingle)
+		static bool HasVAOFromMeshSingleDepthIndexBuffer(const Shared<VertexArray>& vertexObjectArray, const Shared<MeshSingle>& meshSingle)
 		{
 			RY_CORE_ASSERT(nullptr != meshSingle);
 			RY_CORE_ASSERT(nullptr != vertexObjectArray);
 
-			const Ref<IndexBuffer>& iabDepth = meshSingle->GetDepthIndexBuffer();
-			const Ref<IndexBuffer>& iab = vertexObjectArray->GetIndexBuffer();
+			const Shared<IndexBuffer>& iabDepth = meshSingle->GetDepthIndexBuffer();
+			const Shared<IndexBuffer>& iab = vertexObjectArray->GetIndexBuffer();
 			return iabDepth == iab;
 		}
 

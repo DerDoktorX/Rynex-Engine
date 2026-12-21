@@ -70,7 +70,7 @@ namespace Rynex {
 
 
 
-	DefaultMaterial::DefaultMaterial(std::vector<FileSystem::Path>&& paths, Ref<Shader> shaderShade, Ref<Shader> shaderDepth)
+	DefaultMaterial::DefaultMaterial(std::vector<FileSystem::Path>&& paths, Shared<Shader> shaderShade, Shared<Shader> shaderDepth)
 		: m_DefaultMap(nullptr)
 		, m_LastPassPtr(nullptr)
 		, m_UniformMaterial()
@@ -104,16 +104,16 @@ namespace Rynex {
 		else
 		{			
 			const FileSystem::Path& filePath = filePaths.at(1ull);
-		    Ref<Texture>* textureFiledPtr = &m_DefaultMap;
+		    Shared<Texture>* textureFiledPtr = &m_DefaultMap;
 			AssetManager::GetAssetAsync(filePath, textureFiledPtr);
 		}
 		m_PassesVec = std::vector<Pass>{
 			Pass{
 				shaderShade,
-				Ref<UniformBuffer>{},
+				Shared<UniformBuffer>{},
 				
 				std::vector<TextureTypes>{ TextureTypes::AlbedoMap }
-				,std::vector<Ref<Texture>>{  m_DefaultMap }
+				,std::vector<Shared<Texture>>{  m_DefaultMap }
 
 				
 				, DrawSpecification::Transform_Vertex_Array
@@ -121,9 +121,9 @@ namespace Rynex {
 			},
 			Pass{
 				shaderDepth
-				, Ref<UniformBuffer>(nullptr)
+				, Shared<UniformBuffer>(nullptr)
 				, std::vector<TextureTypes>{}
-				, std::vector<Ref<Texture>>{}
+				, std::vector<Shared<Texture>>{}
 				, DrawSpecification::Transform_Vertex_Array
 				, m_DepthRenderMode
 			}
@@ -137,7 +137,7 @@ namespace Rynex {
 
 	}
 
-	DefaultMaterial::DefaultMaterial(const MaterielShaderData& data, Ref<Texture> tex, Ref<Shader> shaderShade, Ref<Shader> shaderDepth)
+	DefaultMaterial::DefaultMaterial(const MaterielShaderData& data, Shared<Texture> tex, Shared<Shader> shaderShade, Shared<Shader> shaderDepth)
 		: m_DefaultMap(tex)
 		, m_LastPassPtr(nullptr)
 		, m_BufferData(data)
@@ -163,18 +163,18 @@ namespace Rynex {
 		m_PassesVec = {
 			Pass{
 				shaderShade,
-				Ref<UniformBuffer>(nullptr),
+				Shared<UniformBuffer>(nullptr),
 
 				std::vector<TextureTypes>{ TextureTypes::AlbedoMap }
-				,std::vector<Ref<Texture>>{  m_DefaultMap }
+				,std::vector<Shared<Texture>>{  m_DefaultMap }
 				, DrawSpecification::Transform_Vertex_Array
 				, m_ShadeRenderMode
 			},
 			Pass{
 				shaderDepth
-				, Ref<UniformBuffer>(nullptr)
+				, Shared<UniformBuffer>(nullptr)
 				, std::vector<TextureTypes>{}
-				, std::vector<Ref<Texture>>{}
+				, std::vector<Shared<Texture>>{}
 				, DrawSpecification::Transform_Vertex_Array
 				, m_DepthRenderMode
 			}
@@ -207,21 +207,21 @@ namespace Rynex {
 		std::memcpy(materielArrayDataOffsetPtr, bufferPtr, byteSize);
 	}
 
-	int DefaultMaterial::AddMaterielAlbedoTextures(Ref<BindlessTextureArray>& bindlesTexures) const
+	int DefaultMaterial::AddMaterielAlbedoTextures(Shared<BindlessTextureArray>& bindlesTexures) const
 	{
 		int indexSotre = bindlesTexures->AddTextures(m_DefaultMap);
 		return indexSotre;
 	}
 
-	int DefaultMaterial::GetMaterielAlbedoTextures(Ref<BindlessTextureArray>& bindlesTexures) const
+	int DefaultMaterial::GetMaterielAlbedoTextures(Shared<BindlessTextureArray>& bindlesTexures) const
 	{
 		int indexSotre = bindlesTexures->GetStoredTextureIndex(m_DefaultMap);
 		return indexSotre;
 	}
 
-	Ref<UniformBuffer> DefaultMaterial::GetMaterielUniformBuffer()
+	Shared<UniformBuffer> DefaultMaterial::GetMaterielUniformBuffer()
 	{
-		if (Ref<UniformBuffer> ubMaterialRef = m_UniformMaterial.lock())
+		if (Shared<UniformBuffer> ubMaterialRef = m_UniformMaterial.lock())
 		{
 			return ubMaterialRef;
 		}
@@ -240,7 +240,7 @@ namespace Rynex {
 			}, 0);
 			uint32_t byteSize = sizeof(m_BufferData);
 			MaterielShaderData* materielShaderDataPtr = &m_BufferData;
-			Ref<UniformBuffer> ubMateril = UniformBuffer::Create(materielShaderDataPtr, byteSize, layout);
+			Shared<UniformBuffer> ubMateril = UniformBuffer::Create(materielShaderDataPtr, byteSize, layout);
 			m_UniformMaterial = ubMateril;
 			return ubMateril;
 		}
@@ -263,13 +263,13 @@ namespace Rynex {
 		return true;
 	}
 
-	std::vector<Ref<Texture>> DefaultMaterial::GetTextureForDraw()
+	std::vector<Shared<Texture>> DefaultMaterial::GetTextureForDraw()
 	{
 		RY_CORE_ASSERT(nullptr != m_LastPassPtr);
 		return m_LastPassPtr->m_TexturesVec;
 	}
 
-	const Ref<Shader>& DefaultMaterial::GetShaderForDraw()
+	const Shared<Shader>& DefaultMaterial::GetShaderForDraw()
 	{
 		RY_CORE_ASSERT(nullptr != m_LastPassPtr);
 		return m_LastPassPtr->m_Shader;
@@ -296,7 +296,7 @@ namespace Rynex {
 	}
 
 
-	std::vector<Ref<Texture>> DefaultMaterial::GetTextureForDraw(const BufferLayout& layout, int lodTier) const
+	std::vector<Shared<Texture>> DefaultMaterial::GetTextureForDraw(const BufferLayout& layout, int lodTier) const
 	{
 		int index = GetLayoutIndex(layout, lodTier);
 		if (index != -1)
@@ -305,11 +305,11 @@ namespace Rynex {
 			return pass.m_TexturesVec;
 		}
 		RY_CORE_ASSERT(false);
-		std::vector<Ref<Texture>> vec;
+		std::vector<Shared<Texture>> vec;
 		return vec;
 	}
 
-	const Ref<Shader>& DefaultMaterial::GetShaderForDraw(const BufferLayout& layout, int lodTier) const
+	const Shared<Shader>& DefaultMaterial::GetShaderForDraw(const BufferLayout& layout, int lodTier) const
 	{
 		int index = GetLayoutIndex(layout, lodTier);
 		if (index != -1)
@@ -318,7 +318,7 @@ namespace Rynex {
 			return pass.m_Shader;
 		}
 		RY_CORE_ASSERT(false);
-		static Ref<Shader> shader = Ref<Shader>(nullptr);
+		static Shared<Shader> shader = Shared<Shader>(nullptr);
 		return shader;
 	}
 
@@ -350,7 +350,7 @@ namespace Rynex {
 	{
 		if (nullptr != m_LastPassPtr)
 		{
-			const Ref<Shader>& shader = m_LastPassPtr->m_Shader;
+			const Shared<Shader>& shader = m_LastPassPtr->m_Shader;
 			if (nullptr != shader)
 			{
 				const BufferLayout& layoutOut = shader->GetOutPut();
@@ -366,7 +366,7 @@ namespace Rynex {
 		for (int i = 0; i < m_PassesVec.size(); i++)
 		{
 			const Pass& pass = m_PassesVec.at(i);
-			const Ref<Shader>& shader = pass.m_Shader;
+			const Shared<Shader>& shader = pass.m_Shader;
 			if (nullptr == shader)
 				continue;
 

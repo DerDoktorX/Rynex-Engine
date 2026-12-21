@@ -17,8 +17,8 @@ namespace Rynex {
 
 		static bool SerializerAssetFormate(YAML::Emitter& out, const std::string& name, AssetHandle handle)
 		{
-			const Ref<Project> project = Project::GetActive();
-			const Ref<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
+			const Shared<Project> project = Project::GetActive();
+			const Shared<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
 			if (!editorAssetManger->IsAssetHandleValid(handle))
 			{
 
@@ -50,7 +50,7 @@ namespace Rynex {
 			out << YAML::Key << "MeshSingle" << YAML::Value;
 			{
 				out << YAML::BeginMap;
-				const Ref<MeshSingle>& meshSingle = object.m_MeshSingle;
+				const Shared<MeshSingle>& meshSingle = object.m_MeshSingle;
 				const std::string& meshName = meshSingle->GetName();
 				const uint32_t localeMeshIndex = meshSingle->GetModelLocalMeshIndex();
 				out << YAML::Key << "Name" << YAML::Value << meshName;
@@ -59,10 +59,10 @@ namespace Rynex {
 			}
 
 			{
-				const Ref<Project> project = Project::GetActive();
-				const Ref<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
+				const Shared<Project> project = Project::GetActive();
+				const Shared<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
 
-				const Ref<Material>& material = object.m_Material;
+				const Shared<Material>& material = object.m_Material;
 				const AssetHandle materielHandle = material->m_Handle;
 
 				const std::string key = "Material";
@@ -91,7 +91,7 @@ namespace Rynex {
 			return true;
 		}
 
-		static bool SerializeNodes(YAML::Emitter& out, const Ref<MeshStatic>& meshStatic)
+		static bool SerializeNodes(YAML::Emitter& out, const Shared<MeshStatic>& meshStatic)
 		{
 			out << YAML::BeginSeq;
 			const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
@@ -104,7 +104,7 @@ namespace Rynex {
 		}
 
 		template<typename T>
-		static bool DeserializeAssetFormate(YAML::Node& nodeE, Ref<T>& storeAsset)
+		static bool DeserializeAssetFormate(YAML::Node& nodeE, Shared<T>& storeAsset)
 		{
 			if (!nodeE)
 			{
@@ -129,18 +129,18 @@ namespace Rynex {
 		}
 
 
-		static bool DeserializeSingleMesh(const std::string& name, uint32_t localeIndex, MeshStatic::SingleObjectMeshData& singleObjectMeshData, Ref<MeshSource>& sourceMesh)
+		static bool DeserializeSingleMesh(const std::string& name, uint32_t localeIndex, MeshStatic::SingleObjectMeshData& singleObjectMeshData, Shared<MeshSource>& sourceMesh)
 		{
-			const std::vector<Ref<MeshSingle>>& meshSingleVec = sourceMesh->GetMeshSingleVecConst();
+			const std::vector<Shared<MeshSingle>>& meshSingleVec = sourceMesh->GetMeshSingleVecConst();
 			uint32_t index = 0u;
-			Ref<MeshSingle> meshSingleLocaleIndexPast = nullptr;
+			Shared<MeshSingle> meshSingleLocaleIndexPast = nullptr;
 		    const uint32_t count = meshSingleVec.size();
 			if (count <= localeIndex)
 			{
 				RY_CORE_WARN("We can't identify the Mesh not withe the stroed locale Index {}, we need to recreate the file probly!", localeIndex);
 			}
 
-			for (const Ref<MeshSingle>& meshSingle : meshSingleVec)
+			for (const Shared<MeshSingle>& meshSingle : meshSingleVec)
 			{
 				const std::string& meshSingleName = meshSingle->GetName();
 				if (meshSingleName == name)
@@ -170,10 +170,10 @@ namespace Rynex {
 
 		}
 
-		static bool DeserializeMateriel(const std::string& name, uint32_t localeIndex, MeshStatic::SingleObjectMeshData& singleObjectMeshData, Ref<MeshSource>& sourceMesh)
+		static bool DeserializeMateriel(const std::string& name, uint32_t localeIndex, MeshStatic::SingleObjectMeshData& singleObjectMeshData, Shared<MeshSource>& sourceMesh)
 		{
 			const std::vector<MeshSource::MaterialMesh>& materielSourceVec = sourceMesh->GetMaterialsSourcesConst();
-			const std::vector<Ref<Material>>& materielVec = sourceMesh->GetMaterialsVecConst();
+			const std::vector<Shared<Material>>& materielVec = sourceMesh->GetMaterialsVecConst();
 
 			uint32_t index = 0u;
 			MeshSource::MaterialMesh materielLocaleIndexPast;
@@ -220,13 +220,13 @@ namespace Rynex {
 		static bool DeserializeMateriel(AssetHandle materialHandle, const FileSystem::Path& path, MeshStatic::SingleObjectMeshData& singleObjectMeshData)
 		{
 		    RY_REMBER_FUNC_CHANGE("Remove function replace withe DeserializeAssetFormate!");
-			const Ref<Project> project = Project::GetActive();
-			const Ref<EditorAssetManagerThread> assetManager = project->GetEditorAssetManger();
+			const Shared<Project> project = Project::GetActive();
+			const Shared<EditorAssetManagerThread> assetManager = project->GetEditorAssetManger();
 			const AssetHandle handleP = assetManager->GetAssetHandle(path);
 			RY_CORE_ASSERT(handleP == materialHandle, "Not Simulate Asset Handle!");
 
 			singleObjectMeshData.LocaleIndexMateriel = static_cast<uint32_t>(-1);
-			Ref<Material>& materiel = singleObjectMeshData.m_Material;
+			Shared<Material>& materiel = singleObjectMeshData.m_Material;
 			if(assetManager->IsAssetHandleValid(materialHandle))
 			{
 				materiel = AssetManager::GetAsset<Material>(materialHandle);
@@ -243,7 +243,7 @@ namespace Rynex {
 		}
 
 
-		static bool DeserializeMeshObject(const YAML::Node& meshNodes, MeshStatic::SingleObjectMeshData& singleObjectMeshData, Ref<MeshSource>& sourceMesh)
+		static bool DeserializeMeshObject(const YAML::Node& meshNodes, MeshStatic::SingleObjectMeshData& singleObjectMeshData, Shared<MeshSource>& sourceMesh)
 		{
 			if (const YAML::Node meshSingleNode = meshNodes["MeshSingle"])
 			{
@@ -296,7 +296,7 @@ namespace Rynex {
 		}
 
 	}
-	StaticMeshSerializer::StaticMeshSerializer(const Ref<MeshStatic>& meshStatic)
+	StaticMeshSerializer::StaticMeshSerializer(const Shared<MeshStatic>& meshStatic)
 		: m_MeshStatic(meshStatic)
 	{
 	}
@@ -309,7 +309,7 @@ namespace Rynex {
 
 		out << YAML::BeginMap;
 		{
-			Ref<MeshSource> meshSource = m_MeshStatic->GetMeshSource();
+			Shared<MeshSource> meshSource = m_MeshStatic->GetMeshSource();
 			AssetHandle sourceHandle = meshSource->m_Handle;
 			if (!Utils::SerializerAssetFormate(out, "Source-Mesh", sourceHandle))
 				return false;
@@ -349,7 +349,7 @@ namespace Rynex {
 		}
 		
 
-		Ref<MeshSource> meshSource = nullptr;
+		Shared<MeshSource> meshSource = nullptr;
 		YAML::Node sourceMesh = data["Source-Mesh"];
 		if (!Utils::DeserializeAssetFormate(sourceMesh, meshSource))
 		{
@@ -368,7 +368,7 @@ namespace Rynex {
 		return true;
 	}
 
-	bool StaticMeshSerializer::DeserializeMeshNodes(const YAML::Node& meshNodes, Ref<MeshSource>& sourceMesh)
+	bool StaticMeshSerializer::DeserializeMeshNodes(const YAML::Node& meshNodes, Shared<MeshSource>& sourceMesh)
 	{
 		m_MeshStatic->Cear();
 		if (!meshNodes)
@@ -378,7 +378,7 @@ namespace Rynex {
 			return false;
 		}
 
-		Ref<MeshStatic> meshStaticSource = Mesh::CreateStaticMesh(sourceMesh);
+		Shared<MeshStatic> meshStaticSource = Mesh::CreateStaticMesh(sourceMesh);
 		std::vector<MeshStatic::SingleObjectMeshData> singleObjectMeshDataVec;
 		if (meshNodes.size() != 0)
 		{

@@ -11,13 +11,13 @@ namespace Rynex {
 
     RY_DEFINE_HAS_STATIC_MEMBER(Make(std::declval<const glm::mat4&>(), std::declval<int>()), InstanceLayoutMethodeRenderObject);
     RY_DEFINE_HAS_INSTANCE_MEMBER(SubmitRenderTargetResource(std::declval<ViewPassStorage&>()), ResourcesMethodeSubmitRenderTargetResource);
-    RY_DEFINE_HAS_INSTANCE_MEMBER(SubmitRenderTargetResourceReadImg(std::declval<const Ref<Texture>&>()), ResourcesMethodeSubmitRenderTargetResourceReadImg);
-    RY_DEFINE_HAS_INSTANCE_MEMBER(SubmitRenderTargetResourceReadUB(std::declval<const Ref<UniformBuffer>&>()), ResourcesMethodeSubmitRenderTargetResourceReadUB);
+    RY_DEFINE_HAS_INSTANCE_MEMBER(SubmitRenderTargetResourceReadImg(std::declval<const Shared<Texture>&>()), ResourcesMethodeSubmitRenderTargetResourceReadImg);
+    RY_DEFINE_HAS_INSTANCE_MEMBER(SubmitRenderTargetResourceReadUB(std::declval<const Shared<UniformBuffer>&>()), ResourcesMethodeSubmitRenderTargetResourceReadUB);
     RY_DEFINE_HAS_INSTANCE_MEMBER(GetIndirectBufferNumber(), ResourcesMethodeGetIndirectBufferNumber);
     RY_DEFINE_HAS_INSTANCE_MEMBER(GetTextureNumber(), ResourcesMethodeGetTextureNumber);
     RY_DEFINE_HAS_INSTANCE_MEMBER(GetStorageBufferNumber(), ResourcesMethodeGetStorageBufferNumber);
     RY_DEFINE_HAS_INSTANCE_MEMBER(GetUniformBufferNumber(), ResourcesMethodeGetUniformBufferNumber);
-    RY_DEFINE_HAS_INSTANCE_MEMBER(AcquireFromMaterial(std::declval<const Ref<Material>&>()), ResourcesMethodeAcquireFromMaterial);
+    RY_DEFINE_HAS_INSTANCE_MEMBER(AcquireFromMaterial(std::declval<const Shared<Material>&>()), ResourcesMethodeAcquireFromMaterial);
 
     template<typename InstanceLayout, typename Resources, typename Geometry>
     class PipelineRenderImpl : public InstanceMeshPiplineRenderBase
@@ -55,12 +55,12 @@ namespace Rynex {
             m_Resources.SubmitRenderTargetResource(viewPass);
         }
 
-        virtual void SubmitRenderTargetResourceReadImg(const Ref<Texture>& texture) override
+        virtual void SubmitRenderTargetResourceReadImg(const Shared<Texture>& texture) override
         {
             m_Resources.SubmitRenderTargetResourceReadImg(texture);
         }
 
-        virtual void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>& buffer) override
+        virtual void SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>& buffer) override
         {
             m_Resources.SubmitRenderTargetResourceReadUB(buffer);
         }
@@ -93,12 +93,12 @@ namespace Rynex {
 
         virtual uint64_t GetVertexBufferNumber() const override
         {
-            const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+            const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
             uint64_t number = 0ull;
 
             for (uint32_t i = 0; i < 3; i++)
             {
-                const Ref<VertexBuffer>& vertexAttributeBuffer = meshSingle->GetVertexAttributeBuffer(i);
+                const Shared<VertexBuffer>& vertexAttributeBuffer = meshSingle->GetVertexAttributeBuffer(i);
                 const uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBuffer.get());
                 number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
             }
@@ -109,8 +109,8 @@ namespace Rynex {
 
         virtual uint64_t GetIndexBufferNumber() const override
         {
-            const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-            const Ref<IndexBuffer>& ib = Geometry::GetIndexBuffer(meshSingle);
+            const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+            const Shared<IndexBuffer>& ib = Geometry::GetIndexBuffer(meshSingle);
             const uint64_t number = reinterpret_cast<uint64_t>(ib.get());
             return number;
         }
@@ -146,7 +146,7 @@ namespace Rynex {
 
         bool HasVAOFromMeshSingleSomeBuffer()
         {
-            Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+            Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
             RY_CORE_ASSERT(nullptr != meshSingle);
 
             if (nullptr == m_VertexArray)
@@ -157,7 +157,7 @@ namespace Rynex {
             return result;
         }
 
-        PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, const int entityID) override
+        PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, const int entityID) override
         {
             int result = CheckSubmitMeshObject(shader, singleMesh);
             if (State_MaxEntityRender <= m_InstanceCount)
@@ -226,10 +226,10 @@ namespace Rynex {
             shaderDrawResourceVec.emplace_back(drawList);
         }
 
-        virtual Ref<PiplineRenderBase> Copy() const override
+        virtual Shared<PiplineRenderBase> Copy() const override
         {
             using PipelineRenderImplType = PipelineRenderImpl<InstanceLayout, Resources, Geometry>;
-            return CreateRef<PipelineRenderImplType>(*this);
+            return CreateShared<PipelineRenderImplType>(*this);
         }
 
 
@@ -240,11 +240,11 @@ namespace Rynex {
                 return false;
 
             RY_DESTROY_REF(m_VertexArray);
-            const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-            const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-            const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-            const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
-            const Ref<IndexBuffer>& indexBufferAttributeDepth = Geometry::GetIndexBuffer(meshSingle);
+            const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+            const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+            const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+            const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+            const Shared<IndexBuffer>& indexBufferAttributeDepth = Geometry::GetIndexBuffer(meshSingle);
 
             m_VertexArray = VertexArray::Create();
             m_VertexArray->AddVertexBuffer(vertexAttributeBufferPosition);
@@ -327,15 +327,15 @@ namespace Rynex {
 
 
 
-        int CheckSubmitMeshObject(const Ref<Shader>& shader, const SingleMeshObject& singleMesh)
+        int CheckSubmitMeshObject(const Shared<Shader>& shader, const SingleMeshObject& singleMesh)
         {
             int result = Result_None;
 
             CheckObject(m_Shader, shader, result, Result_NotAllowedShader, Result_NoShaderSpaceLeft);
             CheckObject(m_SingleMeshObject.m_MeshSingle, singleMesh.m_MeshSingle, result, Result_NotAllowedRenderShape, Result_NoRenderShapeSpaceLeft);
 
-            const Ref<Material>& materiel = singleMesh.m_Material;
-            Ref<Material>& materielThis = m_SingleMeshObject.m_Material;
+            const Shared<Material>& materiel = singleMesh.m_Material;
+            Shared<Material>& materielThis = m_SingleMeshObject.m_Material;
 
             result |= m_Resources.CheckObject(materiel, materielThis);
             return result;

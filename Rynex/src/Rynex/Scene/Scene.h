@@ -64,7 +64,7 @@ namespace Rynex {
 		Scene();
 		~Scene();
 
-		static Ref<Scene> Copy(Ref<Scene> other);
+		static Shared<Scene> Copy(Shared<Scene> other);
 		static void CopyComponentToEntity(Entity dst, Entity src);
 		static void SwapComponentFromEntitys(Entity a, Entity b);
 		virtual AssetType GetType() const override { return AssetType::Scene; }
@@ -78,13 +78,13 @@ namespace Rynex {
 		void DestroyEntity(Entity entity);
 
 		void OnUpdateEditor(TimeStep ts);
-		void OnRenderEditor(const Ref<Framebuffer>& framebuffer, const Ref<EditorCamera>& editorCamera);
+		void OnRenderEditor(const Shared<Framebuffer>& framebuffer, const Shared<EditorCamera>& editorCamera);
 
 		void OnUpdateRuntime(TimeStep ts);
-		void OnRenderRuntime(const Ref<Framebuffer>& framebuffer, int camera = 0);
+		void OnRenderRuntime(const Shared<Framebuffer>& framebuffer, int camera = 0);
 
 		void OnUpdateSimulation(TimeStep ts);
-		void OnRenderSimulation(const Ref<Framebuffer>& framebuffer, const Ref<EditorCamera>& editorCamera);
+		void OnRenderSimulation(const Shared<Framebuffer>& framebuffer, const Shared<EditorCamera>& editorCamera);
 
 		void OnViewportResize(uint32_t withe, uint32_t heigth);
 		
@@ -123,7 +123,7 @@ namespace Rynex {
 		void OnConectToRenderer();
 		void OnDisconnectToRenderer();
 
-		static Ref<Scene> GetRefInPlace(Scene* scenePtr);
+		static Shared<Scene> GetRefInPlace(Scene* scenePtr);
 	private:
 		template<typename T>
 		void OnComponentAdded(Entity entity, T& component);
@@ -184,8 +184,8 @@ namespace Rynex {
 	private:
 		entt::registry m_Registry;
 
-		std::vector<Ref<LodePromis<Scene>>> m_LoadingPromisVec;
-		Ref<RenderTarget> m_MainTartget;
+		std::vector<Shared<LodePromis<Scene>>> m_LoadingPromisVec;
+		Shared<RenderTarget> m_MainTartget;
 
 		
 		glm::vec2 m_MausPixlePos = { -1.0, -1.0 };

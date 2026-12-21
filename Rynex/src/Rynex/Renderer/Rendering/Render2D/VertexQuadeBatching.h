@@ -41,7 +41,7 @@ namespace Rynex {
 			Destroy();
 		};
 
-		virtual void Create(const FileSystem::Path& path, uint32_t quadeCount, const BufferLayout& layout, const Ref<Texture>& defaultTex)
+		virtual void Create(const FileSystem::Path& path, uint32_t quadeCount, const BufferLayout& layout, const Shared<Texture>& defaultTex)
 		{
 			
 			m_MaxQuad = quadeCount;
@@ -68,7 +68,7 @@ namespace Rynex {
 			m_DisplaySlot = slot;
 		}
 
-		virtual void Create(const FileSystem::Path& path, uint32_t quadeCount, const BufferLayout& layout, const Ref<Texture>& defaultTex, const std::string& textureName)
+		virtual void Create(const FileSystem::Path& path, uint32_t quadeCount, const BufferLayout& layout, const Shared<Texture>& defaultTex, const std::string& textureName)
 		{
 			
 			m_MaxQuad = quadeCount;
@@ -115,7 +115,7 @@ namespace Rynex {
 
 	
 
-		int AddTexture(const Ref<Texture>& texture)
+		int AddTexture(const Shared<Texture>& texture)
 		{
 			if (m_TextureSlotsIndex >= MaxTex)
 				return 0;
@@ -123,7 +123,7 @@ namespace Rynex {
 			int textureIndex = 0;
 			for (uint32_t i = 1; i < m_TextureSlotsIndex; i++)
 			{
-				if (Ref<Texture> tex = m_TextureSlots[i].lock())
+				if (Shared<Texture> tex = m_TextureSlots[i].lock())
 				{
 					if (*tex.get() == *texture.get())
 					{
@@ -155,13 +155,13 @@ namespace Rynex {
 			m_Shader->SetIntArray(textureName, m_Samplers, MaxTex);
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
 			{
-				if (Ref<Texture> tex = m_TextureSlots[i].lock())
+				if (Shared<Texture> tex = m_TextureSlots[i].lock())
 					tex->Bind(i);
 			}
 			return count;
 		};
 
-		void AddShadeDrawListToRenderTarget(RenderTarget& target, const Ref<UniformBuffer>& camerbuffer, const Ref<UniformBuffer>& displaybuffer)
+		void AddShadeDrawListToRenderTarget(RenderTarget& target, const Shared<UniformBuffer>& camerbuffer, const Shared<UniformBuffer>& displaybuffer)
 		{
 			uint32_t count = 0u;
 			count = FlushData();
@@ -195,7 +195,7 @@ namespace Rynex {
 			TextureBindArray& textureBindArray = m_DrawList->GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
 			{
-				if (Ref<Texture> tex = m_TextureSlots[i].lock())
+				if (Shared<Texture> tex = m_TextureSlots[i].lock())
 					textureBindArray[i] = tex;
 			}
 #else
@@ -221,7 +221,7 @@ namespace Rynex {
 			TextureBindArray& textureBindArray = m_DrawList.GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
 			{
-				if (Ref<Texture> tex = m_TextureSlots[i].lock())
+				if (Shared<Texture> tex = m_TextureSlots[i].lock())
 					textureBindArray[i] = tex;
 			}
 
@@ -245,8 +245,8 @@ namespace Rynex {
 			m_TextureSlotsIndex = 1;
 		}
 
-		const Ref<VertexArray>& GetVertexArray() { return m_VAA; }
-		const Ref<Shader>& GetShader() { return m_Shader; }
+		const Shared<VertexArray>& GetVertexArray() { return m_VAA; }
+		const Shared<Shader>& GetShader() { return m_Shader; }
 		const int32_t* GetSampler() { return m_Samplers; }
 		const uint32_t GetMaxSampler() { return MaxTex; }
 	private:
@@ -355,10 +355,10 @@ namespace Rynex {
 		};
 		
 	private:
-		Ref<VertexArray> m_VAA;
-		Ref<VertexBuffer> m_VAB;
-		Ref<IndexBuffer> m_IndexBuffer;
-		Ref<Shader> m_Shader;
+		Shared<VertexArray> m_VAA;
+		Shared<VertexBuffer> m_VAB;
+		Shared<IndexBuffer> m_IndexBuffer;
+		Shared<Shader> m_Shader;
 		ShaderDrawResource m_DrawList;
 
 		std::array<Weak<Texture>, MaxTex> m_TextureSlots;

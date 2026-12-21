@@ -21,8 +21,8 @@ namespace Rynex {
         void SetPass(const BufferLayout& layoutOuPut, TierPassKind pass);
         void SetLod(int levelOffDetails);
 
-        void SetOutColorTexture(const Ref<Texture>& texture, uint32_t index = 0u);
-        void SetOutDeathTexture(const Ref<Texture>& texture);
+        void SetOutColorTexture(const Shared<Texture>& texture, uint32_t index = 0u);
+        void SetOutDeathTexture(const Shared<Texture>& texture);
         void SetCamera(const glm::mat4& model, const Camera& camera);
         void SetViewPortSize(const glm::uvec4& viewPortSize);
 
@@ -31,9 +31,9 @@ namespace Rynex {
         void AddLight(const glm::mat4& model, const PointLightComponent& point);
         void AddLight(const glm::mat4& model, const SpotLightComponent& spot);
 
-        void AddLight(const glm::mat4& model, const DirectionLightComponent& direction, const Ref<Texture>& outTexture);
-        void AddLight(const glm::mat4& model, const PointLightComponent& point, const Ref<Texture>& outTexture);
-        void AddLight(const glm::mat4& model, const SpotLightComponent& spot, const Ref<Texture>& outTexture);
+        void AddLight(const glm::mat4& model, const DirectionLightComponent& direction, const Shared<Texture>& outTexture);
+        void AddLight(const glm::mat4& model, const PointLightComponent& point, const Shared<Texture>& outTexture);
+        void AddLight(const glm::mat4& model, const SpotLightComponent& spot, const Shared<Texture>& outTexture);
 
 
         void AddCompute(const ShaderDrawList& shaderDrawList);

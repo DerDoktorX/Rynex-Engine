@@ -24,15 +24,15 @@ protected:
     using DrawListType = Rynex::DrawListImpl<InstanceControllerType, GeometryControllerType, MaterialControllerType, DrawCommandControllerType>;
 
 
-    [[nodiscard]] Rynex::Ref<Rynex::MeshSingle> GetMeshSingle(uint32_t meshIndex = 0) const;
-    [[nodiscard]] Rynex::Ref<Rynex::Material> GetMaterialSingle(uint32_t meshIndex = 0) const;
-    static Rynex::Ref<Rynex::Material> GetMaterialFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, uint32_t indexMeshSingle);
-    static Rynex::Ref<Rynex::MeshSingle> GetMeshSingleFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, uint32_t indexMeshSingle);
+    [[nodiscard]] Rynex::Shared<Rynex::MeshSingle> GetMeshSingle(uint32_t meshIndex = 0) const;
+    [[nodiscard]] Rynex::Shared<Rynex::Material> GetMaterialSingle(uint32_t meshIndex = 0) const;
+    static Rynex::Shared<Rynex::Material> GetMaterialFromMeshStatic(const Rynex::Shared<Rynex::MeshStatic>& meshStatic, uint32_t indexMeshSingle);
+    static Rynex::Shared<Rynex::MeshSingle> GetMeshSingleFromMeshStatic(const Rynex::Shared<Rynex::MeshStatic>& meshStatic, uint32_t indexMeshSingle);
     static InstanceSourceType GetSourceInstance(int entityID) ;
     static DrawCommandSourceType GetSourceDrawCommand();
-    static Rynex::Ref<Rynex::VertexBuffer> GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource) ;
+    static Rynex::Shared<Rynex::VertexBuffer> GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource) ;
     static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource);
-    static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, uint32_t instanceCount, const Rynex::Ref<Rynex::MeshSingle>& meshSingle, const Rynex::Ref<Rynex::Material>& material);
+    static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, uint32_t instanceCount, const Rynex::Shared<Rynex::MeshSingle>& meshSingle, const Rynex::Shared<Rynex::Material>& material);
     void SetupMaterielNoAssert();
     void SetupGeometryNoAssert();
     void SetupCommandSourceNoAssert();
@@ -45,8 +45,8 @@ protected:
     void TearDown() override;
 
 // protected member variable ----------------------------------------------------------------------------------------------
-    Rynex::Ref<Rynex::CachedBufferRegister> m_Cache;
-    Rynex::Ref<DrawListType> m_DrawList;
-    Rynex::Ref<Rynex::MeshStatic> m_MeshStatic;
+    Rynex::Shared<Rynex::CachedBufferRegister> m_Cache;
+    Rynex::Shared<DrawListType> m_DrawList;
+    Rynex::Shared<Rynex::MeshStatic> m_MeshStatic;
 };
 

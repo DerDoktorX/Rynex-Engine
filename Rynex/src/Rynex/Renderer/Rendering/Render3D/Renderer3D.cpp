@@ -62,7 +62,7 @@ namespace Rynex {
 	{
 		glm::mat4 m_Matrix;
 		int m_EntityID;
-		Ref<Material> m_MaterielRef;
+		Shared<Material> m_MaterielRef;
 		std::vector<ObjectRenderIndex>* m_ObjectRendereIndexVec;
 	};
 
@@ -75,32 +75,32 @@ namespace Rynex {
 		PiplineRefBaseVec m_SinglePiplineBaseVec;
 		PiplineRefBaseVec m_InstencPiplineBaseVec;
 
-		Ref<Shader> m_SingleShaderShade;
-		Ref<Shader> m_SingleShaderDepth;
+		Shared<Shader> m_SingleShaderShade;
+		Shared<Shader> m_SingleShaderDepth;
 
-		Ref<Shader> m_InstenceShaderShade;
-		Ref<Shader> m_InstencShaderDepth;
-		Ref<Shader> m_InstencShaderShape;
+		Shared<Shader> m_InstenceShaderShade;
+		Shared<Shader> m_InstencShaderDepth;
+		Shared<Shader> m_InstencShaderShape;
 
-		std::unordered_map<Ref<MeshSingle>, std::vector<RenderEnitityObject>> m_RenderEntityFrame;
+		std::unordered_map<Shared<MeshSingle>, std::vector<RenderEnitityObject>> m_RenderEntityFrame;
 		std::vector<std::unordered_map<uint64_t, Weak<PiplineRenderBase>>> m_RenderPiplinesHashMap;
 
-		
 
-		Ref<RenderTarget> m_MainTarget;
-		Ref<RenderTarget> m_ViewPortTarget;
-		Ref<Shader> m_MeshDefaultShader;
-		Ref<Texture> m_CheckebordTex;
-		Ref<Texture> m_ErrorTex;
-		Ref<DefaultMaterial> m_MaterilNotInFrustem;
-		Ref<Shader> m_IndrectMultyShadowShader;
+
+		Shared<RenderTarget> m_MainTarget;
+		Shared<RenderTarget> m_ViewPortTarget;
+		Shared<Shader> m_MeshDefaultShader;
+		Shared<Texture> m_CheckebordTex;
+		Shared<Texture> m_ErrorTex;
+		Shared<DefaultMaterial> m_MaterilNotInFrustem;
+		Shared<Shader> m_IndrectMultyShadowShader;
 
 
 		std::array<StaticeRenderProxys, 1> m_RenderProxysArray;
 	};
 
 
-	
+
 
 	static Scope<Renderer3DStorage> s_Storage3D;
 
@@ -116,11 +116,11 @@ namespace Rynex {
 
 
 
-		Ref<Shader> shaderDepth = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/SingelMeshShadow.glsl"));
-		Ref<Shader> shaderShade = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/SingelMesh.glsl"));
-		Ref<Shader> instenceShaderShade = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl"));
-		Ref<Shader> instenceShaderShape = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShape.glsl"));
-		Ref<Shader> instenceShaderDepth = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShadow.glsl"));
+		Shared<Shader> shaderDepth = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/SingelMeshShadow.glsl"));
+		Shared<Shader> shaderShade = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/SingelMesh.glsl"));
+		Shared<Shader> instenceShaderShade = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl"));
+		Shared<Shader> instenceShaderShape = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShape.glsl"));
+		Shared<Shader> instenceShaderDepth = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShadow.glsl"));
 
 		s_Storage3D->m_SingleShaderDepth = shaderDepth;
 		s_Storage3D->m_SingleShaderShade = shaderShade;
@@ -164,7 +164,7 @@ namespace Rynex {
 
 	void Renderer3D::AddMeshComponentRenderProxy(int entityID, const ModelMangerComponent& comp, const glm::mat4& model)
 	{
-		const Ref<MeshStatic>& meshStatic = comp.m_MeshStatic;
+		const Shared<MeshStatic>& meshStatic = comp.m_MeshStatic;
 		if (nullptr == meshStatic)
 			return;
 
@@ -173,8 +173,8 @@ namespace Rynex {
 		for (const MeshStatic::SingleObjectMeshData& singleObject : singleObjectMeshData)
 		{
 			glm::mat4 globleMatrix = model * singleObject.m_LocaleCildrenMatrix;
-			const Ref<MeshSingle>& mesh = singleObject.m_MeshSingle;
-			const Ref<Material>& material = singleObject.m_Material;
+			const Shared<MeshSingle>& mesh = singleObject.m_MeshSingle;
+			const Shared<Material>& material = singleObject.m_Material;
 
 			s_Storage3D->m_RenderProxysArray[0].Add(entityID, index, mesh, material, globleMatrix);
 			index++;
@@ -183,7 +183,7 @@ namespace Rynex {
 
 	void Renderer3D::UpdateTransformMeshComponentRenderProxy(int entityID, const ModelMangerComponent& comp, const glm::mat4& model)
 	{
-		const Ref<MeshStatic>& meshStatic = comp.m_MeshStatic;
+		const Shared<MeshStatic>& meshStatic = comp.m_MeshStatic;
 		if (nullptr == meshStatic)
 		{
 			s_Storage3D->m_RenderProxysArray[0].Remove(entityID);
@@ -234,7 +234,7 @@ namespace Rynex {
 
 	void Renderer3D::MeshComponent(const glm::mat4& model, ModelMangerComponent& comp, int entityID)
 	{
-		const Ref<MeshStatic>& mesh = comp.m_MeshStatic;
+		const Shared<MeshStatic>& mesh = comp.m_MeshStatic;
 
 		if (nullptr == mesh)
 			return;
@@ -244,7 +244,7 @@ namespace Rynex {
 
 	void Renderer3D::MeshComponentMain(const glm::mat4& model, ModelMangerComponent& comp, int entityID)
 	{
-		const Ref<MeshStatic>& mesh = comp.m_MeshStatic;
+		const Shared<MeshStatic>& mesh = comp.m_MeshStatic;
 		if (nullptr == mesh)
 			return;
 		constexpr uint32_t piplineIndex = 0u;
@@ -267,7 +267,7 @@ namespace Rynex {
 
 	void Renderer3D::MeshComponentCurrent(const glm::mat4& model, ModelMangerComponent& comp, int entityID)
 	{
-		const Ref<MeshStatic>& mesh = comp.m_MeshStatic;
+		const Shared<MeshStatic>& mesh = comp.m_MeshStatic;
 		if (nullptr == mesh)
 			return;
 		uint32_t piplineIndex = Renderer::GetCurrentIndex();
@@ -290,7 +290,7 @@ namespace Rynex {
 
 	void Renderer3D::MeshComponentDirect(const glm::mat4& model, ModelMangerComponent& comp, int entityID)
 	{
-		const Ref<MeshStatic>& mesh = comp.m_MeshStatic;
+		const Shared<MeshStatic>& mesh = comp.m_MeshStatic;
 		if (nullptr == mesh)
 			return;
 
@@ -314,7 +314,7 @@ namespace Rynex {
 
 	void Renderer3D::MeshComponentMain(const glm::mat4& model, StaticMeshComponent& comp, int entityID)
 	{
-		const Ref<MeshSingle>& mesh = comp.m_MeshSingle;
+		const Shared<MeshSingle>& mesh = comp.m_MeshSingle;
 		if (nullptr == mesh)
 			return;
 		constexpr uint32_t piplineIndex = 0u;
@@ -332,7 +332,7 @@ namespace Rynex {
 
 	void Renderer3D::MeshComponentCurrent(const glm::mat4& model, StaticMeshComponent& comp, int entityID)
 	{
-		const Ref<MeshSingle>& mesh = comp.m_MeshSingle;
+		const Shared<MeshSingle>& mesh = comp.m_MeshSingle;
 		if (nullptr == mesh)
 			return;
 		uint32_t piplineIndex = Renderer::GetCurrentIndex();
@@ -364,7 +364,7 @@ namespace Rynex {
 
 
 
-	void Renderer3D::SubmitShadeMeshStaticObject(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<std::vector<ObjectRenderIndex>>& objectRendererVec)
+	void Renderer3D::SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<std::vector<ObjectRenderIndex>>& objectRendererVec)
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
 		uint32_t count = meshSingleVec.size();
@@ -396,7 +396,7 @@ namespace Rynex {
 		}
 	}
 
-	void Renderer3D::SubmitShadeMeshStaticObject(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData2D<ObjectRenderIndex>& objectRendererVec)
+	void Renderer3D::SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData2D<ObjectRenderIndex>& objectRendererVec)
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
 		uint32_t count = meshSingleVec.size();
@@ -427,7 +427,7 @@ namespace Rynex {
 		}
 	}
 
-	void Renderer3D::SubmitShadeMeshStaticObjectMain(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererVec)
+	void Renderer3D::SubmitShadeMeshStaticObjectMain(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererVec)
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
 		const uint32_t count = meshSingleVec.size();
@@ -454,7 +454,7 @@ namespace Rynex {
 		}
 	}
 
-	void Renderer3D::SubmitShadeMeshStaticObjectMain(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererVec)
+	void Renderer3D::SubmitShadeMeshStaticObjectMain(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererVec)
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
 		const uint32_t count = meshSingleVec.size();
@@ -487,7 +487,7 @@ namespace Rynex {
 
 	}
 
-	void Renderer3D::SubmitShadeMeshStaticObjectCurrent(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID,std::vector<ObjectRenderIndex>& objectRendereVec)
+	void Renderer3D::SubmitShadeMeshStaticObjectCurrent(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID,std::vector<ObjectRenderIndex>& objectRendereVec)
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
 		const uint32_t count = meshSingleVec.size();
@@ -519,7 +519,7 @@ namespace Rynex {
 		}
 	}
 
-	void Renderer3D::SubmitShadeMeshStaticObjectCurrent(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendereVec)
+	void Renderer3D::SubmitShadeMeshStaticObjectCurrent(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendereVec)
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
 		const uint32_t count = meshSingleVec.size();
@@ -541,7 +541,7 @@ namespace Rynex {
 
 	}
 
-	void Renderer3D::SubmitShadeMeshStaticObject(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<SingleMeshRender>& objectRendererVec)
+	void Renderer3D::SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<SingleMeshRender>& objectRendererVec)
 	{
 
 		if (objectRendererVec.empty())
@@ -555,8 +555,8 @@ namespace Rynex {
 			{
 				const glm::mat4& localeMatrix = meshSingle.m_LocaleCildrenMatrix;
 				glm::mat4 modelMatrix = model * localeMatrix;
-				const Ref<MeshSingle>& singleMesh = meshSingle.m_MeshSingle;
-				const Ref<Material>& material = meshSingle.m_Material;
+				const Shared<MeshSingle>& singleMesh = meshSingle.m_MeshSingle;
+				const Shared<Material>& material = meshSingle.m_Material;
 				SingleMeshRender& single = objectRendererVec.emplace_back<SingleMeshRender>(
 					SingleMeshRender{ singleMesh, material, localeMatrix }
 				);
@@ -618,7 +618,7 @@ namespace Rynex {
 
 
 
-	void Renderer3D::SubmitShapeMeshStaticObjectDirect(const Ref<MeshStatic>& mesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID)
+	void Renderer3D::SubmitShapeMeshStaticObjectDirect(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID)
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
 		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
@@ -630,7 +630,7 @@ namespace Rynex {
 		}
 	}
 
-	void Renderer3D::SubmitMeshObjectToHash(const Ref<MeshSingle>& meshSingle, const Ref<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendereVec)
+	void Renderer3D::SubmitMeshObjectToHash(const Shared<MeshSingle>& meshSingle, const Shared<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendereVec)
 	{
 #if !RY_STATIC_OPTIMZE
 		std::vector<RenderEnitityObject>& vec = s_Storage3D->m_RenderEntityFrame[meshSingle];
@@ -652,7 +652,7 @@ namespace Rynex {
 		}
 	}
 
-	void Renderer3D::SubmitMeshObjectToPipline(const Ref<MeshSingle>& meshSingle, const Ref<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRenderer)
+	void Renderer3D::SubmitMeshObjectToPipline(const Shared<MeshSingle>& meshSingle, const Shared<Material>& material, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRenderer)
 	{
 		SingleMeshObject singleMesh{ material, meshSingle };
 		SubmitShadeMeshObject(singleMesh, s_Storage3D->m_InstenceShaderShade, model, entityID, objectRenderer);
@@ -661,32 +661,32 @@ namespace Rynex {
 
 
 
-	void Renderer3D::SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererPiplineVec)
+	void Renderer3D::SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererPiplineVec)
 	{
 		uint32_t piplineIndex = 0;
 		if (objectRendererPiplineVec.Size() <= piplineIndex)
 			objectRendererPiplineVec.Push();
 
-		Ref<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetMain(singleMesh, shader, model, entityID, objectRendererPiplineVec.At(0));
+		Shared<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetMain(singleMesh, shader, model, entityID, objectRendererPiplineVec.At(0));
 
-		Ref<Texture> texture = Texture::White();
-		Ref<UniformBuffer> ub = Renderer::GetPackegeCameraUniformMain();
+		Shared<Texture> texture = Texture::White();
+		Shared<UniformBuffer> ub = Renderer::GetPackegeCameraUniformMain();
 		pipline->SubmitRenderTargetResourceReadImg(texture);
 		pipline->SubmitRenderTargetResourceReadUB(ub);
 
 		RY_REMBER_FUNC_CHANGE("");
 	}
 
-	void Renderer3D::SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererPiplineVec)
+	void Renderer3D::SubmitShadeMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererPiplineVec)
 	{
 		uint32_t piplineIndex = 0;
 		if (objectRendererPiplineVec.size() <= piplineIndex)
 			objectRendererPiplineVec.emplace_back<ObjectRenderIndex>(ObjectRenderIndex{});
 
-		Ref<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetMain(singleMesh, shader, model, entityID, objectRendererPiplineVec.at(0));
+		Shared<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetMain(singleMesh, shader, model, entityID, objectRendererPiplineVec.at(0));
 
-		Ref<Texture> texture = Texture::White();
-		Ref<UniformBuffer> ub = Renderer::GetPackegeCameraUniformMain();
+		Shared<Texture> texture = Texture::White();
+		Shared<UniformBuffer> ub = Renderer::GetPackegeCameraUniformMain();
 		pipline->SubmitRenderTargetResourceReadImg(texture);
 		pipline->SubmitRenderTargetResourceReadUB(ub);
 
@@ -695,9 +695,9 @@ namespace Rynex {
 	}
 
 
-	void Renderer3D::SubmitShadeMeshObjectMain(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline)
+	void Renderer3D::SubmitShadeMeshObjectMain(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline)
 	{
-		Ref<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetMain(singleMesh, shader, model, entityID, objectRendererPipline);
+		Shared<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetMain(singleMesh, shader, model, entityID, objectRendererPipline);
 
 		uint32_t count = 0;
 		RY_REMBER_FUNC_CHANGE("Move the folwing logic somewhere, to don't call per entity as per Pipline!");
@@ -707,19 +707,19 @@ namespace Rynex {
 				if ("Shadow" != renderPass.m_Name)
 					return;
 
-				const Ref<RenderTarget>& renderTarget = renderPass.m_Target;
+				const Shared<RenderTarget>& renderTarget = renderPass.m_Target;
 				if (nullptr == renderTarget)
 					return;
 
-				const Ref<Framebuffer>& framebuffer = renderTarget->GetFramebuffer();
+				const Shared<Framebuffer>& framebuffer = renderTarget->GetFramebuffer();
 				if (nullptr == framebuffer)
 					return;
 
-				Ref<Texture> texture = framebuffer->GetDepthTexture();
+				Shared<Texture> texture = framebuffer->GetDepthTexture();
 				if (nullptr == texture)
 					return;
 
-				const Ref<UniformBuffer>& uniformBuffer = renderPass.m_CameraDataPackBufferUB;
+				const Shared<UniformBuffer>& uniformBuffer = renderPass.m_CameraDataPackBufferUB;
 				if (nullptr == uniformBuffer)
 					return;
 
@@ -730,8 +730,8 @@ namespace Rynex {
 		);
 		if (0u == count)
 		{
-			Ref<Texture> texture = Texture::White();
-			Ref<UniformBuffer>& uniformBuffer = Renderer::GetPackegeCameraUniformMain();
+			Shared<Texture> texture = Texture::White();
+			Shared<UniformBuffer>& uniformBuffer = Renderer::GetPackegeCameraUniformMain();
 
 			pipline->SubmitRenderTargetResourceReadImg(texture);
 			pipline->SubmitRenderTargetResourceReadUB(uniformBuffer);
@@ -744,9 +744,9 @@ namespace Rynex {
 
 	}
 
-	void Renderer3D::SubmitShadeMeshObjectCurrent(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline)
+	void Renderer3D::SubmitShadeMeshObjectCurrent(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendererPipline)
 	{
-		Ref<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetCurrent(singleMesh, shader, model, entityID, objectRendererPipline);
+		Shared<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetCurrent(singleMesh, shader, model, entityID, objectRendererPipline);
 		RY_REMBER_FUNC_CHANGE();
 	}
 
@@ -754,15 +754,15 @@ namespace Rynex {
 
 
 
-	void Renderer3D::SubmitShapeMeshObjectDirect(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, int entityID)
+	void Renderer3D::SubmitShapeMeshObjectDirect(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID)
 	{
-		Ref<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetCurrentDirect(singleMesh, shader, model, entityID);
+		Shared<PiplineRenderBase> pipline = SubmitMeshObjectToRenderTargetCurrentDirect(singleMesh, shader, model, entityID);
 	}
 
 
-	Ref<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetMain(const SingleMeshObject& meshObject, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendere)
+	Shared<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetMain(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRendere)
 	{
-		Ref<PiplineRenderBase> pipline = nullptr;
+		Shared<PiplineRenderBase> pipline = nullptr;
 
 
 
@@ -800,16 +800,16 @@ namespace Rynex {
 		RY_CORE_ASSERT(checkResult != 0, "we didnt find a Pipline or/and even a new did not work!");
 
 
-		Ref<UniformBuffer>& camerPackedUB = Renderer::GetPackegeCameraUniformMain();
+		Shared<UniformBuffer>& camerPackedUB = Renderer::GetPackegeCameraUniformMain();
 		pipline->SetCameraUniformBuffer(camerPackedUB);
 
 
 		return pipline;
 	}
 
-	Ref<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetCurrent(const SingleMeshObject& meshObject, const Ref<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer)
+	Shared<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetCurrent(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer)
 	{
-		Ref<PiplineRenderBase> pipline = nullptr;
+		Shared<PiplineRenderBase> pipline = nullptr;
 		PiplineRefBaseVec& piplineBaseVec = Renderer::GetRenderPiplineCurrent();
 
 
@@ -834,9 +834,9 @@ namespace Rynex {
 		uint32_t i = 0;
 		while (checkResult == 0 && i <= countPiplines)
 		{
-			Ref<PiplineRenderBase> piplineRef = piplineBaseVec.GetPiplineType<InstanceMeshPiplineRenderDepth>(i);
+			Shared<PiplineRenderBase> piplineRef = piplineBaseVec.GetPiplineType<InstanceMeshPiplineRenderDepth>(i);
 			if (nullptr == piplineRef)
-				piplineRef = CreateRef<InstanceMeshPiplineRenderDepth>();
+				piplineRef = CreateShared<InstanceMeshPiplineRenderDepth>();
 			result = piplineRef->SubmitEntityMeshObject(meshObject, shader, model, instenceIndex, entityID);
 			checkResult = (result & PiplineResultState::Result_Success);
 			pipline = piplineRef;
@@ -848,17 +848,17 @@ namespace Rynex {
 		RY_CORE_ASSERT(checkResult != 0, "we dident find a Pipline or/and even a new did not work!");
 
 
-		Ref<UniformBuffer>& cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
+		Shared<UniformBuffer>& cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
 		pipline->SetCameraUniformBuffer(cameraPackedUB);
 
 
 		return pipline;
 	}
 
-	Ref<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetCurrentDirect(const SingleMeshObject& meshObject, const Ref<Shader>& shader, const glm::mat4& model, int entityID)
+	Shared<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetCurrentDirect(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID)
 	{
-		Ref<PiplineRenderBase> pipline = nullptr;
-		Ref<RenderTarget>& target = Renderer::GetRenderTargetCurrent();
+		Shared<PiplineRenderBase> pipline = nullptr;
+		Shared<RenderTarget>& target = Renderer::GetRenderTargetCurrent();
 		PiplineRefBaseVec& piplineBaseVec = s_Storage3D->m_InstencPiplineBaseVec;
 
 		PiplineResultState result = PiplineResultState::Result_None;
@@ -877,7 +877,7 @@ namespace Rynex {
 		}
 
 		RY_CORE_ASSERT(checkResult != 0, "we didn't find a Pipline or/and even a new did not work!");
-		Ref<UniformBuffer>& cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
+		Shared<UniformBuffer>& cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
 		pipline->SetCameraUniformBuffer(cameraPackedUB);
 
 
@@ -892,7 +892,7 @@ namespace Rynex {
 
 
 
-	Ref<Material> Renderer3D::GetMaterilNotInFustrem()
+	Shared<Material> Renderer3D::GetMaterilNotInFustrem()
 	{
 		if (nullptr == s_Storage3D->m_MaterilNotInFrustem)
 		{
@@ -900,12 +900,12 @@ namespace Rynex {
 			materielData.Color = glm::vec3(1.0f, 0.0f, 0.0f);
 			materielData.Alpha = 0.15f;
 			materielData.AmbientLigthe = 1.0f;
-			Ref<Texture> texture = Texture::White();
-			Ref<Shader> instanceShaderShade = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl"));
-			Ref<Shader> instanceShaderShape = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShape.glsl"));
-			Ref<Shader> instanceShaderDepth = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShadow.glsl"));
+			Shared<Texture> texture = Texture::White();
+			Shared<Shader> instanceShaderShade = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl"));
+			Shared<Shader> instanceShaderShape = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShape.glsl"));
+			Shared<Shader> instanceShaderDepth = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/InstenceMeshShadow.glsl"));
 
-			s_Storage3D->m_MaterilNotInFrustem = CreateRef<DefaultMaterial>(materielData, texture, instanceShaderShade, instanceShaderDepth);
+			s_Storage3D->m_MaterilNotInFrustem = CreateShared<DefaultMaterial>(materielData, texture, instanceShaderShade, instanceShaderDepth);
 		}
 		return s_Storage3D->m_MaterilNotInFrustem;
 	}
@@ -917,7 +917,7 @@ namespace Rynex {
 
 
 
-	Ref<PiplineRenderBase> Renderer3D::GetPipline(const Ref<MeshSingle>& meshSingle, const Ref<Material>& materiel)
+	Shared<PiplineRenderBase> Renderer3D::GetPipline(const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel)
 	{
 		RY_REMBER_FUNC_CHANGE("Add at befor using somthing to selkect the rigth renderPipline class!");
 		uint64_t hashNumber = 0ull;
@@ -933,17 +933,17 @@ namespace Rynex {
 		std::unordered_map<uint64_t, Weak<PiplineRenderBase>>& hashMapPipline = s_Storage3D->m_RenderPiplinesHashMap.at(index);
 
 		Weak<PiplineRenderBase>& renderPiplineWeak = hashMapPipline[hashNumber];
-		Ref<PiplineRenderBase> renderPiplineRef = renderPiplineWeak.lock();
+		Shared<PiplineRenderBase> renderPiplineRef = renderPiplineWeak.lock();
 		if (nullptr == renderPiplineRef)
 		{
-			renderPiplineRef = CreateRef<SingleMeshPiplineRenderShade>();
+			renderPiplineRef = CreateShared<SingleMeshPiplineRenderShade>();
 			renderPiplineWeak = renderPiplineRef;
 		}
 		return renderPiplineRef;
 	}
 
 
-	Ref<Texture> Renderer3D::GetDefaultCheckerboardTexture()
+	Shared<Texture> Renderer3D::GetDefaultCheckerboardTexture()
 	{
 
 		if (nullptr == s_Storage3D->m_CheckebordTex)
@@ -976,7 +976,7 @@ namespace Rynex {
 		return s_Storage3D->m_CheckebordTex;
 	}
 
-	Ref<Texture> Renderer3D::GetErrorTex()
+	Shared<Texture> Renderer3D::GetErrorTex()
 	{
 		if (nullptr == s_Storage3D->m_ErrorTex)
 		{

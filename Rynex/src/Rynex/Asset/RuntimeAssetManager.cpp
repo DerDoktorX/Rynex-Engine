@@ -29,11 +29,11 @@ namespace Rynex {
         return m_AssetRegistry.IsAssetInternal(handle);
     }
 
-    Ref<Asset> RuntimeAssetManager::GetAsset(AssetHandle handle)
+    Shared<Asset> RuntimeAssetManager::GetAsset(AssetHandle handle)
     {
         if (m_AssetRegistry.IsAssetInRegistry(handle))
         {
-            Ref<Asset> asset = Ref<Asset>();
+            Shared<Asset> asset = Shared<Asset>();
             if (m_LoadedAssets.find(handle) != m_LoadedAssets.end())
             {
                 asset = m_LoadedAssets.at(handle);
@@ -63,21 +63,21 @@ namespace Rynex {
 
         }
         RY_CORE_ASSERT(false, "Error on: 'RuntimeAssetManager::GetAsset' No Asset handle found!");
-        return Ref<Asset>();
+        return Shared<Asset>();
     }
 
-    Ref<Asset> RuntimeAssetManager::GetAsset(const FileSystem::Path& filepath)
+    Shared<Asset> RuntimeAssetManager::GetAsset(const FileSystem::Path& filepath)
     {
         RY_ASSET_ERROR("This Funktion 'RuntimeAssetManager::GetAsset' Don't need to Exist in Runtime!");
         return GetAsset(m_AssetRegistry.GetAssetHandle(filepath));
     }
 
-    Ref<Asset> RuntimeAssetManager::GetAssetAsync(AssetHandle handle)
+    Shared<Asset> RuntimeAssetManager::GetAssetAsync(AssetHandle handle)
     {
         return GetAsset(handle);
     }
 
-    Ref<Asset> RuntimeAssetManager::GetAssetAsync(const FileSystem::Path& path)
+    Shared<Asset> RuntimeAssetManager::GetAssetAsync(const FileSystem::Path& path)
     {
         AssetHandle handle = m_AssetRegistry.GetAssetHandle(path);
         return GetAsset(handle);
@@ -122,12 +122,12 @@ namespace Rynex {
         return IsAssetLoaded(handle);
     }
 
-    void RuntimeAssetManager::CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata, AssetHandle handle)
+    void RuntimeAssetManager::CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata, AssetHandle handle)
     {
         RY_CORE_ASSERT(false);
     }
 
-    AssetHandle RuntimeAssetManager::CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata)
+    AssetHandle RuntimeAssetManager::CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata)
     {
         AssetHandle handle = m_AssetRegistry.CreatLocaleAsset(asset, metadata);
         m_LoadedAssets[handle] = asset;
@@ -136,7 +136,7 @@ namespace Rynex {
         return AssetHandle(0);
     }
 
-    Ref<Asset> RuntimeAssetManager::GetLocaleAsset(AssetHandle handle)
+    Shared<Asset> RuntimeAssetManager::GetLocaleAsset(AssetHandle handle)
     {
         RY_CORE_ASSERT(false, "This funktion is not any longer Sepoted! Use the funktion GetAsset");
         if (IsAssetLoaded(handle) && !IsAssetHandleValid(handle))

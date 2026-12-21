@@ -69,16 +69,16 @@ namespace Rynex {
 
         struct Geometry
         {
-            static const Ref<IndexBuffer>& GetIndexBuffer(const Ref<MeshSingle>& meshSingle) { return meshSingle->GetShadeIndexBuffer(); }
-            static const Mesh::PerDrawObject& GetDrawObject(const Ref<MeshSingle>& meshSingle) { return meshSingle->GetShadePerDrawObjectIndirect(); }
+            static const Shared<IndexBuffer>& GetIndexBuffer(const Shared<MeshSingle>& meshSingle) { return meshSingle->GetShadeIndexBuffer(); }
+            static const Mesh::PerDrawObject& GetDrawObject(const Shared<MeshSingle>& meshSingle) { return meshSingle->GetShadePerDrawObjectIndirect(); }
 
-            static bool HasVAOFromMeshSingleIndexBuffer(const Ref<VertexArray>& vao, const Ref<MeshSingle>& meshSingle)
+            static bool HasVAOFromMeshSingleIndexBuffer(const Shared<VertexArray>& vao, const Shared<MeshSingle>& meshSingle)
             {
                 RY_CORE_ASSERT(nullptr != meshSingle, "Mesh is not valid!");
                 RY_CORE_ASSERT(nullptr != vao, "VertexArrayObject is not valid!");
 
-                const Ref<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
-                const Ref<IndexBuffer>& iab = vao->GetIndexBuffer();
+                const Shared<IndexBuffer>& iabShade = meshSingle->GetShadeIndexBuffer();
+                const Shared<IndexBuffer>& iab = vao->GetIndexBuffer();
 
                 return iabShade == iab;
             }
@@ -95,10 +95,10 @@ namespace Rynex {
                 UniformBinding_Materiel = 3,
             };
 
-            Ref<UniformBuffer> m_MaterielUB;
-            Ref<UniformBuffer> m_LightUB;
-            Ref<Texture> m_Albedo;
-            Ref<Texture> m_Shadow;
+            Shared<UniformBuffer> m_MaterielUB;
+            Shared<UniformBuffer> m_LightUB;
+            Shared<Texture> m_Albedo;
+            Shared<Texture> m_Shadow;
 
             Resources() = default;
             Resources(const Resources&) = default;
@@ -110,28 +110,28 @@ namespace Rynex {
                 {
                     CamerRenderPackages& viewPassPackege = viewPass.m_CameraPackege;
                     CamerRenderPackages::CamerPackage& cameraPackage = viewPassPackege.GetCamerPackage();
-                    const Ref<UniformBuffer>& cameraBuffer = cameraPackage.GetBuffer();
+                    const Shared<UniformBuffer>& cameraBuffer = cameraPackage.GetBuffer();
                     m_LightUB = cameraBuffer;
 
                     const RenderTarget& target = viewPassPackege.GetRenderTarget();
-                    const Ref<Framebuffer>& fb = target.GetFramebuffer();
-                    const Ref<Texture>& shadow = fb->GetDepthTexture();
+                    const Shared<Framebuffer>& fb = target.GetFramebuffer();
+                    const Shared<Texture>& shadow = fb->GetDepthTexture();
                     m_Shadow = shadow;
                 }
             }
 
-            void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>& buffer)  { m_LightUB = buffer; }
+            void SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>& buffer)  { m_LightUB = buffer; }
 
-            void SubmitRenderTargetResourceReadImg(const Ref<Texture>& texture) { m_Shadow = texture; }
+            void SubmitRenderTargetResourceReadImg(const Shared<Texture>& texture) { m_Shadow = texture; }
 
-            int CheckObject(const Ref<Material>& materielTest, Ref<Material>& materialThis)
+            int CheckObject(const Shared<Material>& materielTest, Shared<Material>& materialThis)
             {
                 int result = Result_None;
 
                 InstanceMeshPiplineRenderBase::CheckObject(materialThis, materielTest, result, Result_NotAllowedShadeDefinition, Result_NoShadeDefinitionSpaceLeft);
                 if (nullptr != materielTest)
                 {
-                    const Ref<Texture> texture = materielTest->GetAlbedoTextures();
+                    const Shared<Texture> texture = materielTest->GetAlbedoTextures();
                     InstanceMeshPiplineRenderBase::CheckObject(m_Albedo, texture, result, Result_NotAllowedTexture, Result_NoTextureSpaceLeft);
                 }
                 return result;
@@ -163,13 +163,13 @@ namespace Rynex {
                 return number;
             }
 
-            void AcquireFromMaterial(const Ref<Material>& material)
+            void AcquireFromMaterial(const Shared<Material>& material)
             {
                 m_MaterielUB = material->GetMaterielUniformBuffer();
                 m_Albedo = material->GetAlbedoTextures();
             }
 
-            int GetDrawMode(const Ref<Material>& material) const { return material->GetShadeRenderMode(); }
+            int GetDrawMode(const Shared<Material>& material) const { return material->GetShadeRenderMode(); }
 
             void Bind()
             {

@@ -14,9 +14,9 @@ namespace Rynex{
 		void Clear();
 		void ResetPipline();
 
-		Ref<PiplineRenderBase> GetRenderPipline(const Ref<MeshSingle>& meshSingle, const Ref<Material>& materiel);
-		Ref<PiplineRenderBase> CreateRenderPipline(const Ref<MeshSingle>& meshSingle, const Ref<Material>& materiel);
-		Ref<PiplineRenderBase> DestroyRenderPipline(const Ref<MeshSingle>& meshSingle, const Ref<Material>& materiel);
+		Shared<PiplineRenderBase> GetRenderPipline(const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel);
+		Shared<PiplineRenderBase> CreateRenderPipline(const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel);
+		Shared<PiplineRenderBase> DestroyRenderPipline(const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel);
 
 
 	private:

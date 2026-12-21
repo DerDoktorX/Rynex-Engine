@@ -44,8 +44,8 @@ namespace Rynex {
 		virtual uint32_t GetByteSize() const override { return m_Buffer.GetByteSize(); }
 		virtual uint32_t GetRenderID() const override { return m_Buffer.GetRenderID(); }
 
-		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<VertexBuffer> vb) override;
-		virtual void AddCopyData(Ref<VertexBuffer> vb) override;
+		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Shared<VertexBuffer> vb) override;
+		virtual void AddCopyData(Shared<VertexBuffer> vb) override;
 		
 		virtual const std::vector<uint8_t>& GetBufferData() const override;
 		virtual void FreeCpuBufferData() override;
@@ -104,8 +104,8 @@ namespace Rynex {
 
 		virtual uint32_t GetRenderID() const override { return m_Buffer.GetRenderID(); };
 
-		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Ref<IndexBuffer> ib) override;
-		virtual void AddCopyData(Ref<IndexBuffer> ib) override;
+		virtual void CopyData(uint32_t fromPoint, uint32_t toPoint, uint32_t byteSize, Shared<IndexBuffer> ib) override;
+		virtual void AddCopyData(Shared<IndexBuffer> ib) override;
 
 	    virtual void LoadDataFromGpuToCpu() override;
 		virtual const std::vector<uint8_t>& GetBufferData() const override;
@@ -196,7 +196,7 @@ namespace Rynex {
 #endif
 
 
-        explicit OpenGLUniformBuffer(const Ref<OpenGLUniformBuffer>& uniformBufferOpenGL);
+        explicit OpenGLUniformBuffer(const Shared<OpenGLUniformBuffer>& uniformBufferOpenGL);
 
 		virtual ~OpenGLUniformBuffer();
 

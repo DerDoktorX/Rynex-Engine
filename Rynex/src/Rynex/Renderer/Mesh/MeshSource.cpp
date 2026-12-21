@@ -14,9 +14,9 @@ namespace Rynex {
         static MeshSource::VertexAttributeSourceSlotArray SplitVertexAttributeOnSpecificSlots(const MeshSource::OptimizeMeshData& data);
 		namespace GenrateLoop {
 
-			static void GenareteTextureInPlace(const FileSystem::Path& path, Ref<Texture>& materielTexture)
+			static void GenareteTextureInPlace(const FileSystem::Path& path, Shared<Texture>& materielTexture)
 			{
-				Ref<Texture> texture = AssetManager::GetAsset<Texture>(path);
+				Shared<Texture> texture = AssetManager::GetAsset<Texture>(path);
 				if (nullptr == texture)
 					return;
 
@@ -27,18 +27,18 @@ namespace Rynex {
 
 			}
 
-			static Ref<Material> GetMaterielTexturesSingle(const MeshSource::MaterialMesh& materielSource)
+			static Shared<Material> GetMaterielTexturesSingle(const MeshSource::MaterialMesh& materielSource)
 			{
 				const std::vector<FileSystem::Path>& pathVec = materielSource.m_TexturesMaterial;
 				uint32_t count = pathVec.size();
 
-				std::vector<Ref<Texture>> materielTextureVec;
+				std::vector<Shared<Texture>> materielTextureVec;
 				materielTextureVec.resize(count);
 
 				for (uint32_t i = 0; i < count; i++)
 				{
 					const  FileSystem::Path& path = pathVec.at(i);
-					Ref<Texture>& texture = materielTextureVec.at(i);
+					Shared<Texture>& texture = materielTextureVec.at(i);
 					GenareteTextureInPlace(path, texture);
 				}
 				const glm::vec4& baseColor = materielSource.m_BaseColor;
@@ -55,20 +55,20 @@ namespace Rynex {
 					, specular
 					, ambientLigthe
 				};
-				Ref<Texture> texture = nullptr;
+				Shared<Texture> texture = nullptr;
 				if(!materielTextureVec.empty())
 					texture = materielTextureVec.front();
-				const Ref<Shader> instanceShaderShade = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl", FileSystem::Path::Origin::Engine));
-				const Ref<Shader> instanceShaderShape = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShape.glsl", FileSystem::Path::Origin::Engine));
-				const Ref<Shader> instanceShaderDepth = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShadow.glsl", FileSystem::Path::Origin::Engine));
+				const Shared<Shader> instanceShaderShade = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/shaders/InstenceMesh.glsl", FileSystem::Path::Origin::Engine));
+				const Shared<Shader> instanceShaderShape = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShape.glsl", FileSystem::Path::Origin::Engine));
+				const Shared<Shader> instanceShaderDepth = AssetManager::GetAsset<Shader>(FileSystem::Path("Engine-Resources/Editor-Assets/Shaders/InstenceMeshShadow.glsl", FileSystem::Path::Origin::Engine));
 
 
-				const Ref<Material> materiel = CreateRef<DefaultMaterial>(msd, texture, instanceShaderShade, instanceShaderDepth);
+				const Shared<Material> materiel = CreateShared<DefaultMaterial>(msd, texture, instanceShaderShade, instanceShaderDepth);
 				return materiel;
 			}
 
 
-			static void MaterielBufferSingle(const MeshSource::SourceMesh& meshSource, const std::vector<MeshSource::MaterialMesh>& materielsSources, std::vector<Ref<Material>>& materiels)
+			static void MaterielBufferSingle(const MeshSource::SourceMesh& meshSource, const std::vector<MeshSource::MaterialMesh>& materielsSources, std::vector<Shared<Material>>& materiels)
 			{
 
 				uint32_t materielIndex = meshSource.m_MaterielIndex;
@@ -80,7 +80,7 @@ namespace Rynex {
 				uint32_t size = materiels.size();
 				RY_CORE_ASSERT(materielIndex < size, "Buffer OverFlow");
 
-				Ref<Material>& materiel = materiels[materielIndex];
+				Shared<Material>& materiel = materiels[materielIndex];
 				if (nullptr == materiel)
 				{
 					materiels.at(materielIndex) = GetMaterielTexturesSingle(materielSource);
@@ -90,18 +90,18 @@ namespace Rynex {
 			struct SingleMeshBuffers
 			{
 			    MeshSource::VertexBufferSlotArray& m_VertexBufferAttributeSlotArrayRef;
-				Ref<IndexBuffer>& s_ShadeIndexBufferRef;
-				Ref<IndexBuffer>& m_DepthIndexBufferRef;
+				Shared<IndexBuffer>& s_ShadeIndexBufferRef;
+				Shared<IndexBuffer>& m_DepthIndexBufferRef;
 
 				Mesh::PerDrawObject& m_ShadePerDrawObjectRef;
 				Mesh::PerDrawObject& m_DepthPerDrawObjectRef;
 
-				Ref<MeshSingle>& m_MeshSingleRef;
+				Shared<MeshSingle>& m_MeshSingleRef;
 
                 explicit operator bool() const
 				{
                     bool result = false;
-                    for (Ref<VertexBuffer>& vertexBuffer : m_VertexBufferAttributeSlotArrayRef)
+                    for (Shared<VertexBuffer>& vertexBuffer : m_VertexBufferAttributeSlotArrayRef)
                     {
                         result = nullptr == vertexBuffer  || result;
                     }
@@ -114,7 +114,7 @@ namespace Rynex {
 				bool IsEveryRefInit() const
 				{
                     bool result = false;
-                    for (Ref<VertexBuffer>& vertexBuffer : m_VertexBufferAttributeSlotArrayRef)
+                    for (Shared<VertexBuffer>& vertexBuffer : m_VertexBufferAttributeSlotArrayRef)
                     {
                         result = nullptr == vertexBuffer  || result;
                     }
@@ -129,7 +129,7 @@ namespace Rynex {
 				
 			};
 
-			static void SetMeshBufferSetup(const Ref<VertexBuffer>& vba, Ref<IndexBuffer>& ib, const std::vector<uint32_t>& indicesVec, Mesh::PerDrawObject& perDrawObject)
+			static void SetMeshBufferSetup(const Shared<VertexBuffer>& vba, Shared<IndexBuffer>& ib, const std::vector<uint32_t>& indicesVec, Mesh::PerDrawObject& perDrawObject)
 			{
 				ib = IndexBuffer::Create(
 					indicesVec.data()
@@ -187,7 +187,7 @@ namespace Rynex {
 				const UUID& meshHandle = vertexSource.m_MeshHandle;
 				const std::string& meshName = vertexSource.m_MeshName;
 
-				gpuMeshBufferRef.m_MeshSingleRef = CreateRef<MeshSingle>(
+				gpuMeshBufferRef.m_MeshSingleRef = CreateShared<MeshSingle>(
 					meshDataIndex
 					, meshHandle
 					, meshSourceHandle
@@ -816,7 +816,7 @@ namespace Rynex {
 
 	
 
-	bool MeshSource::IsOneToOne(Ref<MeshStatic> meshStatic) const
+	bool MeshSource::IsOneToOne(Shared<MeshStatic> meshStatic) const
 	{
 		const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
 		const std::vector<MeshStatic::SingleObjectMeshData>& sourceSingleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
@@ -1142,7 +1142,7 @@ namespace Rynex {
 		m_VertexBufferAttributeVec.clear();
 		m_SingleMeshVec.clear();
 
-		for (Ref<Material>& m : m_MaterialsVec)
+		for (Shared<Material>& m : m_MaterialsVec)
 		{
 			RY_DESTROY_REF(m);
 		}

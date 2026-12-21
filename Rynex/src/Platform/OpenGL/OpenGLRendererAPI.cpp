@@ -418,7 +418,7 @@ namespace Rynex {
 		glClear(GL_DEPTH_BUFFER_BIT);
 	}
 
-	void OpenGLRendererAPI::DrawIndexedMesh(const Ref<VertexArray>& vertexArray, uint32_t indexCount)
+	void OpenGLRendererAPI::DrawIndexedMesh(const Shared<VertexArray>& vertexArray, uint32_t indexCount)
 	{
 		vertexArray->Bind();
 		uint32_t count = indexCount ? indexCount : vertexArray->GetIndexBuffer()->GetCount();
@@ -427,7 +427,7 @@ namespace Rynex {
 		glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_INT, nullptr);
 	}
 
-	void OpenGLRendererAPI::DrawIndexedMeshInstancing(uint32_t instecing, const Ref<VertexArray>& vertexArray, uint32_t indexCount)
+	void OpenGLRendererAPI::DrawIndexedMeshInstancing(uint32_t instecing, const Shared<VertexArray>& vertexArray, uint32_t indexCount)
 	{
 		vertexArray->Bind();
 		uint32_t count = indexCount ? indexCount : vertexArray->GetIndexBuffer()->GetCount();
@@ -443,20 +443,20 @@ namespace Rynex {
 		GLuint  baseInstance;
 	} DrawElementsIndirectCommandOpenGL;
 
-	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, uint32_t drawCount, void* indrictDraw, uint32_t indirectStrideSize)
+	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, uint32_t drawCount, void* indrictDraw, uint32_t indirectStrideSize)
 	{
 		uint32_t stride = sizeof(DrawElementsIndirectCommandOpenGL) - indirectStrideSize;
-		Ref<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
+		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
 		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
 
 		glMultiDrawElementsIndirect(mode, GL_UNSIGNED_INT, indrictDraw, drawCount, stride);
 	}
 
-	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, uint32_t drawCount, uint32_t indirectStrideSize)
+	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, uint32_t drawCount, uint32_t indirectStrideSize)
 	{
 		uint32_t stride = sizeof(DrawElementsIndirectCommandOpenGL) - indirectStrideSize;
 		vertexArray->Bind();
-		Ref<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
+		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
 		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
 
 
@@ -465,12 +465,12 @@ namespace Rynex {
 
 	
 
-	void OpenGLRendererAPI::DrawElement(const Ref<VertexArray>& vertexArray, const Mesh::PerDrawObject& drawObject)
+	void OpenGLRendererAPI::DrawElement(const Shared<VertexArray>& vertexArray, const Mesh::PerDrawObject& drawObject)
 	{
 		vertexArray->Bind();
 
 
-		Ref<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
+		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
 		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
 
 		uint32_t indexCount = drawObject.m_IndexCount;
@@ -486,7 +486,7 @@ namespace Rynex {
 
 	}
 
-	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, const Ref<IndirectBuffer>& indriectBuffer, uint32_t drawCount)
+	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, const Shared<IndirectBuffer>& indriectBuffer, uint32_t drawCount)
 	{
 		RY_CORE_ASSERT(indriectBuffer->GetCount() >= drawCount, "To many DrawCounts");
 		uint32_t stride = sizeof(DrawElementsIndirectCommandOpenGL) - indriectBuffer->GetStrideSize();
@@ -495,14 +495,14 @@ namespace Rynex {
 		glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, nullptr, drawCount, stride);
 	}
 
-	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Ref<VertexArray>& vertexArray, const Ref<IndirectBuffer>& indriectBuffer)
+	void OpenGLRendererAPI::DrawMultyMeshIndirect(const Shared<VertexArray>& vertexArray, const Shared<IndirectBuffer>& indriectBuffer)
 	{
 		uint32_t stride = sizeof(DrawElementsIndirectCommandOpenGL) - indriectBuffer->GetStrideSize();
 		vertexArray->Bind();
 		indriectBuffer->Bind();
 		
 	
-		Ref<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
+		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
 		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
 		uint32_t count = indriectBuffer->GetCount();
 		glMultiDrawElementsIndirect(mode, GL_UNSIGNED_INT, nullptr, count, stride);
@@ -511,7 +511,7 @@ namespace Rynex {
 	}
 	
 
-	void OpenGLRendererAPI::DrawStripsMesh(const Ref<VertexArray>& vertexArray, uint32_t indexCount )
+	void OpenGLRendererAPI::DrawStripsMesh(const Shared<VertexArray>& vertexArray, uint32_t indexCount )
 	{
 
 		vertexArray->Bind();
@@ -522,28 +522,28 @@ namespace Rynex {
 
 	
 
-	void OpenGLRendererAPI::DrawIndexedLine(const Ref<VertexArray>& vertexArray, uint32_t indexCount)
+	void OpenGLRendererAPI::DrawIndexedLine(const Shared<VertexArray>& vertexArray, uint32_t indexCount)
 	{
 		vertexArray->Bind();
 		uint32_t count = indexCount ? indexCount : vertexArray->GetIndexBuffer()->GetCount();
 		glDrawElements(GL_LINES, count, GL_UNSIGNED_INT, nullptr);
 	}
 
-	void OpenGLRendererAPI::DrawIndexedLineLoop(const Ref<VertexArray>& vertexArray, uint32_t indexCount)
+	void OpenGLRendererAPI::DrawIndexedLineLoop(const Shared<VertexArray>& vertexArray, uint32_t indexCount)
 	{
 		vertexArray->Bind();
 		uint32_t count = indexCount ? indexCount : vertexArray->GetIndexBuffer()->GetCount();
 		glDrawElements(GL_LINE_LOOP, count, GL_UNSIGNED_INT, nullptr);
 	}
 
-	void OpenGLRendererAPI::DrawIndexedPoints(const Ref<VertexArray>& vertexArray, uint32_t indexCount)
+	void OpenGLRendererAPI::DrawIndexedPoints(const Shared<VertexArray>& vertexArray, uint32_t indexCount)
 	{
 		vertexArray->Bind();
 		uint32_t count = indexCount ? indexCount : vertexArray->GetIndexBuffer()->GetCount();
 		glDrawElements(GL_POINT, count, GL_UNSIGNED_INT, nullptr);
 	}
 
-	void OpenGLRendererAPI::DrawPatches(const Ref<VertexArray>& vertexArray, uint32_t indexCount)
+	void OpenGLRendererAPI::DrawPatches(const Shared<VertexArray>& vertexArray, uint32_t indexCount)
 	{
 		vertexArray->Bind();
 		uint32_t count = indexCount ? indexCount : vertexArray->GetIndexBuffer()->GetCount();

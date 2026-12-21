@@ -68,7 +68,7 @@ namespace Rynex {
 		static void AssetFileWatcher();
 
 #if RY_EDITOR_ASSETMANGER_THREADE-1
-		static void SetAssetRegestriy(const std::filesystem::path& curentPath, Ref<EditorAssetManager>& assetManager);
+		static void SetAssetRegestriy(const std::filesystem::path& curentPath, Shared<EditorAssetManager>& assetManager);
 #endif
 
 	private:
@@ -102,17 +102,17 @@ namespace Rynex {
 		void OnLoadAsset(AssetHandle handle);
 
 	private:
-		Ref<Project> m_Project;
+		Shared<Project> m_Project;
 		std::filesystem::path m_BaseDirectory;
 		FileSystem::Path m_CurrentDirectory;
 
-		Ref<Texture>	m_DirectoryIcon;
+		Shared<Texture>	m_DirectoryIcon;
 		//Files
-		Ref<Texture>	m_FileIconDefault;
-		Ref<Texture>	m_FileIconError;
-		Ref<Texture> 	m_FileIconScene;
-		Ref<Texture>	m_FileIconShader;
-		Ref<Texture>	m_FileIconTexture;
+		Shared<Texture>	m_FileIconDefault;
+		Shared<Texture>	m_FileIconError;
+		Shared<Texture> 	m_FileIconScene;
+		Shared<Texture>	m_FileIconShader;
+		Shared<Texture>	m_FileIconTexture;
 
 
 		bool m_CompletAssetDirectory = false;
@@ -122,9 +122,9 @@ namespace Rynex {
 		
 		// AssetDirectory m_AssetDirectorys;
 #if RY_EDITOR_ASSETMANGER_THREADE
-		Ref<EditorAssetManagerThread> m_AssetManger;
+		Shared<EditorAssetManagerThread> m_AssetManger;
 #else
-		Ref<EditorAssetManager> m_AssetManger;
+		Shared<EditorAssetManager> m_AssetManger;
 #endif
 		CreateFrambuffer m_CreateFrambuffer = CreateFrambuffer();
 		std::vector<DealteAsset> m_DealeteAssetList;

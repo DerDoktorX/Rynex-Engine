@@ -36,14 +36,14 @@ namespace Rynex {
 	class RYNEX_API ScriptInstance
 	{
 	public:
-		ScriptInstance(Ref<ScriptClass> scriptClass, Entity entity);
+		ScriptInstance(Shared<ScriptClass> scriptClass, Entity entity);
 
 		void InvokeCreate();
 		void InvokeOnUpdate(float ts);
 		void InvokeOnDrawn();
 		void InvokeOnDestroy();
 	private:
-		Ref<ScriptClass> m_ScriptClass;
+		Shared<ScriptClass> m_ScriptClass;
 
 		MonoObject* m_Instance = nullptr;
 		MonoMethod* m_Constructor = nullptr;
@@ -82,7 +82,7 @@ namespace Rynex {
 		static void OnDestroyEntity(Entity entity);
 		static Scene* GetSceneContext();
 
-		static std::unordered_map<std::string, Ref<ScriptClass>> GetEntityClasses();
+		static std::unordered_map<std::string, Shared<ScriptClass>> GetEntityClasses();
 		
 		static MonoImage* GetCoreAssemblyImage();
 		static MonoImage* GetAppAssemblyImage();

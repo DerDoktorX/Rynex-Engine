@@ -373,8 +373,8 @@ namespace Deserialize {
 
 
 
-	static bool AssetFormate(YAML::Node nodeE, Rynex::Ref<Rynex::Texture>* entityC, bool async);
-    static bool AssetFormate(YAML::Node nodeE, Rynex::Ref<Rynex::MeshStatic>* entityC, bool async);
+	static bool AssetFormate(YAML::Node nodeE, Rynex::Shared<Rynex::Texture>* entityC, bool async);
+    static bool AssetFormate(YAML::Node nodeE, Rynex::Shared<Rynex::MeshStatic>* entityC, bool async);
 
 
 }

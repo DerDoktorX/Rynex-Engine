@@ -9,11 +9,11 @@ namespace Rynex {
 	private:
 		// using T = Texture;
 		using EntityVec = std::vector<int>;
-		using PairResource = std::pair<Ref<T>, EntityVec>;
-		using ConstItMap = typename HashMapNode<Ref<T>, uint64_t>::const_iterator;
+		using PairResource = std::pair<Sheard<T>, EntityVec>;
+		using ConstItMap = typename HashMapNode<Sheard<T>, uint64_t>::const_iterator;
 	public:
 
-		uint64_t GetOrCreate(const Ref<T>& object, int enitity)
+		uint64_t GetOrCreate(const Sheard<T>& object, int enitity)
 		{
 			uint64_t idIndex = GetIndexIdOrCreate(object);
 			PairResource& resurce = m_List.at(idIndex);
@@ -45,7 +45,7 @@ namespace Rynex {
 
 		}
 
-		Ref<T>& Get(uint64_t id)
+		Sheard<T>& Get(uint64_t id)
 		{
 			RY_CORE_ASSERT(id < m_List.size());
 			return m_List.at(id).first;
@@ -96,7 +96,7 @@ namespace Rynex {
 			return max;
 		}
 
-		uint64_t GetIndexId(const Ref<T>& object) const
+		uint64_t GetIndexId(const Sheard<T>& object) const
 		{
 			constexpr size_t max = std::numeric_limits<size_t>::max();
 			ConstItMap it = m_ResurceIdMap.find(object);
@@ -108,7 +108,7 @@ namespace Rynex {
 			return idIndex;
 		}
 
-		uint64_t GetIndexIdOrCreate(const Ref<T>& object)
+		uint64_t GetIndexIdOrCreate(const Sheard<T>& object)
 		{
 			ConstItMap it = m_ResurceIdMap.find(object);
 			if(it != m_ResurceIdMap.end())
@@ -124,6 +124,6 @@ namespace Rynex {
 	private:
 		std::vector<PairResource> m_List;
 
-		HashMapNode<Ref<T>, uint64_t> m_ResurceIdMap;
+		HashMapNode<Sheard<T>, uint64_t> m_ResurceIdMap;
 	};
 }

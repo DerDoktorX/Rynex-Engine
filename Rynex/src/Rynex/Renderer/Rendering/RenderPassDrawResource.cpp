@@ -26,10 +26,10 @@ namespace Rynex {
 
         void RenderPassDrawResource::SubmitVisibleObjects(RenderProxyPtr renderProxy, int lodTier)
         {
-            const Ref<Material>& materiel = renderProxy->GetMaterial();
-            const Ref<MeshSingle>& mesh = renderProxy->GetMesh();
+            const Shared<Material>& materiel = renderProxy->GetMaterial();
+            const Shared<MeshSingle>& mesh = renderProxy->GetMesh();
 #if 0
-            const Ref<Shader>& shader = materiel->GetShaderForDraw(m_OutPutLayout, lodTier);
+            const Shared<Shader>& shader = materiel->GetShaderForDraw(m_OutPutLayout, lodTier);
             int drawSpec = materiel->GetDrawSpecification(m_OutPutLayout, lodTier);
 #endif
             Batch3DKey key = Batch3DKey(materiel, mesh, m_OutPutLayout, lodTier);

@@ -17,11 +17,11 @@ namespace Rynex {
 
         namespace GenrateLoop{
 
-            static void MaterielBuffer(const MeshSource::SourceMesh& meshSource, const std::vector<MeshSource::MaterialMesh>& materielSource, std::vector<Mesh::MeshMaterielIndex>& materielBuffer, std::vector<Ref<Material>>& materiels)
+            static void MaterielBuffer(const MeshSource::SourceMesh& meshSource, const std::vector<MeshSource::MaterialMesh>& materielSource, std::vector<Mesh::MeshMaterielIndex>& materielBuffer, std::vector<Shared<Material>>& materiels)
             {
                 int materielIndex = static_cast<int>(meshSource.m_MaterielIndex);
                 
-                Ref<Material> materiel = CreateRef<DefaultMaterial>();
+                Shared<Material> materiel = CreateShared<DefaultMaterial>();
                 materielBuffer.emplace_back<Mesh::MeshMaterielIndex>(
                     Mesh::MeshMaterielIndex{
                         materielIndex
@@ -29,8 +29,8 @@ namespace Rynex {
                 );
 
 
-                materiels.emplace_back<Ref<Material>>(
-                    Ref<Material>{
+                materiels.emplace_back<Shared<Material>>(
+                    Shared<Material>{
                         materiel
                     }
                 );
@@ -95,12 +95,12 @@ namespace Rynex {
 
    
 
-        static void GenartaeStaticMatrixBufferNode( std::vector<Mesh::MeshRenderObject>& objectVec, const glm::mat4& localeParent, const MeshSource::EntityNodes& sourceNodes, std::vector<uint32_t>& sortMatrix, const Ref<MeshSource>& source)
+        static void GenartaeStaticMatrixBufferNode( std::vector<Mesh::MeshRenderObject>& objectVec, const glm::mat4& localeParent, const MeshSource::EntityNodes& sourceNodes, std::vector<uint32_t>& sortMatrix, const Shared<MeshSource>& source)
         {
 
-            const std::vector<Ref<MeshSingle>>& meshSingleVec = source->GetMeshSingleVecConst();
+            const std::vector<Shared<MeshSingle>>& meshSingleVec = source->GetMeshSingleVecConst();
             const std::vector<MeshSource::SourceMesh>& meshSourcesVec = source->GetMeshSourcesConst();
-            const std::vector<Ref<Material>>& materialVec = source->GetMaterialsVecConst();
+            const std::vector<Shared<Material>>& materialVec = source->GetMaterialsVecConst();
 
             uint32_t meshSize = sourceNodes.m_ObjectMeshIndexVec.size();
             
@@ -131,8 +131,8 @@ namespace Rynex {
 
                 RY_CORE_ASSERT(indexMateriel < sizeMateriel, "Higher Materiel Index then Expected {}", indexMateriel);
 
-                const Ref<Material>& material = materialVec.at(indexMateriel);
-                const Ref<MeshSingle>& singleMesh = meshSingleVec.at(objectMeshIndex);
+                const Shared<Material>& material = materialVec.at(indexMateriel);
+                const Shared<MeshSingle>& singleMesh = meshSingleVec.at(objectMeshIndex);
                 
                 sortMatrix.emplace_back(objectMeshIndex);
                 objectVec.emplace_back<Mesh::MeshRenderObject>(
@@ -156,7 +156,7 @@ namespace Rynex {
 
         }
 
-        static void GenartaeStaticMatrixBuffer(const MeshSource::EntityNodes& sourceNodes, std::vector<Mesh::MeshRenderObject>& meshRenderObject, const Ref<MeshSource>& source)
+        static void GenartaeStaticMatrixBuffer(const MeshSource::EntityNodes& sourceNodes, std::vector<Mesh::MeshRenderObject>& meshRenderObject, const Shared<MeshSource>& source)
         {
             std::vector<uint32_t> orderMatrixIndicies;
             std::vector<Mesh::MeshRenderObject> unoredeObjectVec;
@@ -216,8 +216,8 @@ namespace Rynex {
             uint32_t size = objectVec.size();
        
             ResizeToGreater(size, objectVec, Mesh::MeshRenderObject{ 
-                Ref<MeshSingle>(nullptr), 
-                Ref<Material>(nullptr), 
+                Shared<MeshSingle>(nullptr),
+                Shared<Material>(nullptr),
                 std::string("Not Set"), 
                 glm::mat4(-1.5f), 
                 static_cast<uint32_t>(-1),
@@ -250,20 +250,20 @@ namespace Rynex {
     }
 
 
-    Ref<MeshStatic> Mesh::CreateStaticMesh(Ref<MeshSource> source)
+    Shared<MeshStatic> Mesh::CreateStaticMesh(Shared<MeshSource> source)
     {
-        Ref<MeshStatic> meshStatic = source->GetStaticMesh();
+        Shared<MeshStatic> meshStatic = source->GetStaticMesh();
         if (meshStatic != nullptr)
         {
             return meshStatic;
         }
         uint32_t i = 0;
         const std::vector<MeshSource::VertexBufferSlotArray>& vabVec = source->GetVertexBufferVec();
-        const std::vector<Ref<IndexBuffer>>& iabVec = source->GetShadeIndexBufferVec();
+        const std::vector<Shared<IndexBuffer>>& iabVec = source->GetShadeIndexBufferVec();
 
 
         const MeshSource::EntityNodes& node = source->GetNodes();
-        std::vector<Ref<Material>>& materiels = source->GetMaterialsVec();
+        std::vector<Shared<Material>>& materiels = source->GetMaterialsVec();
 
 
         if (!source->HasMeshDataGenerated())
@@ -272,7 +272,7 @@ namespace Rynex {
         }
 
 
-        meshStatic = CreateRef<MeshStatic>(source);
+        meshStatic = CreateShared<MeshStatic>(source);
 
         RY_CORE_ASSERT(meshStatic);
         source->SetStaticMesh(meshStatic);
@@ -280,10 +280,10 @@ namespace Rynex {
         return meshStatic;
     }
 
-    Ref<MeshStatic> Mesh::CreateStaticMesh(const FileSystem::Path& path)
+    Shared<MeshStatic> Mesh::CreateStaticMesh(const FileSystem::Path& path)
     {
-        Ref<MeshSource> source = AssetManager::GetAsset<MeshSource>(path);
-        Ref<MeshStatic> meshStatic = Mesh::CreateStaticMesh(source);
+        Shared<MeshSource> source = AssetManager::GetAsset<MeshSource>(path);
+        Shared<MeshStatic> meshStatic = Mesh::CreateStaticMesh(source);
         return meshStatic;
     }
 

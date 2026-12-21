@@ -6,11 +6,11 @@ namespace Rynex {
 
     struct ShaderComputeList
     {
-        Ref<Shader> m_Shader;
-        Ref<IndirectBuffer> m_DispatchBuffer;
+        Shared<Shader> m_Shader;
+        Shared<IndirectBuffer> m_DispatchBuffer;
         glm::uvec3 m_DispatchGroups;
 
-        Ref<BindingShaderLayoutStatic> m_BindingLayout;
+        Shared<BindingShaderLayoutStatic> m_BindingLayout;
 
 
         void Sort();

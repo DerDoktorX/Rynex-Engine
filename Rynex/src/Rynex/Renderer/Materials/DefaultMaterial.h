@@ -20,7 +20,7 @@ namespace Rynex {
     {
     public:
 #if 0
-        using PackageArrayMap = StorageMapPackage<Ref<Material>, MaterielShaderData>;
+        using PackageArrayMap = StorageMapPackage<Shared<Material>, MaterielShaderData>;
         using PackageArrayDynamic = StorageArrayPackage<MaterielShaderData>;
         using PackageArrayStatic = UniformArrayPackage<MaterielShaderData>;
         using Package = UniformDataPackage<MaterielShaderData>;
@@ -29,8 +29,8 @@ namespace Rynex {
         DefaultMaterial();
         DefaultMaterial(const MaterielShaderData& data, const std::vector<Pass>& vec);
 
-        DefaultMaterial(std::vector<FileSystem::Path>&& vecPath, Ref<Shader> shaderShade, Ref<Shader> shaderDepth);
-        explicit DefaultMaterial(const MaterielShaderData& data, Ref<Texture> tex, Ref<Shader> shaderShade, Ref<Shader> shaderDepth);
+        DefaultMaterial(std::vector<FileSystem::Path>&& vecPath, Shared<Shader> shaderShade, Shared<Shader> shaderDepth);
+        explicit DefaultMaterial(const MaterielShaderData& data, Shared<Texture> tex, Shared<Shader> shaderShade, Shared<Shader> shaderDepth);
         virtual ~DefaultMaterial();
 
         virtual void SetColor(const glm::vec3& color) override { m_Change = true; m_BufferData.Color = color; }
@@ -53,32 +53,32 @@ namespace Rynex {
         
         virtual void UpdateMaterielData(void* materielArrayData, uint32_t offset, uint32_t byteSize) const override;
 
-        virtual int AddMaterielAlbedoTextures(Ref<BindlessTextureArray>& bindlesTexures) const override;
-        virtual int GetMaterielAlbedoTextures(Ref<BindlessTextureArray>& bindlesTexures) const override;
-        virtual Ref<UniformBuffer> GetMaterielUniformBuffer() override;
+        virtual int AddMaterielAlbedoTextures(Shared<BindlessTextureArray>& bindlesTexures) const override;
+        virtual int GetMaterielAlbedoTextures(Shared<BindlessTextureArray>& bindlesTexures) const override;
+        virtual Shared<UniformBuffer> GetMaterielUniformBuffer() override;
 
         virtual AssetType GetType() const override { return AssetType::BasicMaterial; }
 
-        virtual Ref<Texture> GetAlbedoTextures() const override { return m_DefaultMap; }
+        virtual Shared<Texture> GetAlbedoTextures() const override { return m_DefaultMap; }
 
         virtual bool HasSpecForDraw(const BufferLayout& layout, int lodTier) const override;
         
 
-        virtual std::vector<Ref<Texture>> GetTextureForDraw(const BufferLayout& layout, int lodTier) const override;
-        virtual const Ref<Shader>& GetShaderForDraw(const BufferLayout& layout, int lodTier) const override;
+        virtual std::vector<Shared<Texture>> GetTextureForDraw(const BufferLayout& layout, int lodTier) const override;
+        virtual const Shared<Shader>& GetShaderForDraw(const BufferLayout& layout, int lodTier) const override;
         virtual DrawSpecification::BatchConfig GetDrawSpecification(const BufferLayout& layout, int lodTier) const override;
         virtual int GetRenderMode(const BufferLayout& layout, int lodTier) const override;
         virtual int GetLayoutIndex(const BufferLayout& layout, int lodTier) const override;
         
         virtual bool HasSpecForDraw(const BufferLayout& layout, int lodTier) override;
-        virtual std::vector<Ref<Texture>> GetTextureForDraw() override;
-        virtual const Ref<Shader>& GetShaderForDraw() override;
+        virtual std::vector<Shared<Texture>> GetTextureForDraw() override;
+        virtual const Shared<Shader>& GetShaderForDraw() override;
         virtual DrawSpecification::BatchConfig GetDrawSpecification() override;
         virtual int GetRenderMode() override;
         virtual int GetLayoutIndex() override;
 
     private:
-        Ref<Texture> m_DefaultMap;
+        Shared<Texture> m_DefaultMap;
         Pass* m_LastPassPtr;
         Weak<UniformBuffer> m_UniformMaterial;
         MaterielShaderData m_BufferData;

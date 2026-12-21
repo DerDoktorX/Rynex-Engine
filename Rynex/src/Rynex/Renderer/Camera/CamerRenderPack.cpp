@@ -18,7 +18,7 @@ namespace Rynex {
 				const N* dataPtr = &data;
 				uint32_t sizeByte = sizeof(N);
 
-				Ref<UniformBuffer> buffer = UniformBuffer::Create(dataPtr, sizeByte);
+				Shared<UniformBuffer> buffer = UniformBuffer::Create(dataPtr, sizeByte);
 				packege.SetBuffer(buffer);
 				packege.ForceLoadeAllDataUpNeeded();
 
@@ -41,7 +41,7 @@ namespace Rynex {
 	{
 	}
 
-	CamerRenderPackages::CamerRenderPackages(const Ref<Framebuffer>& fb, const glm::ivec4& display, const glm::mat4& model, const glm::mat4& projection)
+	CamerRenderPackages::CamerRenderPackages(const Shared<Framebuffer>& fb, const glm::ivec4& display, const glm::mat4& model, const glm::mat4& projection)
 		: m_RenderTarget(fb)
 		, m_CamerPackage(CamerPackage())
 		, m_DisplayPackage(display)
@@ -52,7 +52,7 @@ namespace Rynex {
 		SetCamerDataModel(model);
 	}
 
-	CamerRenderPackages::CamerRenderPackages(const Ref<Framebuffer>& fb, const glm::mat4& model, const glm::mat4& projection)
+	CamerRenderPackages::CamerRenderPackages(const Shared<Framebuffer>& fb, const glm::mat4& model, const glm::mat4& projection)
 		: m_RenderTarget(fb)
 		, m_CamerPackage(CamerPackage())
 		, m_DisplayPackage(DisplayPackage(DisplayData()))
@@ -167,19 +167,19 @@ namespace Rynex {
 	}
 
 
-	void CamerRenderPackages::SetCamerPackageOnSlot(Ref<ShaderDrawList>& list, uint32_t bindSlot)
+	void CamerRenderPackages::SetCamerPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
 	{
 		RY_CORE_ASSERT(bindSlot < list->GetBindUniform().size(), "Data Overflow!");
 		list->GetBindUniform()[bindSlot] = m_CamerPackage.GetBuffer();
 	}
 
-	void CamerRenderPackages::SeteDisplayPackageOnSlot(Ref<ShaderDrawList>& list, uint32_t bindSlot)
+	void CamerRenderPackages::SeteDisplayPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
 	{
 		RY_CORE_ASSERT(bindSlot < list->GetBindUniform().size(), "Data Overflow!");
 		list->GetBindUniform()[bindSlot] = m_DisplayPackage.GetBuffer();
 	}
 
-	void CamerRenderPackages::SeteDebugePackageOnSlot(Ref<ShaderDrawList>& list, uint32_t bindSlot)
+	void CamerRenderPackages::SeteDebugePackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
 	{
 		RY_CORE_ASSERT(bindSlot < list->GetBindUniform().size(), "Data Overflow!");
 		list->GetBindUniform()[bindSlot] = m_DebugePackage.GetBuffer();

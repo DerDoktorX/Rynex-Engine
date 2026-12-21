@@ -107,9 +107,9 @@ namespace Rynex {
 	
 		uint32_t GetOpenGLTextureTarget() const;
 		uint32_t GetOpenGLTextureDataFormate() const;
-		bool CopyFromTextureToTexture(const Ref<OpenGLTextureStorageModern>& textureDst);
-		bool CopyFromTextureToTexture(const Ref<OpenGLTextureStorageModern>& textureDst, const glm::uvec3& size);
-		bool CopyFromTextureToTexture(const Ref<OpenGLTextureStorageModern>& textureDst, const glm::uvec3& size, const glm::uvec3& offsetSrc, const glm::uvec3& offsetDst);
+		bool CopyFromTextureToTexture(const Shared<OpenGLTextureStorageModern>& textureDst);
+		bool CopyFromTextureToTexture(const Shared<OpenGLTextureStorageModern>& textureDst, const glm::uvec3& size);
+		bool CopyFromTextureToTexture(const Shared<OpenGLTextureStorageModern>& textureDst, const glm::uvec3& size, const glm::uvec3& offsetSrc, const glm::uvec3& offsetDst);
 
 	private:		
 		std::vector<uint8_t> m_Data;
@@ -153,10 +153,10 @@ namespace Rynex {
 		virtual void UnBind(uint32_t slot = 0) const override;
 
 
-		virtual void SetTextureToArray(int index, const Ref<Texture>& texture, bool instandGPUploade = false) override;
+		virtual void SetTextureToArray(int index, const Shared<Texture>& texture, bool instandGPUploade = false) override;
 		virtual void SetTextureToArray(int index, std::nullptr_t, bool instandGPUploade = false) override;
 
-		virtual Ref<Texture> GetTextureToArray(int index) override;
+		virtual Shared<Texture> GetTextureToArray(int index) override;
 
 		virtual void ResizeTextureArray(int size, bool instandGPUploade = false) override;
 
@@ -186,7 +186,7 @@ namespace Rynex {
 		uint32_t GetPerTextureByteSize() const;
 
 	private:
-		bool HasTextureMoreThenOnce(const Ref<Texture>& texture);
+		bool HasTextureMoreThenOnce(const Shared<Texture>& texture);
 
 		void SetupeSpecficationVaribels();
 		void ClearLocaleDataStore();

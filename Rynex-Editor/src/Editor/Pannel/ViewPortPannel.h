@@ -39,20 +39,20 @@ namespace Rynex {
 
 		void OnEventCamera(Event& e);
 		bool OnMousPressed(MouseButtenPressedEvent& e);
-		const std::vector<Ref<ViewPort>>& GetViewPorts() const { return m_ViewPorts; }
+		const std::vector<Shared<ViewPort>>& GetViewPorts() const { return m_ViewPorts; }
 
 		const glm::vec2& GetWindowSize() const { return m_WindowSize; }
 		const glm::vec2* GetWindowBounds() const { return m_WindowBounds; }
 		glm::ivec2* GetStaicResultionSizePtr() { return &m_StaticGameReslution; }
 
-		void SetNewAktiveSecen(const Ref<Scene>& scene);
+		void SetNewAktiveSecen(const Shared<Scene>& scene);
 		bool* GetStaicResultionState() { return &m_StaticReslution; }
 		
 		void OnStaicResultion();
 
 		void SetComputeInvocation(const glm::vec3& invocation);
 		int64_t GetSceneRenderTime() const { return m_SceneRenderUpdateTime; };
-		Ref<Texture> GetFinaleImage() const;
+		Shared<Texture> GetFinaleImage() const;
 		static void RenderEntityAndParentRecusiv(int* drawCount, Entity e);
 	private:
 		void WindowResize(const glm::vec2& windowSize);
@@ -78,23 +78,23 @@ namespace Rynex {
 		bool						m_StaticReslution = false;
 		bool						m_BeforSelected = false;
 
-		Ref<Scene>					m_AktiveScene = nullptr;
-		Ref<Texture>				m_Image = nullptr;
-		Ref<EditorCamera>			m_Camera = nullptr;
-		Ref<Shader>					m_Filtering = nullptr;
+		Shared<Scene>					m_AktiveScene = nullptr;
+		Shared<Texture>				m_Image = nullptr;
+		Shared<EditorCamera>			m_Camera = nullptr;
+		Shared<Shader>					m_Filtering = nullptr;
 
 		SceneState					m_SceneState;
 		
 
 		EditorLayer*				m_EditorLayer = nullptr;
 
-		Ref<Framebuffer>			m_Framebuffer = nullptr;
-		Ref<Framebuffer>			m_SelectedFramebuffer = nullptr;
+		Shared<Framebuffer>			m_Framebuffer = nullptr;
+		Shared<Framebuffer>			m_SelectedFramebuffer = nullptr;
 		std::string					m_WindowName;
 
 		int							*m_GizmoType = nullptr;
 		Entity						m_HoveredEntity;
-		std::vector<Ref<ViewPort>>	m_ViewPorts;
+		std::vector<Shared<ViewPort>>	m_ViewPorts;
 		MaterialComponent			m_MaterialC;
 		int64_t						m_SceneRenderUpdateTime;
 		RenderTarget				m_SelctedTarget;
@@ -115,7 +115,7 @@ namespace Rynex {
 		ViewPort();
 		~ViewPort();
 
-		void OnAttache(const Ref<Framebuffer>& frambuffer, const Ref<Framebuffer>& selectedFrameBuffer, const Ref<EditorCamera>& editorCamera, const Ref<Shader>& shader
+		void OnAttache(const Shared<Framebuffer>& frambuffer, const Shared<Framebuffer>& selectedFrameBuffer, const Shared<EditorCamera>& editorCamera, const Shared<Shader>& shader
 			, EditorLayer* editorLayer, SceneState* sceneState, ViewPortPannel* viewPortPannel, Entity* hoveredEntity, glm::ivec2* reslutionPtr
 			,int renderOnAtachment = 0, int runtimCameraIndex = 0, const std::string& name  = "ViewPort");
 		void OnDetache();
@@ -127,7 +127,7 @@ namespace Rynex {
 		void OnRenderEditorFilterOff();
 		void OnRenderEditorFilter();
 
-		void SetNewAktiveSecen(const Ref<Scene>& scene);
+		void SetNewAktiveSecen(const Shared<Scene>& scene);
 		void SetComputeInvocation(const glm::vec3& invocation);
 		const glm::vec2& GetWindowSize() const { return m_WindowSize; }
 		const glm::vec2* GetWindowBounds() const { return m_WindowBounds; }
@@ -137,7 +137,7 @@ namespace Rynex {
 		bool IsGizmoHoverd() const { return m_ImGizmoHovered; }
 		void OnStaicResultion(bool state);
 		glm::vec2 GetRenderSize() const { return m_Framebuffer->GetFramebufferSize(); }
-		Ref<Texture> GetFinalImag() const;
+		Shared<Texture> GetFinalImag() const;
 	private:
 		void ResizeGameResultion(const glm::vec2& size);
 		bool IsCurrentWindowMoving();
@@ -154,22 +154,22 @@ namespace Rynex {
 
 		void HoveredEntity();
 		void HoveredEntity(const glm::vec2& mousePos);
-		glm::vec2 CalculateImageWindowSize(const Ref<Texture>& texture);
+		glm::vec2 CalculateImageWindowSize(const Shared<Texture>& texture);
 	
 	private:
 		
-		Ref<Scene>						m_AktiveScene = nullptr;
-		Ref<Texture>					m_Image = nullptr;
-		Ref<Texture>					m_FinaleImage = nullptr;
+		Shared<Scene>						m_AktiveScene = nullptr;
+		Shared<Texture>					m_Image = nullptr;
+		Shared<Texture>					m_FinaleImage = nullptr;
 
-		Ref<EditorCamera>				m_Camera = nullptr;
-		Ref<Shader>						m_Filtering = nullptr;
+		Shared<EditorCamera>				m_Camera = nullptr;
+		Shared<Shader>						m_Filtering = nullptr;
 		
 
-		Ref<Framebuffer>				m_Framebuffer = nullptr;
-		Ref<Framebuffer>				m_SelectedFramebuffer = nullptr;
+		Shared<Framebuffer>				m_Framebuffer = nullptr;
+		Shared<Framebuffer>				m_SelectedFramebuffer = nullptr;
 		Weak<Texture>					m_ShadowMap;
-		Ref<Texture>					m_FontTex;
+		Shared<Texture>					m_FontTex;
 		SceneState*						m_SceneState = nullptr;
 		EditorLayer*					m_EditorLayer = nullptr;
 		ViewPortPannel*					m_vViewPortPannel = nullptr;

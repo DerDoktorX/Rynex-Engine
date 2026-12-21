@@ -25,7 +25,7 @@ namespace Rynex {
 	class AssetMangerMapMutex
 	{
 	public:
-		using RefScopeLock = Ref<std::unique_lock<std::shared_mutex>>;
+		using RefScopeLock = Shared<std::unique_lock<std::shared_mutex>>;
 		using WeakScopeLock = Weak<std::unique_lock<std::shared_mutex>>;
 	public:
 		AssetMangerMapMutex()
@@ -79,7 +79,7 @@ namespace Rynex {
 		inline RefScopeLock GetMutexScopeLock()
 		{	
 			CHECK_IS_NOT_LOCK_STATE_LOCKING(nullptr);		
-			RefScopeLock lockScope = CreateRef<std::unique_lock<std::shared_mutex>>(m_Mutex);
+			RefScopeLock lockScope = CreateShared<std::unique_lock<std::shared_mutex>>(m_Mutex);
 			CHECK_IS_NOT_LOCK_STATE_LOCKING(nullptr);
 
 

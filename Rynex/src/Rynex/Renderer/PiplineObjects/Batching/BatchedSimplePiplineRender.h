@@ -4,18 +4,18 @@
 namespace Rynex {
 
 	namespace BatchedRender {
-		static void SetBufferData(Ref<VertexBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
-		static void SetBufferData(Ref<IndexBuffer>& buffer, const uint32_t* const dataPtr, uint32_t byteSize);
-		static void SetBufferData(Ref<IndexBuffer>& buffer, const uint16_t* const dataPtr, uint32_t byteSize);
-		static void SetBufferData(Ref<UniformBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
-		static void SetBufferData(Ref<IndirectBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
-		static void SetBufferData(Ref<StorageBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void SetBufferData(Shared<VertexBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void SetBufferData(Shared<IndexBuffer>& buffer, const uint32_t* const dataPtr, uint32_t byteSize);
+		static void SetBufferData(Shared<IndexBuffer>& buffer, const uint16_t* const dataPtr, uint32_t byteSize);
+		static void SetBufferData(Shared<UniformBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void SetBufferData(Shared<IndirectBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void SetBufferData(Shared<StorageBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
 
 
-		static void ResizeBufferData(Ref<VertexBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
-		static void ResizeBufferData(Ref<UniformBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
-		static void ResizeBufferData(Ref<IndirectBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
-		static void ResizeBufferData(Ref<StorageBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void ResizeBufferData(Shared<VertexBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void ResizeBufferData(Shared<UniformBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void ResizeBufferData(Shared<IndirectBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
+		static void ResizeBufferData(Shared<StorageBuffer>& buffer, const char* const dataPtr, uint32_t byteSize);
 
 	}
 
@@ -42,7 +42,7 @@ namespace Rynex {
 		bool SetUpdated();
 
 		template<typename N>
-		bool UpdateBuffer(Ref<N>& buffer);
+		bool UpdateBuffer(Shared<N>& buffer);
 
 	private:
 		Memory::StoreSubmite<T> m_DataStore;
@@ -171,7 +171,7 @@ namespace Rynex {
 
 	template<typename T>
 	template<typename N>
-	inline bool BatchedRenderData<T>::UpdateBuffer(Ref<N>& buffer)
+	inline bool BatchedRenderData<T>::UpdateBuffer(Shared<N>& buffer)
 	{
 		if (nullptr == buffer)
 			return false;

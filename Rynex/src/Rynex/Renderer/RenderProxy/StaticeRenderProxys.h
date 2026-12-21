@@ -89,17 +89,17 @@ namespace Rynex {
 
 		struct DrawRenderResource
 		{
-			Ref<Texture> textureShadow = nullptr;
-			Ref<UniformBuffer> shadowCameraBuffer = nullptr;
-			Ref<UniformBuffer> cameraBuffer = nullptr;
+			Shared<Texture> textureShadow = nullptr;
+			Shared<UniformBuffer> shadowCameraBuffer = nullptr;
+			Shared<UniformBuffer> cameraBuffer = nullptr;
 			BufferLayout layoutOutPut;
 
 		};
 
 		struct DrawCallResource
 		{
-			const Ref<Texture>& texture;
-			const Ref<Shader>& shader;
+			const Shared<Texture>& texture;
+			const Shared<Shader>& shader;
 			const BatchedRenderObjectVAO& batchVAO;
 			const Mesh::PerDrawObject& perDrawObject;
 			int renderMode;
@@ -107,8 +107,8 @@ namespace Rynex {
 			DrawCallResource() = delete;
 			DrawCallResource(const DrawCallResource&) = delete;
 			DrawCallResource(
-				const Ref<Texture>& texture,  
-				const Ref<Shader>& shader, const BatchedRenderObjectVAO& batchVAO
+				const Shared<Texture>& texture,
+				const Shared<Shader>& shader, const BatchedRenderObjectVAO& batchVAO
 				, const Mesh::PerDrawObject& perDrawObject, int renderMode)
 				: texture(texture)
 				, shader(shader)
@@ -130,7 +130,7 @@ namespace Rynex {
 		void Clear();
 		void BatchesClear();
 
-		void Add(int entity, uint32_t subMesh, const Ref<MeshSingle>& mesh, const Ref<Material>& materiel, const glm::mat4& model);
+		void Add(int entity, uint32_t subMesh, const Shared<MeshSingle>& mesh, const Shared<Material>& materiel, const glm::mat4& model);
 		void UpdateTrasform(int entity, const glm::mat4& model);
 		void UpdateTransform(int entity, uint32_t subMesh, const glm::mat4& model);
 
@@ -158,8 +158,8 @@ namespace Rynex {
 		void SubmitDrawList();
 		uint32_t RenderProxysMainBatch(uint32_t proxyIndex, const RenderProxy& first, uint32_t proxyCount);
 
-		static void SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel);
-		static void CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Ref<MeshSingle>& meshSingle, int lodLevel);
+		static void SetupVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Shared<MeshSingle>& meshSingle, int lodLevel);
+		static void CreateVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO, const Shared<MeshSingle>& meshSingle, int lodLevel);
 		static void ResizeVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO);
 		static void UploadeVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO);
 

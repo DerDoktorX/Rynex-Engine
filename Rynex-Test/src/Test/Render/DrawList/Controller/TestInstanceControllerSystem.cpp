@@ -20,7 +20,7 @@ void TestInstanceControllerSystem::SetUp()
     TestApplicationSystem::SetUp();
     constexpr size_t byteSize = 1E9; // 1 gigabyte = 1 * 10^9
 
-    m_Cache = Rynex::CreateRef<Rynex::CachedBufferRegister>();
+    m_Cache = Rynex::CreateShared<Rynex::CachedBufferRegister>();
     m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(byteSize);
     m_Cache->SetFrame(0);
 
@@ -216,8 +216,8 @@ TEST_F(TestInstanceControllerSystem, CollectIndexBuffer)
     Rynex::CachedBufferRegister& cachedBufferRegister = *(m_Cache.get());
     BuildInstanceType build = controlSlot.CreateBuild(drawResource, cachedBufferRegister);
 
-    std::array<Rynex::Ref<Rynex::IndexBuffer>, 1> indexBufferArray;
-    Rynex::Span<Rynex::Ref<Rynex::IndexBuffer>> indexBufferSpan{
+    std::array<Rynex::Shared<Rynex::IndexBuffer>, 1> indexBufferArray;
+    Rynex::Span<Rynex::Shared<Rynex::IndexBuffer>> indexBufferSpan{
         indexBufferArray.data(), indexBufferArray.size()
     };
     EXPECT_NO_ASSERT(
@@ -326,7 +326,7 @@ TEST_F(TestInstanceControllerSystem, SetOnInterfaceParmeterNullptr)
 TEST_F(TestInstanceControllerSystem, SetOnInterfaceParmeterNullptrAfterOneVaild)
 {
     ControlSlotInstanceType controlSlot{};
-    const Rynex::Ref<Rynex::Instance>& Instance = GetInstance();
+    const Rynex::Shared<Rynex::Instance>& Instance = GetInstance();
 
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(Instance);
@@ -351,7 +351,7 @@ TEST_F(TestInstanceControllerSystem, CallUplaodeForTwoDifferentSections)
 {
     ControlSlotInstanceType controlSlot{};
 
-    const Rynex::Ref<Rynex::Instance>& Instance = GetInstance();
+    const Rynex::Shared<Rynex::Instance>& Instance = GetInstance();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(Instance);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -380,7 +380,7 @@ TEST_F(TestInstanceControllerSystem, CallUplaodeForOneSections)
 {
     ControlSlotInstanceType controlSlot{};
 
-    const Rynex::Ref<Rynex::Instance>& Instance = GetInstance();
+    const Rynex::Shared<Rynex::Instance>& Instance = GetInstance();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(Instance);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);

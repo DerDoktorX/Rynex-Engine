@@ -24,8 +24,8 @@ namespace Rynex {
 		virtual void ClearAttachment(uint32_t index, const glm::vec3& value) override;
 		virtual void ClearAttachment(const uint32_t index, const glm::vec4& value) override;
 
-		virtual bool SetTextureForDepthAttachment(const Ref<Texture>& texture) override;
-		virtual bool SetTextureForColorAttachment(const Ref<Texture>& texture, uint32_t attachmentIndex) override;
+		virtual bool SetTextureForDepthAttachment(const Shared<Texture>& texture) override;
+		virtual bool SetTextureForColorAttachment(const Shared<Texture>& texture, uint32_t attachmentIndex) override;
 
 
 		virtual void ClearDeathAttachment(float value) override;
@@ -34,12 +34,12 @@ namespace Rynex {
 		virtual uint32_t GetColorAttachmentRendererID(uint32_t index = 0) const override;
 		virtual uint32_t GetDeathAttachmentRendererID() const override;
 
-		virtual Ref<Texture> GetAttachmentTexture(uint32_t index = 0)const override;
+		virtual Shared<Texture> GetAttachmentTexture(uint32_t index = 0)const override;
 
-		virtual const std::vector<Ref<Texture>>& GetAttachmentsTextures() const override;
+		virtual const std::vector<Shared<Texture>>& GetAttachmentsTextures() const override;
 		virtual const uint32_t GetAttachmentTexturesSize() const override;
 
-		virtual Ref<Texture> GetDepthTexture() const override;
+		virtual Shared<Texture> GetDepthTexture() const override;
 
 		virtual void Resize2D(uint32_t width, uint32_t height) override;
 		virtual int ReadPixel(uint32_t index, int x, int y) override;
@@ -62,31 +62,31 @@ namespace Rynex {
 
 		void AddTextureParentToTextures();
 	private:
-		Ref<OpenGLTextureStorageModern> GetAttechmentTextureFromIndex(uint32_t index) const;
+		Shared<OpenGLTextureStorageModern> GetAttechmentTextureFromIndex(uint32_t index) const;
 		void CreateID();
 		void DestroyID();
 
 
 		void Invalidate();
-		void CreateAttachmentTexture(const Ref<OpenGLTextureStorageModern>& texture, uint32_t slot);
+		void CreateAttachmentTexture(const Shared<OpenGLTextureStorageModern>& texture, uint32_t slot);
 
-		void ConecetTextureToFramffbuffer(const Ref<OpenGLTextureStorageModern>& texture, uint32_t slot);
+		void ConecetTextureToFramffbuffer(const Shared<OpenGLTextureStorageModern>& texture, uint32_t slot);
 
 
 		void SetFrameBufferStates(uint32_t countColorTex);
 
 
-		uint32_t SetColorAttachments(const std::vector<Ref<Texture>>& colorAttachments, uint32_t openglTexTarget = 0u);
+		uint32_t SetColorAttachments(const std::vector<Shared<Texture>>& colorAttachments, uint32_t openglTexTarget = 0u);
 
 		uint32_t SetupTextures();
 		void OnFramebufferDataChangeAction();
 		void OnFramebufferDataChangeAction(uint32_t index);
-		void OnFramebufferDataChangeAction(Ref<Texture>& texture);
-		void OnFramebufferDataChangeAction(Ref<OpenGLTextureStorageModern>& texture);
+		void OnFramebufferDataChangeAction(Shared<Texture>& texture);
+		void OnFramebufferDataChangeAction(Shared<OpenGLTextureStorageModern>& texture);
 
 	// private member variables -----------------------------------------------------------------------------------------------
-		std::vector<Ref<Texture>> m_ColorAttachmentsTex;
-		Ref<Texture> m_DepthAttachment = nullptr;
+		std::vector<Shared<Texture>> m_ColorAttachmentsTex;
+		Shared<Texture> m_DepthAttachment = nullptr;
 		FramebufferSpecification m_Specification;
 
 		uint32_t m_RendererID = 0;

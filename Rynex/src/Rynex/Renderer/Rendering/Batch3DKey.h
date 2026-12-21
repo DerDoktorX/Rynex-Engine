@@ -15,21 +15,21 @@ namespace Rynex {
 		Batch3DKey();
 		Batch3DKey(const Batch3DKey&) = default;
 
-		Batch3DKey(const Ref<Material>& materiel, const Ref<MeshSingle>& mesh, const BufferLayout& outPut, int lodTier);
+		Batch3DKey(const Shared<Material>& materiel, const Shared<MeshSingle>& mesh, const BufferLayout& outPut, int lodTier);
 		~Batch3DKey() = default;
 
 		operator uint64_t() const;
 		uint64_t GetHash() const;
 	private:
 		static uint64_t Mix64(uint64_t value);
-		static uint64_t GetMaterielHash(uint64_t hash, uint64_t& bitsUsed, const Ref<Material>& materiel);
-		static uint64_t GetMeshHash(uint64_t hash, uint64_t& bitsUsed, const Ref<MeshSingle>& mesh);
-		static uint64_t GetShaderHash(uint64_t hash, uint64_t& bitsUsed, const Ref<Shader>& shader);
+		static uint64_t GetMaterielHash(uint64_t hash, uint64_t& bitsUsed, const Shared<Material>& materiel);
+		static uint64_t GetMeshHash(uint64_t hash, uint64_t& bitsUsed, const Shared<MeshSingle>& mesh);
+		static uint64_t GetShaderHash(uint64_t hash, uint64_t& bitsUsed, const Shared<Shader>& shader);
 
 	private:
-		Ref<Material> m_Materiel;
-		Ref<MeshSingle> m_Mesh;
-		Ref<Shader> m_Shader;
+		Shared<Material> m_Materiel;
+		Shared<MeshSingle> m_Mesh;
+		Shared<Shader> m_Shader;
 		int m_DrawSpec;
 		int m_RenderMode;
 		int m_LOD_Level;

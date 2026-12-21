@@ -22,10 +22,10 @@ namespace Rynex {
 	{
 	public:
 		SceneHierarchyPanel() = default;
-		SceneHierarchyPanel(const Ref<Scene>& scene);
+		SceneHierarchyPanel(const Shared<Scene>& scene);
 
 		void OnDetache();
-		void SetContext(const Ref<Scene>& scene);
+		void SetContext(const Shared<Scene>& scene);
 		uint32_t DrawEntityNode(Entity entity, uint32_t hierarchyIndex, bool normale = true);
 		void DrawComponents(Entity entity);
 
@@ -99,7 +99,7 @@ namespace Rynex {
 		std::vector<DeleteEntity> m_EntityDelete;
 		std::vector<EntityFunc> m_ExecuteFunc;
 
-		Ref<Scene> m_Context;
+		Shared<Scene> m_Context;
 		Entity m_SelectionContext;
 		Entity m_SelectionContextEndeMarker;
 

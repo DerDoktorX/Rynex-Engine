@@ -81,8 +81,8 @@ namespace Rynex{
 
 		int* GetPtrGizmoType();
 
-		const Ref<Scene>& GetAktivScene() { return m_AktiveScene; }
-		const Ref<EditorCamera>& GetEditorCamera() const { return m_EditorCamera; }
+		const Shared<Scene>& GetAktivScene() { return m_AktiveScene; }
+		const Shared<EditorCamera>& GetEditorCamera() const { return m_EditorCamera; }
 		void SetSelectedEntity(Entity enitiy) { return m_Scene_HPanel.SetSelectedEntity(enitiy); }
 
 		//--- Layoute ----------------
@@ -118,17 +118,17 @@ namespace Rynex{
 
 	private:
 
-		Ref<EditorCamera> m_EditorCamera;
+		Shared<EditorCamera> m_EditorCamera;
 		OrthograficCameraController	m_CameraController;
 		
 		// Scene
-		Ref<Scene>				m_AktiveScene;
-		Ref<Scene>				m_EditorScene;
-		Ref<Scene>				m_NextScene = nullptr;
+		Shared<Scene>				m_AktiveScene;
+		Shared<Scene>				m_EditorScene;
+		Shared<Scene>				m_NextScene = nullptr;
 
-		Ref<Shader>				m_Filtering;
-		Ref<Texture>			m_FinaleImage;
-		Ref<Texture>			m_FrameImage;
+		Shared<Shader>				m_Filtering;
+		Shared<Texture>			m_FinaleImage;
+		Shared<Texture>			m_FrameImage;
 
 		// Selected Entity
 		Entity					m_HoveredEntity;
@@ -164,12 +164,12 @@ namespace Rynex{
 		std::filesystem::path	m_EditorScenePath;
 
 		// Project
-		Ref<Project> m_Project;
+		Shared<Project> m_Project;
 
 		std::mutex						s_WorkingThreadMutex;
 		std::vector<std::future<void>>	s_WorkingThread;
 
-		Ref<EditorAssetManagerThread> m_AssetManger;
+		Shared<EditorAssetManagerThread> m_AssetManger;
 
 		int64_t m_ViewPortUpdateTime;
 		int64_t m_ViewPortRenderTime;

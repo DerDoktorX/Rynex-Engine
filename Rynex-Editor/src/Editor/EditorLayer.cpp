@@ -134,8 +134,8 @@ case key: \
         RY_CORE_INFO("EditorLayer::OnAttach Start!");
         RY_PROFILE_FUNCTION();
 
-        m_AktiveScene = CreateRef<Scene>();
-        m_EditorScene = CreateRef<Scene>();
+        m_AktiveScene = CreateShared<Scene>();
+        m_EditorScene = CreateShared<Scene>();
 
         auto cLA = Application::Get().GetSpecification().m_CommandLineArgs;
         
@@ -156,7 +156,7 @@ case key: \
 
         m_Content_BPannel.OnAttache();
        
-        m_EditorCamera = CreateRef<EditorCamera>(30.0f, 1.778f, 0.1, 1000.0f);
+        m_EditorCamera = CreateShared<EditorCamera>(30.0f, 1.778f, 0.1, 1000.0f);
         // m_EditorCamera->SetDistance(5.5f);
         // m_EditorCamera->SetYaw(0.02f);
         // m_EditorCamera->SetPitch(-0.05f);
@@ -185,14 +185,14 @@ case key: \
 
         {
 #if 0
-            Ref<MeshStatic> ship;
-            Ref<MeshStatic> cv;
+            Shared<MeshStatic> ship;
+            Shared<MeshStatic> cv;
 
-            Ref<MeshStatic> cube;
-            Ref<MeshStatic> cube2;
+            Shared<MeshStatic> cube;
+            Shared<MeshStatic> cube2;
 
-            Ref<MeshStatic> sponzer;
-            Ref<MeshStatic> sponzer2;
+            Shared<MeshStatic> sponzer;
+            Shared<MeshStatic> sponzer2;
 #if TEST_BINDING_MANGER_SYSTEM 
             TestBindMangerSystem();
 #endif
@@ -232,7 +232,7 @@ case key: \
 #elif TEST_SCENE_STATE_6
             cube2 = AssetManager::GetAsset<MeshStatic>(RY_DEFAULT_PATH_TO_PROJECT("Assets/Models/Cube2.rystmesh"));
 #endif
-            Ref<Shader> shader = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Assets/Shaders/MeshTestShader.glsl"));
+            Shared<Shader> shader = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Assets/Shaders/MeshTestShader.glsl"));
             
             TestProfileRenderShaderMapSubmit(cube, cube2, ship, cv, sponzer, sponzer2, m_AktiveScene);
 
@@ -313,7 +313,7 @@ case key: \
                 m_SceneState = SceneState::Edit;
             }
 
-            Ref<Scene> newScene = Scene::Copy(m_NextScene);
+            Shared<Scene> newScene = Scene::Copy(m_NextScene);
 
             m_EditorScene = newScene;
             m_AktiveScene = newScene;
@@ -370,8 +370,8 @@ case key: \
 #if 1
                     TestProfileRenderShaderMapRemove();
 #else
-                    Ref<Shader> shader = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Assets/Shaders/MeshTestShader.glsl"));
-                    Ref<MeshStatic> cube = Mesh::CreateStaticMesh("Assets/Models/Cube.gltf");
+                    Shared<Shader> shader = AssetManager::GetAsset<Shader>(RY_DEFAULT_PATH_TO_PROJECT("Assets/Shaders/MeshTestShader.glsl"));
+                    Shared<MeshStatic> cube = Mesh::CreateStaticMesh("Assets/Models/Cube.gltf");
                     glm::mat4 matrix2 = glm::mat4(
                         1.0f, 0.0f, 0.0f, 0.0f,
                         0.0f, 1.0f, 0.0f, 0.0f,
@@ -725,7 +725,7 @@ case key: \
 
     void EditorLayer::NewScene()
     {
-        m_AktiveScene = CreateRef<Scene>(); 
+        m_AktiveScene = CreateShared<Scene>(); 
         m_ViewPortPannel.SetNewAktiveSecen(m_AktiveScene);
         m_Scene_HPanel.SetContext(m_AktiveScene);
         m_AktiveScene->OnViewportResize(static_cast<uint32_t>(m_ViewPortSize.x), static_cast<uint32_t>(m_ViewPortSize.y));
@@ -746,7 +746,7 @@ case key: \
 
     void EditorLayer::OpenScene(const std::filesystem::path& path)
     {  
-        m_AktiveScene = CreateRef<Scene>();
+        m_AktiveScene = CreateShared<Scene>();
         m_ViewPortPannel.SetNewAktiveSecen(m_AktiveScene);
         SceneSerializer serialzer(m_AktiveScene);     
         serialzer.Deserialize(FileSystem::Path(path));
@@ -798,7 +798,7 @@ case key: \
         std::string filepath = FileDialoges::SaveFile("png (*.png)\0*.png\0");
         if (!filepath.empty())
         {
-            Ref<Texture> textureViewPort = m_ViewPortPannel.GetFinaleImage();
+            Shared<Texture> textureViewPort = m_ViewPortPannel.GetFinaleImage();
             TextureImporter::SaveTexture(textureViewPort, filepath);
         }
     }

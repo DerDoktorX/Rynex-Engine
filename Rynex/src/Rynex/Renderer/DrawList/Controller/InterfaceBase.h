@@ -54,10 +54,10 @@ namespace Rynex {
     };
 
     template<typename RefSection>
-    class RefInterface : public InterfaceBase<Ref<RefSection>>
+    class RefInterface : public InterfaceBase<Shared<RefSection>>
     {
     public:
-        using Source = Ref<RefSection>;
+        using Source = Shared<RefSection>;
     // public member methode --------------------------------------------------------------------------------------------------
         DrawSplit HasStorage(const Source& source) const
         {
@@ -91,7 +91,7 @@ namespace Rynex {
 
         bool IsSectionStorageEmpty() const
         {
-            const Ref<RefSection>& sectionRef = this->Current();
+            const Shared<RefSection>& sectionRef = this->Current();
             return nullptr == sectionRef;
         }
 

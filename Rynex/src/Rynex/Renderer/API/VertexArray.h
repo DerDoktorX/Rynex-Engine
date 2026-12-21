@@ -10,15 +10,15 @@ namespace Rynex {
 		struct VertexElements
 		{
 			BufferLayout		m_UseLayout;
-			Ref<VertexBuffer>	m_Buffer;
+			Shared<VertexBuffer>	m_Buffer;
 
-            explicit VertexElements(const Ref<VertexBuffer>& buffer)
+            explicit VertexElements(const Shared<VertexBuffer>& buffer)
                 : m_UseLayout(buffer->GetLayout())
                 , m_Buffer(buffer)
 		    {
 		    }
 
-		    VertexElements(const BufferLayout& layout, const Ref<VertexBuffer>& buffer)
+		    VertexElements(const BufferLayout& layout, const Shared<VertexBuffer>& buffer)
 		        : m_UseLayout(layout)
 		        , m_Buffer(buffer)
 		    {
@@ -46,7 +46,7 @@ namespace Rynex {
 	// interface methods ------------------------------------------------------------------------------------------------------
         // ReSharper disable once CppEnforceOverridingDestructorStyle
         virtual ~VertexArray() {}
-		static Ref<VertexArray> Create();
+		static Shared<VertexArray> Create();
 
 		virtual void Bind() const = 0;
 		virtual void UnBind() const = 0;
@@ -54,12 +54,12 @@ namespace Rynex {
 
 
 		virtual void ClearVertexBuffers() = 0;
-		virtual void AddVertexBuffer(const Ref<VertexBuffer>& vertexBuffer) = 0;
-		virtual void AddVertexBuffer(const Ref<VertexBuffer>& vertexBuffer, const BufferLayout& layout) = 0;
-		virtual void SetIndexBuffer(const Ref<IndexBuffer>& indexBuffer) = 0;
-		virtual void SetVertexBufferNew(const Ref<VertexBuffer>& vertexBuffer) = 0;
+		virtual void AddVertexBuffer(const Shared<VertexBuffer>& vertexBuffer) = 0;
+		virtual void AddVertexBuffer(const Shared<VertexBuffer>& vertexBuffer, const BufferLayout& layout) = 0;
+		virtual void SetIndexBuffer(const Shared<IndexBuffer>& indexBuffer) = 0;
+		virtual void SetVertexBufferNew(const Shared<VertexBuffer>& vertexBuffer) = 0;
 		virtual uint32_t GetVertexBuffersCount() const = 0;
-		virtual const Ref<IndexBuffer>& GetIndexBuffer() const = 0;
+		virtual const Shared<IndexBuffer>& GetIndexBuffer() const = 0;
 
 		virtual void SetPrimitive(Primitive primitive) = 0;
 		virtual Primitive GetPrimitive() = 0;

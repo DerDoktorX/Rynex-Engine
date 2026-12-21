@@ -12,7 +12,7 @@ namespace Rynex {
 		bool Deserialize(const std::filesystem::path& filepath);
 
 	private:
-		Ref<RenderGraph> m_RenderGraph;
+		Shared<RenderGraph> m_RenderGraph;
 	};
 
 }

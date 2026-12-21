@@ -171,15 +171,15 @@ namespace Rynex {
         RY_DESTROY_REF(m_AssetManger);
     }
 
-    Ref<Project> Project::New()
+    Shared<Project> Project::New()
     {
-        s_ActiveInstanceProject = CreateRef<Project>();
+        s_ActiveInstanceProject = CreateShared<Project>();
         return s_ActiveInstanceProject;
     }
 
   
 
-    Ref<Project> Project::CreatNewProject()
+    Shared<Project> Project::CreatNewProject()
     {
         if(s_ActiveInstanceProject && s_ActiveInstanceProject->m_Config.m_ProjectRady)
         {
@@ -198,13 +198,13 @@ namespace Rynex {
             }
         }
         s_ActiveInstanceProject.reset();
-        s_ActiveInstanceProject = CreateRef<Project>();
+        s_ActiveInstanceProject = CreateShared<Project>();
         ProjectConfig& pConfig = s_ActiveInstanceProject->m_Config;
         Utils::CreateProject(pConfig);
         std::filesystem::path fileNamePath = pConfig.m_Name + ".ryproj";
         std::filesystem::path filePath = pConfig.m_ProjectPath / filePath;
         Project::SaveActive(filePath);
-        Ref<EditorAssetManagerThread> editorAssetManager = s_ActiveInstanceProject->GetEditorAssetManger();
+        Shared<EditorAssetManagerThread> editorAssetManager = s_ActiveInstanceProject->GetEditorAssetManger();
 
        if (editorAssetManager)
        {
@@ -212,24 +212,24 @@ namespace Rynex {
        }
        else
        {
-           Ref<EditorAssetManagerThread> editorAssetManagerN = CreateRef<EditorAssetManagerThread>();
+           Shared<EditorAssetManagerThread> editorAssetManagerN = CreateShared<EditorAssetManagerThread>();
            editorAssetManagerN->SerializeAssetRegistry();
            s_ActiveInstanceProject->m_AssetManger = editorAssetManagerN;
        }
        return s_ActiveInstanceProject;
     }
 
-    Ref<Project> Project::CreatNewProject(const std::filesystem::path& projectPath, const std::string& name)
+    Shared<Project> Project::CreatNewProject(const std::filesystem::path& projectPath, const std::string& name)
     {
         
-        Ref<Project> project = CreateRef<Project>();
+        Shared<Project> project = CreateShared<Project>();
         ProjectConfig& pConfig = s_ActiveInstanceProject->m_Config;
         Utils::CreateProject(pConfig, projectPath, name);
         std::filesystem::path fileNamePath = pConfig.m_Name + ".ryproj";
         std::filesystem::path filePath = pConfig.m_ProjectPath / filePath;
 
         Project::SaveActive(filePath);
-        Ref<EditorAssetManagerThread> editorAssetManager = s_ActiveInstanceProject->GetEditorAssetManger();
+        Shared<EditorAssetManagerThread> editorAssetManager = s_ActiveInstanceProject->GetEditorAssetManger();
 
 
 
@@ -239,7 +239,7 @@ namespace Rynex {
         }
         else
         {
-            Ref<EditorAssetManagerThread> editorAssetManagerN = CreateRef<EditorAssetManagerThread>();
+            Shared<EditorAssetManagerThread> editorAssetManagerN = CreateShared<EditorAssetManagerThread>();
             editorAssetManagerN->SerializeAssetRegistry();
             s_ActiveInstanceProject->m_AssetManger = editorAssetManagerN;
         }
@@ -249,7 +249,7 @@ namespace Rynex {
 
    
 
-    Ref<Project> Project::Load(const std::filesystem::path& path)
+    Shared<Project> Project::Load(const std::filesystem::path& path)
     {
         RY_CORE_INFO("Load Project from Path: '{0}'",path.string().c_str());
         if(!s_ActiveInstanceProject)
@@ -257,14 +257,14 @@ namespace Rynex {
             RY_DESTROY_REF(s_ActiveInstanceProject);
         }
         
-        Ref<Project> project = Project::New();
+        Shared<Project> project = Project::New();
 
         ProjectSerializer serialiazer(project);
         if (serialiazer.Deserlize(path))
         {
             project->m_Config.m_ProjectPath = FileSystem::Path(path.parent_path()).GetAbsolutePath();
 
-            Ref<EditorAssetManagerThread> editorAssetManager = CreateRef<EditorAssetManagerThread>();
+            Shared<EditorAssetManagerThread> editorAssetManager = CreateShared<EditorAssetManagerThread>();
             editorAssetManager->OnAttach();
             s_ActiveInstanceProject->m_AssetManger = editorAssetManager;
 

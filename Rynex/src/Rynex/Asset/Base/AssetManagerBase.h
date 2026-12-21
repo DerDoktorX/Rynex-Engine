@@ -4,7 +4,7 @@
 
 namespace Rynex {
 
-    using AssetMap = std::map<AssetHandle, Ref<Asset>>;
+    using AssetMap = std::map<AssetHandle, Shared<Asset>>;
 
     class AssetManagerBase
     {
@@ -20,20 +20,20 @@ namespace Rynex {
         virtual bool IsAssetLoaded(AssetHandle handle) const = 0;
         virtual bool IsAssetLoaded(const FileSystem::Path& path) const = 0;
 
-        virtual Ref<Asset> GetAsset(AssetHandle handle) = 0;
-        virtual Ref<Asset> GetAssetAsync(AssetHandle handle) = 0;
-        virtual Ref<Asset> GetAsset(const FileSystem::Path& path) = 0;
-        virtual Ref<Asset> GetAssetAsync(const FileSystem::Path& path) = 0;
+        virtual Shared<Asset> GetAsset(AssetHandle handle) = 0;
+        virtual Shared<Asset> GetAssetAsync(AssetHandle handle) = 0;
+        virtual Shared<Asset> GetAsset(const FileSystem::Path& path) = 0;
+        virtual Shared<Asset> GetAssetAsync(const FileSystem::Path& path) = 0;
 
         virtual const AssetHandle GetAssetHandle(const FileSystem::Path& path) const = 0;
 
         virtual const AssetMetadata GetMetadata(AssetHandle handle) const = 0;
         virtual const AssetMetadata GetMetadata(const FileSystem::Path& path) const = 0;
 
-        virtual void CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata, AssetHandle handle) = 0;
-        virtual AssetHandle CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata) = 0;
+        virtual void CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata, AssetHandle handle) = 0;
+        virtual AssetHandle CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata) = 0;
 
-        virtual Ref<Asset> GetLocaleAsset(AssetHandle handle) = 0;
+        virtual Shared<Asset> GetLocaleAsset(AssetHandle handle) = 0;
         virtual void DeleteLocaleAsset(AssetHandle handle) = 0;
 
     };

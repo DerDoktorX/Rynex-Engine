@@ -41,8 +41,8 @@ namespace Rynex {
 
 
 
-		Ref<UniformBuffer> CameraUB;
-		Ref<UniformBuffer> DisplayUB;
+		Shared<UniformBuffer> CameraUB;
+		Shared<UniformBuffer> DisplayUB;
 	};
 
 
@@ -106,7 +106,7 @@ namespace Rynex {
 			Renderer::ShutdownRenderPass(renderPass);
 		}
 		s_Storage->RenderPassStorage.Destroy();
-	    
+
 
 
 #else
@@ -188,7 +188,7 @@ namespace Rynex {
 		SetFromRenderPassCameraUB(pass);
 	}
 
-	void Renderer::SetRenderTargetMain(const Ref<RenderTarget>& target)
+	void Renderer::SetRenderTargetMain(const Shared<RenderTarget>& target)
 	{
 		const glm::vec4& viewSize = target->GetRenderViewSize();
 		glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
@@ -206,37 +206,37 @@ namespace Rynex {
 		SetFromRenderPassDisplayUB(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetPackegeCameraUniformMain()
+	Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetPackegeCameraUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetProjectionUniformMain()
+	Shared<UniformBuffer>& Renderer::GetProjectionUniformMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetProjectionUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetProjectionViewUniformMain()
+	Shared<UniformBuffer>& Renderer::GetProjectionViewUniformMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetProjectionViewUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetPositionUniformMain()
+	Shared<UniformBuffer>& Renderer::GetPositionUniformMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetPositionUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetImageSizeUniformMain()
+	Shared<UniformBuffer>& Renderer::GetImageSizeUniformMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetImageSizeUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetViewUniformMain()
+	Shared<UniformBuffer>& Renderer::GetViewUniformMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetViewUniformFromRenderPass(pass);
@@ -260,13 +260,13 @@ namespace Rynex {
 		return GetCameraFrustumFromRenderPass(pass);
 	}
 
-	Ref<RenderTarget>& Renderer::GetRenderTargetMain()
+	Shared<RenderTarget>& Renderer::GetRenderTargetMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetRenderTargetFromRenderPass(pass);
 	}
 
-	Ref<Framebuffer> Renderer::GetFramebufferMain()
+	Shared<Framebuffer> Renderer::GetFramebufferMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetFramebufferFromRenderPass(pass);
@@ -316,7 +316,7 @@ namespace Rynex {
 	}
 
 
-#pragma endregion	
+#pragma endregion
 
 
 #pragma region Curent
@@ -358,7 +358,7 @@ namespace Rynex {
 		CheckCurrentRenderPass();
 		RenderPass* ptr = s_Storage->RenderPassStorage.GetDataEndPtr(index);
 	}
-	
+
 	void Renderer::ResetCurrentRenderPassFrame()
 	{
 		s_Storage->RenderPassStorage.Reset();
@@ -370,7 +370,7 @@ namespace Rynex {
 	}
 
 	void Renderer::IncrementCurrentRenderPass()
-	{		
+	{
 		s_Storage->RenderPassStorage.Incroment();
 	}
 
@@ -386,7 +386,7 @@ namespace Rynex {
 		Renderer::SetFromRenderPassCameraUB(pass);
 	}
 
-	void Renderer::SetRenderTargetCurrent(const Ref<RenderTarget>& target)
+	void Renderer::SetRenderTargetCurrent(const Shared<RenderTarget>& target)
 	{
 		const glm::vec4& viewSize = target->GetRenderViewSize();
 		glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
@@ -411,49 +411,49 @@ namespace Rynex {
 		SetFromRenderPassDisplayUB(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetPackegeCameraUniformCurrent()
+	Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetPackegeCameraUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetViewUniformCurrent()
+	Shared<UniformBuffer>& Renderer::GetViewUniformCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetViewUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetProjectionUniformCurrent()
+	Shared<UniformBuffer>& Renderer::GetProjectionUniformCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetProjectionUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetProjectionViewUniformCurrent()
+	Shared<UniformBuffer>& Renderer::GetProjectionViewUniformCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetProjectionViewUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetPositionUniformCurrent()
+	Shared<UniformBuffer>& Renderer::GetPositionUniformCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetPositionUniformFromRenderPass(pass);
 	}
 
-	Ref<UniformBuffer>& Renderer::GetImageSizeUniformCurrent()
+	Shared<UniformBuffer>& Renderer::GetImageSizeUniformCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetImageSizeUniformFromRenderPass(pass);
 	}
 
-	Ref<RenderTarget>& Renderer::GetRenderTargetCurrent()
+	Shared<RenderTarget>& Renderer::GetRenderTargetCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetRenderTargetFromRenderPass(pass);
 	}
 
-	Ref<Framebuffer> Renderer::GetFramebufferCurrent()
+	Shared<Framebuffer> Renderer::GetFramebufferCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetFramebufferFromRenderPass(pass);
@@ -561,7 +561,7 @@ namespace Rynex {
 		ClearPiplineFromRenderPass(pass);
 	}
 
-#pragma endregion	
+#pragma endregion
 
 	void Renderer::RenderSubmitSceneMain()
 	{
@@ -644,7 +644,7 @@ namespace Rynex {
 #endif
 	}
 
-	inline void Renderer::SetRenderTargetFromRenderPass(RenderPass& renderPass, const Ref<RenderTarget>& target)
+	inline void Renderer::SetRenderTargetFromRenderPass(RenderPass& renderPass, const Shared<RenderTarget>& target)
 	{
 		RY_DESTROY_REF(renderPass.m_Target);
 		renderPass.m_Target = target;
@@ -654,7 +654,7 @@ namespace Rynex {
 	inline void Renderer::RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass)
 	{
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Ref<RenderTarget>& target = renderPass.m_Target;
+		Shared<RenderTarget>& target = renderPass.m_Target;
 		statePass.m_DrawCallsCount = target->GetDrawListCount();
 		statePass.m_PiplineCallsCount = target->GetPiplineListBaseCount();
 
@@ -666,7 +666,7 @@ namespace Rynex {
 	inline void Renderer::RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, int mode)
 	{
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Ref<RenderTarget>& target = renderPass.m_Target;
+		Shared<RenderTarget>& target = renderPass.m_Target;
 		statePass.m_DrawCallsCount = target->GetDrawListCount();
 		statePass.m_PiplineCallsCount = target->GetPiplineListBaseCount();
 
@@ -674,7 +674,7 @@ namespace Rynex {
 		DrawRenderFromRenderPass(target, mode);
 	}
 
-	inline void Renderer::DrawRenderFromRenderPass(Ref<RenderTarget>& target)
+	inline void Renderer::DrawRenderFromRenderPass(Shared<RenderTarget>& target)
 	{
 		target->BindFramebuffer();
 		target->ClearFramebufferImageList();
@@ -686,14 +686,14 @@ namespace Rynex {
 		}
 	}
 
-	inline void Renderer::DrawRenderFromRenderPass(Ref<RenderTarget>& target, int mode)
+	inline void Renderer::DrawRenderFromRenderPass(Shared<RenderTarget>& target, int mode)
 	{
 		DrawRenderFromRenderPass(target);
 		DrawRenderTargetFromRenderPass(target, mode);
 		ClearRenderTargetFromRenderPass(target);
 	}
 
-	inline void Renderer::DrawRenderTargetFromRenderPass(Ref<RenderTarget>& target)
+	inline void Renderer::DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target)
 	{
 		target->DrawPiplineList();
 		target->DrawBufferList();
@@ -704,7 +704,7 @@ namespace Rynex {
 		target->DrawAlphaPiplineList();
 	}
 
-	inline void Renderer::DrawRenderTargetFromRenderPass(Ref<RenderTarget>& target, int mode)
+	inline void Renderer::DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target, int mode)
 	{
 		target->DrawPiplineList(mode);
 		target->DrawBufferList(mode);
@@ -715,7 +715,7 @@ namespace Rynex {
 		target->DrawAlphaPiplineList(mode);
 	}
 
-	inline void Renderer::ClearRenderTargetFromRenderPass(Ref<RenderTarget>& target)
+	inline void Renderer::ClearRenderTargetFromRenderPass(Shared<RenderTarget>& target)
 	{
 		target->ClearPiplineList();
 		target->ClearAlphaPiplineList();
@@ -901,56 +901,56 @@ namespace Rynex {
 		}
 	}
 
-	inline Ref<UniformBuffer>& Renderer::GetPackegeCameraUniformFromRenderPass(RenderPass& renderPass)
+	inline Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformFromRenderPass(RenderPass& renderPass)
 	{
 		if (nullptr == renderPass.m_CameraDataPackBufferUB)
 			InitFromRenderPassCameraUB(renderPass);
 		return renderPass.m_CameraDataPackBufferUB;
 	}
 
-	inline Ref<UniformBuffer>& Renderer::GetViewUniformFromRenderPass(RenderPass& renderPass)
+	inline Shared<UniformBuffer>& Renderer::GetViewUniformFromRenderPass(RenderPass& renderPass)
 	{
 		if (nullptr == renderPass.m_ViewMatrixUB)
 			InitFromRenderPassCameraUB(renderPass);
 		return renderPass.m_ViewMatrixUB;
 	}
 
-	inline Ref<UniformBuffer>& Renderer::GetProjectionUniformFromRenderPass(RenderPass& renderPass)
+	inline Shared<UniformBuffer>& Renderer::GetProjectionUniformFromRenderPass(RenderPass& renderPass)
 	{
 		if (nullptr == renderPass.m_ProjectionMatrixUB)
 			InitFromRenderPassCameraUB(renderPass);
 		return renderPass.m_ProjectionMatrixUB;
 	}
 
-	inline Ref<UniformBuffer>& Renderer::GetProjectionViewUniformFromRenderPass(RenderPass& renderPass)
+	inline Shared<UniformBuffer>& Renderer::GetProjectionViewUniformFromRenderPass(RenderPass& renderPass)
 	{
 		if (nullptr == renderPass.m_ProjectionViewMatrixUB)
 			InitFromRenderPassCameraUB(renderPass);
 		return renderPass.m_ProjectionViewMatrixUB;
 	}
 
-	inline Ref<UniformBuffer>& Renderer::GetPositionUniformFromRenderPass(RenderPass& renderPass)
+	inline Shared<UniformBuffer>& Renderer::GetPositionUniformFromRenderPass(RenderPass& renderPass)
 	{
 		if (nullptr == renderPass.m_PositionUB)
 			InitFromRenderPassCameraUB(renderPass);
 		return renderPass.m_PositionUB;
 	}
 
-	inline Ref<UniformBuffer>& Renderer::GetImageSizeUniformFromRenderPass(RenderPass& renderPass)
+	inline Shared<UniformBuffer>& Renderer::GetImageSizeUniformFromRenderPass(RenderPass& renderPass)
 	{
 		if (nullptr == renderPass.m_ImageSizeUB)
 			InitFromRenderPassDisplayUB(renderPass);
 		return renderPass.m_ImageSizeUB;
 	}
 
-	inline Ref<RenderTarget>& Renderer::GetRenderTargetFromRenderPass(RenderPass& renderPass)
+	inline Shared<RenderTarget>& Renderer::GetRenderTargetFromRenderPass(RenderPass& renderPass)
 	{
 		return renderPass.m_Target;
 	}
 
-	inline Ref<Framebuffer> Renderer::GetFramebufferFromRenderPass(RenderPass& renderPass)
+	inline Shared<Framebuffer> Renderer::GetFramebufferFromRenderPass(RenderPass& renderPass)
 	{
-		Ref<RenderTarget>& target = GetRenderTargetFromRenderPass(renderPass);
+		Shared<RenderTarget>& target = GetRenderTargetFromRenderPass(renderPass);
 		return target->GetFramebuffer();
 	}
 
@@ -1018,7 +1018,7 @@ namespace Rynex {
 	{
 		RY_PROFILE_FUNCTION();
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Ref<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
+		Shared<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
 
 		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
 		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
@@ -1033,7 +1033,7 @@ namespace Rynex {
 		{
 			renderTarget->SortedPiplineList();
 			renderTarget->DrawPiplineList();
-		} 
+		}
 		else if (s_Settings->m_DrawPipelinesFromRenderTarget)
 		{
 			renderTarget->DrawPiplineList();
@@ -1046,7 +1046,7 @@ namespace Rynex {
 
 		if (s_Settings->m_DrawPipelinesFromRenderPass)
 		{
-			for (Ref<PiplineRenderBase>& pipline : renderPass.m_PiplineRefBaseVec)
+			for (Shared<PiplineRenderBase>& pipline : renderPass.m_PiplineRefBaseVec)
 			{
 				pipline->DrawNow();
 			}
@@ -1068,7 +1068,7 @@ namespace Rynex {
 	{
 		RY_PROFILE_FUNCTION();
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Ref<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
+		Shared<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
 
 		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
 		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
@@ -1077,7 +1077,7 @@ namespace Rynex {
 		renderTarget->BindFramebuffer();
 		renderTarget->ClearFramebufferImageList();
 		renderTarget->ClearFramebufferDepth();
-		
+
 		if (s_Settings->m_DrawPipelinesFromRenderTarget && s_Settings->m_SortBeforeDrawFromRenderTarget)
 		{
 			renderTarget->SortedPiplineList();
@@ -1094,10 +1094,10 @@ namespace Rynex {
 		}
 
 
-		
+
 		if (s_Settings->m_DrawPipelinesFromRenderPass)
 		{
-			for (Ref<PiplineRenderBase>& pipline : renderPass.m_PiplineRefBaseVec)
+			for (Shared<PiplineRenderBase>& pipline : renderPass.m_PiplineRefBaseVec)
 			{
 				pipline->DrawNow(mode);
 			}
@@ -1117,7 +1117,7 @@ namespace Rynex {
 	inline void Renderer::ClearPiplineFromRenderPass(RenderPass& renderPass)
 	{
 		ResetFromRenderPassRenderPassPipline(renderPass);
-		Ref<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
+		Shared<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
 		renderTarget->ClearPiplineList();
 		renderTarget->ClearAlphaPiplineList();
 		renderTarget->ClearShaderDrawList();
@@ -1153,7 +1153,7 @@ namespace Rynex {
 	}
 
 
-#pragma endregion	
+#pragma endregion
 
 	void Renderer::ExtractFrustum(const glm::mat4& viewProj, std::array<Plane, 6>& planes)
 	{
@@ -1240,7 +1240,7 @@ namespace Rynex {
 
 			index = 0u;
 
-			for (Ref<UniformBuffer>& resource : shaderDraw.GetBindUniform())
+			for (Shared<UniformBuffer>& resource : shaderDraw.GetBindUniform())
 			{
 				if (nullptr != resource)
 				{
@@ -1285,7 +1285,7 @@ namespace Rynex {
 			}
 #else
 
-			for (Ref<StorageBuffer>& resource : shaderDraw.GetBindStorage())
+			for (Shared<StorageBuffer>& resource : shaderDraw.GetBindStorage())
 			{
 				if (nullptr != resource)
 				{
@@ -1313,7 +1313,7 @@ namespace Rynex {
 			}
 #else
 
-			for (Ref<Texture>& resource : shaderDraw.GetBindTexture())
+			for (Shared<Texture>& resource : shaderDraw.GetBindTexture())
 			{
 				if (nullptr != resource)
 				{
@@ -1326,7 +1326,7 @@ namespace Rynex {
 #endif
 			index = 0u;
 
-			for (Ref<UniformBuffer>& resource : shaderDraw.GetBindUniform())
+			for (Shared<UniformBuffer>& resource : shaderDraw.GetBindUniform())
 			{
 				if (nullptr != resource)
 				{

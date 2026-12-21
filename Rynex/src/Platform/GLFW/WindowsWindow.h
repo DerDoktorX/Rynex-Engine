@@ -34,7 +34,7 @@ namespace Rynex {
 		inline virtual void* GetNativeWindow() const override { return GetWindowPtr(); }
 		virtual GraphicsContext* GetGraphicsContext() override { return m_Context.get(); }
 
-		virtual Ref<ThreadContext> CreateThreadContext() override;
+		virtual Shared<ThreadContext> CreateThreadContext() override;
 		virtual int64_t GetRenderTime() const override { return m_UpdateScreeTime; }
 	private:
 		void Init(const WindowProps& props);
@@ -43,7 +43,7 @@ namespace Rynex {
 	// --- private member variables -------------------------------------------------------------------------------------------
 		GLFWwindow* m_Window;
 		int64_t m_UpdateScreeTime;
-		Ref<GraphicsContext> m_Context;
+		Shared<GraphicsContext> m_Context;
 		
 		struct WindowData
 		{

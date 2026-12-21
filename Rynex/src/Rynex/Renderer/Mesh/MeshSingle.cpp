@@ -31,7 +31,7 @@ namespace Rynex {
 		Destroy();
 	}
 
-    const Ref<VertexBuffer>& MeshSingle::GetVertexAttributeBuffer(const uint32_t index) const
+    const Shared<VertexBuffer>& MeshSingle::GetVertexAttributeBuffer(const uint32_t index) const
 	{
 	    RY_CORE_ASSERT(index < m_VertexBufferSlotArray.size(), "VertexAttributeBuffer Slot are hard defined to a size of {}", m_VertexBufferSlotArray.size());
 	    return m_VertexBufferSlotArray.at(index);
@@ -260,7 +260,7 @@ namespace Rynex {
 
 	void MeshSingle::SetupFromSource()
 	{
-		Ref<MeshSource> source = m_Source.lock();
+		Shared<MeshSource> source = m_Source.lock();
 
 		if (nullptr == source)
 		{
@@ -287,7 +287,7 @@ namespace Rynex {
 	{
 	    RY_DESTROY_WEAK(m_Source);
 
-        for (Ref<VertexBuffer>& vertexBuffer : m_VertexBufferSlotArray)
+        for (Shared<VertexBuffer>& vertexBuffer : m_VertexBufferSlotArray)
         {
             RY_DESTROY_REF(vertexBuffer);
         }
@@ -326,8 +326,8 @@ namespace Rynex {
 
 	uint64_t SingleMeshObject::GetUUID() const
 	{
-		uint64_t hashMateriel = std::hash<Ref<Material>>{}(m_Material);
-		uint64_t hashMesh = std::hash<Ref<MeshSingle>>{}(m_MeshSingle);
+		uint64_t hashMateriel = std::hash<Shared<Material>>{}(m_Material);
+		uint64_t hashMesh = std::hash<Shared<MeshSingle>>{}(m_MeshSingle);
 		uint64_t hash = hashMateriel ^ (hashMesh << 1);
 		return hash;
 	}

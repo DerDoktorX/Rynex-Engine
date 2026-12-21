@@ -258,11 +258,11 @@ namespace Rynex {
 
 	struct Pass
 	{
-		Ref<Shader> m_Shader;
-		Ref<UniformBuffer> m_Parameter;
+		Shared<Shader> m_Shader;
+		Shared<UniformBuffer> m_Parameter;
 
 		std::vector<TextureTypes> m_TexturesTypeVec;
-		std::vector<Ref<Texture>> m_TexturesVec;
+		std::vector<Shared<Texture>> m_TexturesVec;
 
 		DrawSpecification::BatchConfig m_DrawSpecification;
 		int m_RenderMode;
@@ -297,35 +297,35 @@ namespace Rynex {
 
 		virtual void UpdateMaterielData(void* materielArrayData, uint32_t offset, uint32_t size) const = 0;
 
-		virtual int AddMaterielAlbedoTextures(Ref<BindlessTextureArray>& bindlessTextures) const	{ return DefaultValues::TextureStoreIndex; }
-		virtual int AddMaterielSpecularTextures(Ref<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
-		virtual int AddMaterielHeightTextures(Ref<BindlessTextureArray>& bindlessTextures) const	{ return DefaultValues::TextureStoreIndex; }
+		virtual int AddMaterielAlbedoTextures(Shared<BindlessTextureArray>& bindlessTextures) const	{ return DefaultValues::TextureStoreIndex; }
+		virtual int AddMaterielSpecularTextures(Shared<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
+		virtual int AddMaterielHeightTextures(Shared<BindlessTextureArray>& bindlessTextures) const	{ return DefaultValues::TextureStoreIndex; }
 
-		virtual int GetMaterielAlbedoTextures(Ref<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
-		virtual int GetMaterielSpecularTextures(Ref<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
-		virtual int GetMaterielHeightTextures(Ref<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
+		virtual int GetMaterielAlbedoTextures(Shared<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
+		virtual int GetMaterielSpecularTextures(Shared<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
+		virtual int GetMaterielHeightTextures(Shared<BindlessTextureArray>& bindlessTextures) const { return DefaultValues::TextureStoreIndex; }
 
-		virtual Ref<Texture> GetAlbedoTextures() const { return nullptr; }
-		virtual Ref<Texture> GetSpecularTextures() const { return nullptr; }
-		virtual Ref<Texture> GetHeightTextures() const { return nullptr; }
+		virtual Shared<Texture> GetAlbedoTextures() const { return nullptr; }
+		virtual Shared<Texture> GetSpecularTextures() const { return nullptr; }
+		virtual Shared<Texture> GetHeightTextures() const { return nullptr; }
 
 		virtual bool HasSpecForDraw(const BufferLayout& layout, int lodTier) const = 0;
-		virtual std::vector<Ref<Texture>> GetTextureForDraw(const BufferLayout& layout, int lodTier) const = 0;
-		virtual const Ref<Shader>& GetShaderForDraw(const BufferLayout& layout, int lodTier) const = 0;
+		virtual std::vector<Shared<Texture>> GetTextureForDraw(const BufferLayout& layout, int lodTier) const = 0;
+		virtual const Shared<Shader>& GetShaderForDraw(const BufferLayout& layout, int lodTier) const = 0;
 		virtual DrawSpecification::BatchConfig GetDrawSpecification(const BufferLayout& layout, int lodTier) const = 0;
 		virtual int GetRenderMode(const BufferLayout& layout, int lodTier) const = 0;
 		virtual int GetLayoutIndex(const BufferLayout& layout, int lodTier) const = 0;
 
 		virtual bool HasSpecForDraw(const BufferLayout& layout, int lodTier) = 0;
-		virtual std::vector<Ref<Texture>> GetTextureForDraw() = 0;
-		virtual const Ref<Shader>& GetShaderForDraw() = 0;
+		virtual std::vector<Shared<Texture>> GetTextureForDraw() = 0;
+		virtual const Shared<Shader>& GetShaderForDraw() = 0;
 		virtual DrawSpecification::BatchConfig GetDrawSpecification() = 0;
 		virtual int GetRenderMode() = 0;
 		virtual int GetLayoutIndex() = 0;
 
-		virtual Ref<UniformBuffer> GetMaterielUniformBuffer() { return nullptr; }
+		virtual Shared<UniformBuffer> GetMaterielUniformBuffer() { return nullptr; }
 
-		static Ref<Material> CreateImport(std::string&& name, std::vector<MeshTexture>&& textures) { return nullptr; };
+		static Shared<Material> CreateImport(std::string&& name, std::vector<MeshTexture>&& textures) { return nullptr; };
 
 	    virtual BatchPresets::BatchProfile GetPreferredBatchProfile(TierPassKind pass, int lodTier) const
 	    {
@@ -337,7 +337,7 @@ namespace Rynex {
 
 	public:
 		template<typename _Key, typename N>
-		static int SetupMaterielObjectMapVector(const Ref<Material>& materiel, MapVector<_Key, N>& mapVector, Ref<BindlessTextureArray>& bindlessTextureArray)
+		static int SetupMaterielObjectMapVector(const Shared<Material>& materiel, MapVector<_Key, N>& mapVector, Shared<BindlessTextureArray>& bindlessTextureArray)
 		{
 			const _Key& key = GetMaterielKey(mapVector, materiel);
 			if (!mapVector.HasKey(key))
@@ -359,18 +359,18 @@ namespace Rynex {
 		}
 
 		template<typename T>
-		static T GetMaterielDataFromMateriel(const Ref<Material>& material);
+		static T GetMaterielDataFromMateriel(const Shared<Material>& material);
 
 	private:		
 		template<typename T>
-		static UUID GetMaterielKey(MapVector<UUID, T>& mapVector, const Ref<Material>& materiel)
+		static UUID GetMaterielKey(MapVector<UUID, T>& mapVector, const Shared<Material>& materiel)
 		{
 			const UUID& handle = materiel->m_Handle;
 			return handle;
 		}
 
 		template<typename T>
-		static int64_t GetMaterielKey(MapVector<int64_t, T>& mapVector, const Ref<Material>& materiel)
+		static int64_t GetMaterielKey(MapVector<int64_t, T>& mapVector, const Shared<Material>& materiel)
 		{
 			Material* materielPtr = materiel.get();
 			int64_t materileKey = (int64_t)materielPtr;

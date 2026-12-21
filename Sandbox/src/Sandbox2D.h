@@ -28,18 +28,18 @@ private:
 private:
 	Rynex::OrthograficCameraController		m_CameraController;
 
-	Rynex::Ref<Rynex::Shader>				m_BlueShader;
-	Rynex::Ref<Rynex::VertexArray>			m_SquareVA;
-	Rynex::Ref<Rynex::Texture>				m_ChekbordTex;
+	Rynex::Shared<Rynex::Shader>				m_BlueShader;
+	Rynex::Shared<Rynex::VertexArray>			m_SquareVA;
+	Rynex::Shared<Rynex::Texture>				m_ChekbordTex;
 
-	Rynex::Ref<Rynex::Framebuffer>			m_Framebuffer;
+	Rynex::Shared<Rynex::Framebuffer>			m_Framebuffer;
 
-	Rynex::Ref<Rynex::Shader>				m_FullScreenShader;
-	Rynex::Ref<Rynex::VertexArray>			m_FullScreenQuade;
+	Rynex::Shared<Rynex::Shader>				m_FullScreenShader;
+	Rynex::Shared<Rynex::VertexArray>			m_FullScreenQuade;
 
-	Rynex::Ref<Rynex::Scene>				m_AktiveScene;
-	Rynex::Ref<Rynex::Project>				m_Project;
-	Rynex::Ref<Rynex::RuntimeAssetManager>	m_AssetManger;
+	Rynex::Shared<Rynex::Scene>				m_AktiveScene;
+	Rynex::Shared<Rynex::Project>				m_Project;
+	Rynex::Shared<Rynex::RuntimeAssetManager>	m_AssetManger;
 
 	bool m_Hovered = false;
 	bool m_Resized = false;

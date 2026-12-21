@@ -51,7 +51,7 @@ namespace Rynex {
 	{
 	}
 
-	BoundingVolume::BoundingVolume(const Ref<VertexBuffer>& vertexBuffer, BufferElement& postionElement)
+	BoundingVolume::BoundingVolume(const Shared<VertexBuffer>& vertexBuffer, BufferElement& postionElement)
 	{
 		SetBoxAABB(vertexBuffer, postionElement);
 	}
@@ -63,7 +63,7 @@ namespace Rynex {
 
 	
 
-	void BoundingVolume::SetBoxAABB(const Ref<VertexBuffer>& vertexBuffer, BufferElement& postionElement)
+	void BoundingVolume::SetBoxAABB(const Shared<VertexBuffer>& vertexBuffer, BufferElement& postionElement)
 	{
 		const BufferLayout& layoute = vertexBuffer->GetLayout();
 		const std::vector<unsigned char>& data = vertexBuffer->GetBufferData();
@@ -105,7 +105,7 @@ namespace Rynex {
 		}
 	}
 	
-	void BoundingVolume::SetBoxAABB(const Ref<VertexBuffer>& vertexBuffer, const Ref<IndexBuffer>& indexBuffer, BufferElement& postionElement)
+	void BoundingVolume::SetBoxAABB(const Shared<VertexBuffer>& vertexBuffer, const Shared<IndexBuffer>& indexBuffer, BufferElement& postionElement)
 	{
 		const BufferLayout& layoute = vertexBuffer->GetLayout();
 		const std::vector<uint8_t>& dataVec = vertexBuffer->GetBufferData();

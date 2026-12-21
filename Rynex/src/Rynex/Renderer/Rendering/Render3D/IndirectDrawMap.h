@@ -213,7 +213,7 @@ namespace Rynex {
 	public:
 		struct RenderMeshesIndrect
 		{
-			Ref<MeshStatic> RenderMesh;
+			Shared<MeshStatic> RenderMesh;
 			Vector_MeshRenderData Meshes;
 		};
 	public:
@@ -227,7 +227,7 @@ namespace Rynex {
 		{
 		}
 
-		void SubmitMeshes(const Ref<MeshStatic>& meshStatic, const MeshEntityObjectIncies& objectIndices, const glm::mat4& enityMatrix, glm::uvec2 indirectOffset)
+		void SubmitMeshes(const Shared<MeshStatic>& meshStatic, const MeshEntityObjectIncies& objectIndices, const glm::mat4& enityMatrix, glm::uvec2 indirectOffset)
 		{
 			const MeshStatic::SingleObjectMeshData& singleMeshData = meshStatic->GetSingleObjectData(objectIndices.MeshLoclaeIndex);
 			const UUID& meshID = singleMeshData.GetHandle();
@@ -261,7 +261,7 @@ namespace Rynex {
 			m_GenaretData = true;
 		}
 
-		void UpdateMeshesObject(const Ref<MeshStatic>& meshStatic, const MeshEntityObjectIncies& objectIndices, const glm::mat4& matrixEnity)
+		void UpdateMeshesObject(const Shared<MeshStatic>& meshStatic, const MeshEntityObjectIncies& objectIndices, const glm::mat4& matrixEnity)
 		{
 			const MeshStatic::SingleObjectMeshData& singleMeshData = meshStatic->GetSingleObjectData(objectIndices.MeshLoclaeIndex);
 			const UUID& meshID = singleMeshData.GetHandle();
@@ -285,7 +285,7 @@ namespace Rynex {
 			SetUpdateRangeObject(drawDataRenderDataIndex);
 		}
 
-		void DestroyMeshes(const Ref<MeshStatic>& meshStatic, const MeshEntityObjectIncies& objectIndices, const int enitityID)
+		void DestroyMeshes(const Shared<MeshStatic>& meshStatic, const MeshEntityObjectIncies& objectIndices, const int enitityID)
 		{
 			const MeshStatic::SingleObjectMeshData& singleMeshData = meshStatic->GetSingleObjectData(objectIndices.MeshLoclaeIndex);
 			const UUID& meshID = singleMeshData.GetHandle();

@@ -82,7 +82,7 @@ namespace Rynex {
 #else
 
 		template<typename Comp>
-		static bool DragDropButtenForAssetMeshStatic(Entity entity, Ref<MeshStatic>& componentItem, const char* buttenName, AssetType assetType)
+		static bool DragDropButtenForAssetMeshStatic(Entity entity, Shared<MeshStatic>& componentItem, const char* buttenName, AssetType assetType)
 		{
 			bool result = false;
 			ImGui::Button(buttenName, ImVec2(100.0f, 0.0f));
@@ -97,10 +97,10 @@ namespace Rynex {
 					Scene* scenePtr = const_cast<Scene*>(scenePtrConst);
 
 					int entityID = entity.GetEntityHandle();
-					Ref<Scene> sceneRef = Scene::GetRefInPlace(scenePtr);
-					std::function<void(Ref<MeshStatic>, Ref<Scene>, int)> func = Entity::OnAssetLoded<Comp, MeshStatic>;
+					Shared<Scene> sceneRef = Scene::GetRefInPlace(scenePtr);
+					std::function<void(Shared<MeshStatic>, Shared<Scene>, int)> func = Entity::OnAssetLoded<Comp, MeshStatic>;
 
-					const Ref<LodePromisType<MeshStatic, Scene, int>> promis = CreateRef<LodePromisType<MeshStatic, Scene, int>>(sceneRef, func, entityID);
+					const Shared<LodePromisType<MeshStatic, Scene, int>> promis = CreateShared<LodePromisType<MeshStatic, Scene, int>>(sceneRef, func, entityID);
 					AssetManager::GetAssetAsyncPromis<MeshStatic, Scene, int>(handle, promis);
 #else
 					componentItem = AssetManager::GetAsset<MeshStatic>(handle);
@@ -134,8 +134,8 @@ namespace Rynex {
 					AssetHandle handle = *handlePtr;
 
 					{
-						const Ref<Project> project = Project::GetActive();
-						const Ref<EditorAssetManagerThread> assetManger = project->GetEditorAssetManger();
+						const Shared<Project> project = Project::GetActive();
+						const Shared<EditorAssetManagerThread> assetManger = project->GetEditorAssetManger();
 						if (!assetManger->IsAssetHandleValid(handle))
 						{
 							RY_CORE_ERROR("Handle {} is not in AssetManger", handle);
@@ -145,17 +145,17 @@ namespace Rynex {
 					Scene* scenePtr = const_cast<Scene*>(scenePtrConst);
 
 					int entityID = entity.GetEntityHandle();
-					Ref<Scene> sceneRef = Scene::GetRefInPlace(scenePtr);
-					std::function<void(Ref<T>, Ref<Scene>, int)> func = Entity::OnAssetLoded<N, T>;
+					Shared<Scene> sceneRef = Scene::GetRefInPlace(scenePtr);
+					std::function<void(Shared<T>, Shared<Scene>, int)> func = Entity::OnAssetLoded<N, T>;
 
-					Ref<LodePromisType<T, Scene, int>> promis = CreateRef<LodePromisType<T, Scene, int>>(sceneRef, func, entityID);
+					Shared<LodePromisType<T, Scene, int>> promis = CreateShared<LodePromisType<T, Scene, int>>(sceneRef, func, entityID);
 					AssetManager::GetAssetAsyncPromis<T, Scene, int>(handle, promis);
 				}
 				ImGui::EndDragDropTarget();
 
 			}
 
-			if (Ref<T> refComponentItem = compontenItem.lock())
+			if (Shared<T> refComponentItem = compontenItem.lock())
 			{
 				ImGui::SameLine();
 				if (ImGui::Button("Delete", ImVec2(100.0f, 0.0f)))
@@ -256,18 +256,18 @@ namespace Rynex {
 				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(Asset::GetAssetTypeDragAndDropName(AssetType::TextFont).c_str()))
 				{
 					// TODO: make Import Class
-					const Ref<Project> project = Project::GetActive();
+					const Shared<Project> project = Project::GetActive();
 #if RY_EDITOR_ASSETMANGER_THREADE
-					const Ref<EditorAssetManagerThread> editorAssetManager = project->GetEditorAssetManger();
+					const Shared<EditorAssetManagerThread> editorAssetManager = project->GetEditorAssetManger();
 				    const AssetHandle* assetHandlePtr = static_cast<AssetHandle*>(payload->Data);
 				    const AssetHandle assetHandle = *assetHandlePtr;
 					const AssetMetadata metadata = editorAssetManager->GetMetadata(assetHandle);
 #else
-					Ref<EditorAssetManager> editorAssetManager = project->GetEditorAssetManger();
+					Shared<EditorAssetManager> editorAssetManager = project->GetEditorAssetManger();
 					const AssetMetadata& metadata = editorAssetManager->GetMetadataConst(*(AssetHandle*)payload->Data);
 #endif
 
-					text.m_FontAsset = CreateRef<Font>(metadata.m_FilePath);
+					text.m_FontAsset = CreateShared<Font>(metadata.m_FilePath);
 
 				}
 				ImGui::EndDragDropTarget();
@@ -290,7 +290,7 @@ namespace Rynex {
 		}
 
 		template<typename Comp>
-		static bool DargDropMeshStaticButten(Entity e, Ref<MeshStatic>& meshStatic)
+		static bool DargDropMeshStaticButten(Entity e, Shared<MeshStatic>& meshStatic)
 		{
 			return DragDropButtenForAssetMeshStatic<Comp>(e, meshStatic, "Mesh-Static", AssetType::MeshStatic);
 		}
@@ -347,7 +347,7 @@ namespace Rynex {
 
 	}
 
-	SceneHierarchyPanel::SceneHierarchyPanel(const Ref<Scene>& context)
+	SceneHierarchyPanel::SceneHierarchyPanel(const Shared<Scene>& context)
 	{
 		SetContext(context);
 	}
@@ -358,7 +358,7 @@ namespace Rynex {
 		m_Context = nullptr;
 	}
 
-	void SceneHierarchyPanel::SetContext(const Ref<Scene>& context)
+	void SceneHierarchyPanel::SetContext(const Shared<Scene>& context)
 	{
 		if(m_Context != nullptr)
 		{
@@ -817,8 +817,8 @@ namespace Rynex {
 				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
 				{
 					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Ref<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Ref<Material>& materiel = singleMeshData.m_Material;
+					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
+					const Shared<Material>& materiel = singleMeshData.m_Material;
 					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
 					subMesh++;
 
@@ -845,8 +845,8 @@ namespace Rynex {
 				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
 				{
 					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Ref<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Ref<Material>& materiel = singleMeshData.m_Material;
+					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
+					const Shared<Material>& materiel = singleMeshData.m_Material;
 					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
 					subMesh++;
 
@@ -898,8 +898,8 @@ namespace Rynex {
 				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
 				{
 					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Ref<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Ref<Material>& materiel = singleMeshData.m_Material;
+					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
+					const Shared<Material>& materiel = singleMeshData.m_Material;
 					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
 					subMesh++;
 
@@ -934,8 +934,8 @@ namespace Rynex {
 				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
 				{
 					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Ref<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Ref<Material>& materiel = singleMeshData.m_Material;
+					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
+					const Shared<Material>& materiel = singleMeshData.m_Material;
 					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
 					subMesh++;
 				}
@@ -956,8 +956,8 @@ namespace Rynex {
 				{
 					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
 					uint32_t subMesh = singleMeshData.LocaleIndexMesh;
-					const Ref<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Ref<Material>& materiel = singleMeshData.m_Material;
+					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
+					const Shared<Material>& materiel = singleMeshData.m_Material;
 					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
 					subMesh++;
 				}
@@ -1109,7 +1109,7 @@ namespace Rynex {
 
 	void SceneHierarchyPanel::ComponentRenderTargetGUI(Entity e, RenderTargetComponent& component)
 	{
-		Ref<RenderTarget>& target = component.m_Target;
+		Shared<RenderTarget>& target = component.m_Target;
 		static char bufferName[64];
 		strcpy(bufferName, component.m_RenderPassName.c_str());
 		bool selected = false;
@@ -1122,7 +1122,7 @@ namespace Rynex {
 		{
 			if(ImGui::Button("Create Target"))
 			{
-				target = CreateRef<RenderTarget>();
+				target = CreateShared<RenderTarget>();
 				e.UpdateComponent(component);
 			}
 			return;
@@ -1144,7 +1144,7 @@ namespace Rynex {
 		{
 			target->ResizeView(viewSsize);
 		}
-		const Ref<Framebuffer>& fb = target->GetFramebuffer();
+		const Shared<Framebuffer>& fb = target->GetFramebuffer();
 
 		constexpr const char* addAttachmentPopUpStrCreate = "POP_UP_Add_Color/Depth-Attachment_Create";
 
@@ -1158,7 +1158,7 @@ namespace Rynex {
 					FramebufferAttachmentSpecification{},
 					1, false
 				};
-				Ref<Framebuffer> fbCreate = Framebuffer::Create(spec);
+				Shared<Framebuffer> fbCreate = Framebuffer::Create(spec);
 				target->SetFramebuffer(fbCreate);
 #else
 				ImGui::OpenPopup(addAttachmentPopUpStrCreate);
@@ -1199,7 +1199,7 @@ namespace Rynex {
 					);
 
 					fbspecNew.m_Attachments.m_Attachments.emplace_back(texSpec);
-					Ref<Framebuffer> fbCreate = Framebuffer::Create(fbspecNew);
+					Shared<Framebuffer> fbCreate = Framebuffer::Create(fbspecNew);
 					target->SetFramebuffer(fbCreate);
 					ImGui::CloseCurrentPopup();
 					selected = true;
@@ -1308,7 +1308,7 @@ namespace Rynex {
 			}
 			else
 			{
-				Ref<Framebuffer> fbCreate = Framebuffer::Create(fbspecNew);
+				Shared<Framebuffer> fbCreate = Framebuffer::Create(fbspecNew);
 				target->SetFramebuffer(fbCreate);
 				selected = true;
 
@@ -1325,7 +1325,7 @@ namespace Rynex {
 
 		if (ImGui::BeginPopup(addAttachmentPopUpStr))
 		{
-			Ref<Texture> depthTex = fb->GetDepthTexture();
+			Shared<Texture> depthTex = fb->GetDepthTexture();
 
 			constexpr size_t count = magic_enum::enum_count<TextureFormat>();
 			constexpr std::array<std::string_view, count> fromatStrViewArray = magic_enum::enum_names<TextureFormat>();
@@ -1351,7 +1351,7 @@ namespace Rynex {
 					);
 
 					fbspecNew.m_Attachments.m_Attachments.emplace_back(texSpec);
-					Ref<Framebuffer> fbCreate = Framebuffer::Create(fbspecNew);
+					Shared<Framebuffer> fbCreate = Framebuffer::Create(fbspecNew);
 					target->SetFramebuffer(fbCreate);
 
 					ImGui::CloseCurrentPopup();
@@ -1559,7 +1559,7 @@ namespace Rynex {
 
 	void SceneHierarchyPanel::ComponentFrameBufferGUI(Entity e, FrameBufferComponent& component)
 	{
-		Ref<Framebuffer>& frameBuffer = component.m_FrameBuffer;
+		Shared<Framebuffer>& frameBuffer = component.m_FrameBuffer;
 
 #if RY_SCENE_HIERACHY_PANNEL_DRAG_AND_DROP
 		Utils::DragDropButtenForAsset<Framebuffer>(&component.m_FrameBuffer, "FrameBuffer", AssetType::Framebuffer);
@@ -1722,7 +1722,7 @@ namespace Rynex {
 
 		if (nullptr == component.m_MeshStatic)
 			return;
-		Ref<MeshStatic>& meshStatic = component.m_MeshStatic;
+		Shared<MeshStatic>& meshStatic = component.m_MeshStatic;
 
 		const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
 

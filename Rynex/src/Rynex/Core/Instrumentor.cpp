@@ -4,9 +4,9 @@
 
 namespace Rynex {
 
-    Ref<PlatformTimer> PlatformTimer::Create(int64_t* timeElaps)
+    Scope<PlatformTimer> PlatformTimer::Create(int64_t* timeElaps)
     {
-        return CreateRef<WinowsInstromenterTimer>(timeElaps);
+        return CreateScope<WinowsInstromenterTimer>(timeElaps);
     }
 }
 

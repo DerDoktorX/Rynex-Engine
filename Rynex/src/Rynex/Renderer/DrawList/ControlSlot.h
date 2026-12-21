@@ -196,7 +196,7 @@ namespace Rynex {
                 build.CollectVertexBuffer(vertexElementsSpan);
         }
 
-        static void CollectIndexBuffer([[maybe_unused]] Build& build, [[maybe_unused]] Span<Ref<IndexBuffer>>& indexBufferSpan)
+        static void CollectIndexBuffer([[maybe_unused]] Build& build, [[maybe_unused]] Span<Shared<IndexBuffer>>& indexBufferSpan)
         {
             constexpr bool hasIndexBuffer = 0 < Build::s_IndexBindingCount;
             if constexpr (hasIndexBuffer)

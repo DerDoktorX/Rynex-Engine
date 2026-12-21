@@ -138,10 +138,10 @@ namespace Rynex {
 		BoundingVolume(const glm::vec3& max, const glm::vec3& min, const glm::vec3& center, float radius);
 		BoundingVolume(const AABB& aabb, const Sphere& sphere);
 
-		BoundingVolume(const Ref<VertexBuffer>& vertexBuffer, BufferElement& postionElement);
+		BoundingVolume(const Shared<VertexBuffer>& vertexBuffer, BufferElement& postionElement);
 		BoundingVolume(std::array<glm::vec3, 8>& points); 
-		void SetBoxAABB(const Ref<VertexBuffer>& vertexBuffer, BufferElement& postionElement);
-		void SetBoxAABB(const Ref<VertexBuffer>& vertexBuffer, const Ref<IndexBuffer>& indexBuffer, BufferElement& postionElement);
+		void SetBoxAABB(const Shared<VertexBuffer>& vertexBuffer, BufferElement& postionElement);
+		void SetBoxAABB(const Shared<VertexBuffer>& vertexBuffer, const Shared<IndexBuffer>& indexBuffer, BufferElement& postionElement);
 
 		void SetBoxAABB(std::array<glm::vec3, 8>& points);
 

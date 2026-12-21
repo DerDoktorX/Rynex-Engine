@@ -347,13 +347,13 @@ namespace Rynex {
   
 
     
-    Ref<MeshSource> ModelImporter::ImportModel(AssetHandle handle, const AssetMetadata& metadata)
+    Shared<MeshSource> ModelImporter::ImportModel(AssetHandle handle, const AssetMetadata& metadata)
     {
         const FileSystem::Path& filePath = metadata.m_Path;
-        Ref<MeshSource> model = LoadModel(filePath);
+        Shared<MeshSource> model = LoadModel(filePath);
         return model;
     }
-    Ref<MeshSource> ModelImporter::LoadModel(const FileSystem::Path& path)
+    Shared<MeshSource> ModelImporter::LoadModel(const FileSystem::Path& path)
     {
         RY_PROFILE_FUNCTION();
         std::chrono::time_point<std::chrono::high_resolution_clock> startTimePoint;
@@ -388,7 +388,7 @@ namespace Rynex {
         std::vector<MeshSource::SourceVertex> vertexSourceData;
         FileSystem::Path parent = path.GetParent();
         Utils::ReadeSourceData(scene, meshes, vertexSourceData, materieles, entityNodes, parent);
-        Ref<MeshSource> model = CreateRef<MeshSource>(std::move(materieles), std::move(meshes), std::move(vertexSourceData), std::move(entityNodes));
+        Shared<MeshSource> model = CreateShared<MeshSource>(std::move(materieles), std::move(meshes), std::move(vertexSourceData), std::move(entityNodes));
         
         return model;
     }
@@ -398,7 +398,7 @@ namespace Rynex {
     bool ModelImporter::ReloadModel(AssetHandle handle, const FileSystem::Path& path)
     {
         RY_CORE_NOT_IMPL();
-        Ref<MeshSource> model = AssetManager::GetAsset<MeshSource>(handle);
+        Shared<MeshSource> model = AssetManager::GetAsset<MeshSource>(handle);
         
         return false;
     }

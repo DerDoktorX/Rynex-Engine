@@ -8,10 +8,10 @@ namespace Rynex {
 	class TextureImporter
 	{
 	public:
-		static Ref<Texture> ImportTexture(AssetHandle handle, const AssetMetadata& metadata);
-		static Ref<Texture> LoadTexture(const  FileSystem::Path& path);
+		static Shared<Texture> ImportTexture(AssetHandle handle, const AssetMetadata& metadata);
+		static Shared<Texture> LoadTexture(const  FileSystem::Path& path);
 		static bool ReloadTexture(AssetHandle handle, const FileSystem::Path& path);
-		static bool SaveTexture(const Ref<Texture>& tex, const std::filesystem::path& path);
+		static bool SaveTexture(const Shared<Texture>& tex, const std::filesystem::path& path);
 
 	};
 

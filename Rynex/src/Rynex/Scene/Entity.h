@@ -25,7 +25,7 @@ namespace Rynex {
 		T& AddComponent(Args&&... args)
 		{
 			RY_CORE_ASSERT(!HasComponent<T>(), "Entity already has that component!");
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 		    RY_CORE_ASSERT(nullptr != scene, "Scene is nullptr! (Scene could be deleted or never existed)");
 			T& component = scene->m_Registry.emplace<T>(m_EntityHandle, std::forward<Args>(args)...);
 
@@ -36,7 +36,7 @@ namespace Rynex {
 		template<typename T, typename... Args>
 		T& AddOrReplaceComponent(Args&&... args)
 		{
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			T& component = scene->m_Registry.emplace_or_replace<T>( m_EntityHandle, std::forward<Args>(args)...);
 			
 			scene->OnComponentAdded<T>(*this, component);
@@ -69,7 +69,7 @@ namespace Rynex {
 		void UpdateComponent(const T& comp)
 		{
 			RY_CORE_ASSERT(HasComponent<T>(), "Entity does not have component!");
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			scene->m_Registry.replace<T>(m_EntityHandle, comp);
 		}
 
@@ -77,7 +77,7 @@ namespace Rynex {
 		T& GetComponent()
 		{
 			RY_CORE_ASSERT(HasComponent<T>(), "Entity does not have component!");
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			return scene->m_Registry.get<T>(m_EntityHandle);
 		};
 
@@ -85,17 +85,17 @@ namespace Rynex {
 		const T& GetComponentC() const
 		{
 			RY_CORE_ASSERT(HasComponent<T>(), "Entity does not have component!");
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			return scene->m_Registry.get<T>(m_EntityHandle);
 		};
 
 		template<typename T, typename N>
-		static void OnAssetLoded(Ref<N> asset, Ref<Scene> scene, int entityID);
+		static void OnAssetLoded(Shared<N> asset, Shared<Scene> scene, int entityID);
 
 		template<typename T>
 		bool HasComponent() const
 		{
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			return scene->m_Registry.has<T>(m_EntityHandle);
 		};
 
@@ -129,14 +129,14 @@ namespace Rynex {
 
 		bool IsVaild() const 
 		{ 
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			bool result = entt::null != m_EntityHandle && nullptr != scene && scene->m_Registry.valid(m_EntityHandle);
 			return result;
 		}
 
 		bool IsNotVaild() const
 		{
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			bool result = (entt::null == m_EntityHandle || nullptr == scene || !scene->m_Registry.valid(m_EntityHandle));
 			return result;
 		}
@@ -182,11 +182,11 @@ namespace Rynex {
 		void ExecuteOnChildrens(const std::function<void(Entity e)>& func);
 
 		template<typename T, typename N>
-		void SetLodedAsset(Ref<N> asset);
+		void SetLodedAsset(Shared<N> asset);
 
 		bool operator==(const Entity& other) const
 		{
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			return m_EntityHandle == other.m_EntityHandle && scene == other.GetScene();
 		}
 
@@ -199,11 +199,11 @@ namespace Rynex {
 		void SetState(State state) { m_State = state; }
 		
 		const Scene *const GetScenePtr() const;
-		Ref<Scene> GetScene() const;
+		Shared<Scene> GetScene() const;
 
 		bool IsInSceneCameraEntityViewFustrum()
 		{
-			Ref<Scene> scene = m_Scene.lock();
+			Shared<Scene> scene = m_Scene.lock();
 			return scene->IsCameraEntityViewFustrum();
 		}
 	
@@ -217,7 +217,7 @@ namespace Rynex {
 
 
 	template<typename T, typename N>
-	void Entity::OnAssetLoded(Ref<N> asset, Ref<Scene> scene, int entityID)
+	void Entity::OnAssetLoded(Shared<N> asset, Shared<Scene> scene, int entityID)
 	{
 		entt::entity enttEntityID = entt::entity(entityID);
 		Entity entity = Entity(enttEntityID, scene.get() );
@@ -235,19 +235,19 @@ namespace Rynex {
 	void Entity::RemoveComponent()
 	{
 		RY_CORE_ASSERT(HasComponent<T>(), "Entity does not have component!");
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 		scene->m_Registry.remove<T>(m_EntityHandle);
 	}
 
 
 	template<typename T, typename N>
-	void Entity::SetLodedAsset(Ref<N> asset)
+	void Entity::SetLodedAsset(Shared<N> asset)
 	{
 		static_assert(false, "not set types");
 	}
 	
 	template<>
-	inline void Entity::SetLodedAsset<SpriteRendererComponent, Texture>(Ref<Texture> asset)
+	inline void Entity::SetLodedAsset<SpriteRendererComponent, Texture>(Shared<Texture> asset)
 	{
 		SpriteRendererComponent& componet = GetComponent<SpriteRendererComponent>();
 		componet.m_Texture = asset;
@@ -257,7 +257,7 @@ namespace Rynex {
 	
 
 	template<>
-	inline void Entity::SetLodedAsset<ModelMangerComponent, MeshStatic>(Ref<MeshStatic> asset)
+	inline void Entity::SetLodedAsset<ModelMangerComponent, MeshStatic>(Shared<MeshStatic> asset)
 	{
 		ModelMangerComponent& componet = GetComponent<ModelMangerComponent>();
 		componet.m_MeshStatic = asset;

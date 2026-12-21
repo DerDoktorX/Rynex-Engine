@@ -13,7 +13,7 @@ namespace Rynex {
 
 
 	template<typename T, typename S, int N, msdf_atlas::GeneratorFunction<S, N> GenFunc>
-	static Ref<Texture> CreateAndCacheAtlas(const std::string& fontName, float fontSize, const std::vector<msdf_atlas::GlyphGeometry>& glyphs,
+	static Shared<Texture> CreateAndCacheAtlas(const std::string& fontName, float fontSize, const std::vector<msdf_atlas::GlyphGeometry>& glyphs,
 		const msdf_atlas::FontGeometry& fontGeometry, uint32_t width, uint32_t height)
 	{
 		msdf_atlas::GeneratorAttributes attributes;
@@ -44,7 +44,7 @@ namespace Rynex {
 		spec.m_FilteringMode = TextureFilteringMode::Linear;
 		spec.m_Target = TextureTarget::Texture2D;
 
-		Ref<Texture> texture = Texture::Create(spec, dataPtr, bytesSize);
+		Shared<Texture> texture = Texture::Create(spec, dataPtr, bytesSize);
 		texture->SetData(dataPtr, bytesSize);
 
 		return texture;
@@ -150,11 +150,11 @@ namespace Rynex {
 		m_Default = nullptr;
 	}
 
-	Ref<Font> Font::GetDefault()
+	Shared<Font> Font::GetDefault()
 	{		
 		
 		if (!m_Default)
-			m_Default = CreateRef<Font>("Engine-Resources/Resources/fonts/Open_Sans/static/OpenSans-Bold.ttf");
+			m_Default = CreateShared<Font>("Engine-Resources/Resources/fonts/Open_Sans/static/OpenSans-Bold.ttf");
 
 		return m_Default;
 	}

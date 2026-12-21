@@ -214,7 +214,7 @@ namespace Rynex {
 			std::string path = m_ProjectPath + "\\" + m_ProjectName;
 			spec.m_CommandLineArgs.m_Count += path.size();
 			spec.m_CommandLineArgs.m_Args[1] = (char*)path.c_str();
-			Application::Get().PushLayer(Rynex::CreateRef<EditorLayer>());
+			Application::Get().PushLayer(Rynex::CreateShared<EditorLayer>());
 			Application::Get().PopLayer(this);
 		});
 	}
@@ -229,12 +229,12 @@ namespace Rynex {
 		Application::Get().SubmitToMainThreedQueue([this](){
 			
 
-			Ref<Project> project = Project::GetActive()->CreatNewProject(m_ProjectPath, m_ProjectName);
+			Shared<Project> project = Project::GetActive()->CreatNewProject(m_ProjectPath, m_ProjectName);
 			ApplicationSpecification& spec = Application::Get().GetSpecification();
 			std::string path = (project->GetConfig().m_ProjectPath / m_ProjectName).string();
 			spec.m_CommandLineArgs.m_Args++;
 			spec.m_CommandLineArgs.m_Args[1] = (char*)path.c_str();
-			Application::Get().PushLayer(CreateRef<EditorLayer>());
+			Application::Get().PushLayer(CreateShared<EditorLayer>());
 			Application::Get().PopLayer(this);
 		});
 	}

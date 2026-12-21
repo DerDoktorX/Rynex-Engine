@@ -97,8 +97,8 @@ namespace Rynex {
 		virtual ~SingleMeshPiplineRenderShade();
 
 		virtual void SubmitRenderTargetResource(ViewPassStorage& viewPass) override;
-		virtual void SubmitRenderTargetResourceReadImg(const Ref<Texture>& texture) override;
-		virtual void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>& buffer)override;
+		virtual void SubmitRenderTargetResourceReadImg(const Shared<Texture>& texture) override;
+		virtual void SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>& buffer)override;
 
 		virtual BufferLayout GetExpectedOutput() const override
 		{
@@ -112,11 +112,11 @@ namespace Rynex {
 
 		
 
-		virtual void SetCameraUniformBuffer(Ref<UniformBuffer> cameraBuffer) override;
-		virtual void SetDisplayUniformBuffer(Ref<UniformBuffer> displayBuffer) override;
+		virtual void SetCameraUniformBuffer(Shared<UniformBuffer> cameraBuffer) override;
+		virtual void SetDisplayUniformBuffer(Shared<UniformBuffer> displayBuffer) override;
 
 		virtual void SubmitRenderObject(const glm::mat4& model, uint32_t& storeIndex, int entityID) override;
-		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader
+		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader
 			, const glm::mat4& model, uint32_t& storeIndex, int entityID) override;
 
 
@@ -150,14 +150,14 @@ namespace Rynex {
 
 		virtual uint64_t GetStorageBufferNumber() const override;
 
-		virtual Ref<PiplineRenderBase> Copy() const override { return CreateRef<SingleMeshPiplineRenderShade>(*this); }
+		virtual Shared<PiplineRenderBase> Copy() const override { return CreateShared<SingleMeshPiplineRenderShade>(*this); }
 
 	private:
-		int CheckSubmitMeshObject(const Ref<Shader>& shader, const SingleMeshObject& singleMesh);
-		void SubmitResources(const Ref<Shader>& shader, const SingleMeshObject& singleMesh);
+		int CheckSubmitMeshObject(const Shared<Shader>& shader, const SingleMeshObject& singleMesh);
+		void SubmitResources(const Shared<Shader>& shader, const SingleMeshObject& singleMesh);
 
 		template<typename T>
-		static void CheckObject(Ref<T>& a, const Ref<T>& b, int& result, int notVaildState, int noSpaceLeft = 0)
+		static void CheckObject(Shared<T>& a, const Shared<T>& b, int& result, int notVaildState, int noSpaceLeft = 0)
 		{
 			if (a != b && nullptr != a)
 				result = result | noSpaceLeft;
@@ -171,15 +171,15 @@ namespace Rynex {
 		void BindResources();
 		void UnbindResources();
 	private:
-		Ref<Shader> m_Shader;
-		Ref<UniformBuffer> m_CameraBuffer;
-		Ref<UniformBuffer> m_LightBuffer;
-		Ref<UniformBuffer> m_ModelBuffer;
-		Ref<UniformBuffer> m_MaterielBuffer;
+		Shared<Shader> m_Shader;
+		Shared<UniformBuffer> m_CameraBuffer;
+		Shared<UniformBuffer> m_LightBuffer;
+		Shared<UniformBuffer> m_ModelBuffer;
+		Shared<UniformBuffer> m_MaterielBuffer;
 
-		Ref<Texture> m_AlbedoTex;
-		Ref<Texture> m_ShadowTex;
-		Ref<VertexArray> m_VertexArray;
+		Shared<Texture> m_AlbedoTex;
+		Shared<Texture> m_ShadowTex;
+		Shared<VertexArray> m_VertexArray;
 
 		RenderObjectState m_RenderObject;
 		SingleMeshObject m_SingleMeshObject;
@@ -274,8 +274,8 @@ namespace Rynex {
 		virtual ~SingleMeshPiplineRenderDepth();
 
 		virtual void SubmitRenderTargetResource(ViewPassStorage& viewPass) override {};
-		virtual void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>& buffer)override {};
-		virtual void SubmitRenderTargetResourceReadImg(const Ref<Texture>& texture) override {};
+		virtual void SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>& buffer)override {};
+		virtual void SubmitRenderTargetResourceReadImg(const Shared<Texture>& texture) override {};
 
 		virtual BufferLayout GetExpectedOutput() const override
 		{
@@ -289,10 +289,10 @@ namespace Rynex {
 		}
 		
 
-		virtual void SetCameraUniformBuffer(Ref<UniformBuffer> cameraBuffer) override;
-		virtual void SetDisplayUniformBuffer(Ref<UniformBuffer> displayBuffer) override;
+		virtual void SetCameraUniformBuffer(Shared<UniformBuffer> cameraBuffer) override;
+		virtual void SetDisplayUniformBuffer(Shared<UniformBuffer> displayBuffer) override;
 
-		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader
+		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader
 			, const glm::mat4& model, uint32_t& storeIndex, int entityID) override;
 		virtual void SubmitRenderObject(const glm::mat4& model, uint32_t& storeIndex, int entityID) override;
 
@@ -326,13 +326,13 @@ namespace Rynex {
 
 		virtual uint64_t GetStorageBufferNumber() const override;
 
-		virtual Ref<PiplineRenderBase> Copy() const override { return CreateRef<SingleMeshPiplineRenderDepth>(*this); }
+		virtual Shared<PiplineRenderBase> Copy() const override { return CreateShared<SingleMeshPiplineRenderDepth>(*this); }
 	private:
-		int CheckSubmitMeshObject(const Ref<Shader>& shader, const SingleMeshObject& singleMesh);
-		void SubmitResources(const Ref<Shader>& shader, const SingleMeshObject& singleMesh);
+		int CheckSubmitMeshObject(const Shared<Shader>& shader, const SingleMeshObject& singleMesh);
+		void SubmitResources(const Shared<Shader>& shader, const SingleMeshObject& singleMesh);
 
 		template<typename T>
-		static void CheckObject(Ref<T>& a, const Ref<T>& b, int& result, int notVaildState, int noSpaceLeft = 0)
+		static void CheckObject(Shared<T>& a, const Shared<T>& b, int& result, int notVaildState, int noSpaceLeft = 0)
 		{
 			if (a != b && nullptr != a)
 				result = result | noSpaceLeft;
@@ -345,11 +345,11 @@ namespace Rynex {
 		void BindResources();
 		void UnbindResources();
 	private:
-		Ref<Shader> m_Shader;
-		Ref<UniformBuffer> m_LightBuffer;
-		Ref<UniformBuffer> m_ModelBuffer;
+		Shared<Shader> m_Shader;
+		Shared<UniformBuffer> m_LightBuffer;
+		Shared<UniformBuffer> m_ModelBuffer;
 
-		Ref<VertexArray> m_VertexArray;
+		Shared<VertexArray> m_VertexArray;
 		RenderObjectState m_RenderObject;
 		SingleMeshObject m_SingleMeshObject;
 		uint32_t m_InstanceCount;

@@ -21,7 +21,7 @@ namespace Rynex {
 	using SceneLodePromisType = LodePromisType<T, Scene, int>;
 
 	template<typename T>
-	using RefSceneLodePromisType = Ref<SceneLodePromisType<T>>;
+	using RefSceneLodePromisType = Shared<SceneLodePromisType<T>>;
 
     namespace Utils {
 	    namespace Serializer {
@@ -38,8 +38,8 @@ namespace Rynex {
 
 	    	static void SerializerAssetFormate(YAML::Emitter& out, const std::string& name, AssetHandle handle)
 	    	{
-	    		Ref<Project> project = Project::GetActive();
-	    		Ref<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
+	    		Shared<Project> project = Project::GetActive();
+	    		Shared<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
 	    		AssetMetadata metadata = editorAssetManger->GetMetadata(handle);
 	    		const std::filesystem::path& filePath = metadata.m_FilePath;
 	    		const std::filesystem::path& pathMarked = metadata.m_PathMarker;
@@ -57,8 +57,8 @@ namespace Rynex {
 
 	    	static void SerializerAssetFormate(YAML::Emitter& out, const std::string& name, AssetHandle handle, AssetType type)
 	    	{
-	    		Ref<Project> project = Project::GetActive();
-	    		Ref<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
+	    		Shared<Project> project = Project::GetActive();
+	    		Shared<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
 	    		if (!editorAssetManger->IsAssetHandleValid(handle))
 	    		{
 	    			RY_CORE_ERROR("Asset has no valid Handle Serialized in {}", name);
@@ -87,24 +87,24 @@ namespace Rynex {
 
 
 	        template<typename Component>
-            static void SerializerComponent(YAML::Emitter& out, const Component& component, const Ref<Scene>& scene);
+            static void SerializerComponent(YAML::Emitter& out, const Component& component, const Shared<Scene>& scene);
 
 
 	        template<typename Component>
-	        void SerializerComponent(YAML::Emitter& out, const Component& component, const Ref<Scene>& scene)
+	        void SerializerComponent(YAML::Emitter& out, const Component& component, const Shared<Scene>& scene)
 	        {
 	            static_assert(false, "No dafault implemtion allwoed!");
 	        }
 
 	        template<>
-            void SerializerComponent<TagComponent>(YAML::Emitter& out, const TagComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<TagComponent>(YAML::Emitter& out, const TagComponent& component, const Shared<Scene>& scene)
 	        {
 	            const std::string& tag = component.m_Tag;
 	            out << YAML::Key << "Tag" <<  tag;
 	        }
 
 	        template<>
-            void SerializerComponent<TransformComponent>(YAML::Emitter& out, const TransformComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<TransformComponent>(YAML::Emitter& out, const TransformComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Transaltion" << YAML::Value << component.m_Transform;
 	            out << YAML::Key << "Rotation" << YAML::Value << component.m_Rotation;
@@ -112,7 +112,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<CameraComponent>(YAML::Emitter& out, const CameraComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<CameraComponent>(YAML::Emitter& out, const CameraComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Camera" << YAML::Value << component.m_Camera;
 	            out << YAML::Key << "Primary" << YAML::Value << component.m_Primary;
@@ -120,24 +120,24 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<ScriptComponent>(YAML::Emitter& out, const ScriptComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<ScriptComponent>(YAML::Emitter& out, const ScriptComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "ClassName" << YAML::Value << component.m_Name;
 	            out << YAML::Key << "SelectedScript" << YAML::Value << component.m_SelectedScript;
 	        }
 
 	        template<>
-            void SerializerComponent<SpriteRendererComponent>(YAML::Emitter& out, const SpriteRendererComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<SpriteRendererComponent>(YAML::Emitter& out, const SpriteRendererComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Color" << YAML::Value << component.m_Color;
-	            if (Ref<Texture> texture = component.m_Texture.lock())
+	            if (Shared<Texture> texture = component.m_Texture.lock())
 	            {
 	                ::Serializer::AssetFormate(out, "Texture",texture->m_Handle);
 	            }
 	        }
 
 	        template<>
-            void SerializerComponent<RelationshipUUIDComponent>(YAML::Emitter& out, const RelationshipUUIDComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<RelationshipUUIDComponent>(YAML::Emitter& out, const RelationshipUUIDComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "ParentID" << YAML::Value << component.m_Parent;
 	            out << YAML::Key << "ChildrenIDs" << YAML::Value;
@@ -151,23 +151,23 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<ModelMatrixComponent>(YAML::Emitter& out, const ModelMatrixComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<ModelMatrixComponent>(YAML::Emitter& out, const ModelMatrixComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Locale" << YAML::Value << component.m_Locale;
 	            out << YAML::Key << "Global" << YAML::Value << component.m_Global;
 	        }
 
 	        template<>
-            void SerializerComponent<ViewMatrixComponent>(YAML::Emitter& out, const ViewMatrixComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<ViewMatrixComponent>(YAML::Emitter& out, const ViewMatrixComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Locale" << YAML::Value << component.m_Locale;
 	            out << YAML::Key << "Global" << YAML::Value << component.m_Global;
 	        }
 
 	        template<>
-            void SerializerComponent<ModelMangerComponent>(YAML::Emitter& out, const ModelMangerComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<ModelMangerComponent>(YAML::Emitter& out, const ModelMangerComponent& component, const Shared<Scene>& scene)
 	        {
-	            const Ref<MeshStatic>& meshStatic = component.m_MeshStatic;
+	            const Shared<MeshStatic>& meshStatic = component.m_MeshStatic;
 
 	            if (nullptr != meshStatic)
 	            {
@@ -177,7 +177,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<TextComponent>(YAML::Emitter& out, const TextComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<TextComponent>(YAML::Emitter& out, const TextComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Color" << YAML::Value << component.m_Color;
 	            out << YAML::Key << "Kerning" << YAML::Value << component.m_Kerning;
@@ -186,14 +186,14 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<DirectionLightComponent>(YAML::Emitter& out, const DirectionLightComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<DirectionLightComponent>(YAML::Emitter& out, const DirectionLightComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Color" << YAML::Value << component.m_Color;
 	            out << YAML::Key << "Intensity" << YAML::Value << component.m_Intensity;
 	        }
 
 	        template<>
-            void SerializerComponent<PointLightComponent>(YAML::Emitter& out, const PointLightComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<PointLightComponent>(YAML::Emitter& out, const PointLightComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Color" << YAML::Value << component.m_Color;
 	            out << YAML::Key << "Intensity" << YAML::Value << component.m_Intensity;
@@ -204,7 +204,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<SpotLightComponent>(YAML::Emitter& out, const SpotLightComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<SpotLightComponent>(YAML::Emitter& out, const SpotLightComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Color" << YAML::Value << component.m_Color;
 	            out << YAML::Key << "Intensity" << YAML::Value << component.m_Intensity;
@@ -214,12 +214,12 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<FrameBufferComponent>(YAML::Emitter& out, const FrameBufferComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<FrameBufferComponent>(YAML::Emitter& out, const FrameBufferComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "ClearColor" << YAML::Value << component.m_ClearColor;
 	            out << YAML::Key << "FrameBufferLayoutIndex" << YAML::Value << component.m_FrameBufferLayoutIndex;
 	            out << YAML::Key << "FramebufferSize" << YAML::Value << component.m_FramebufferSize;
-                if (const Ref<Framebuffer>& framebuffer = component.m_FrameBuffer)
+                if (const Shared<Framebuffer>& framebuffer = component.m_FrameBuffer)
 	            {
 	                const FramebufferSpecification& framebufferSpecification= framebuffer->GetFramebufferSpecification();
 	                out << YAML::Key << "FramebufferSpecification" << YAML::Value << framebufferSpecification;
@@ -227,23 +227,23 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void SerializerComponent<VisibleComponent>(YAML::Emitter& out, const VisibleComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<VisibleComponent>(YAML::Emitter& out, const VisibleComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "Visible" << YAML::Value << component.m_Visible;
 	        }
 
 	        template<>
-            void SerializerComponent<RenderTargetComponent>(YAML::Emitter& out, const RenderTargetComponent& component, const Ref<Scene>& scene)
+            void SerializerComponent<RenderTargetComponent>(YAML::Emitter& out, const RenderTargetComponent& component, const Shared<Scene>& scene)
 	        {
 	            out << YAML::Key << "RenderPassName" << YAML::Value << component.m_RenderPassName;
-	            const Ref<RenderTarget>& renderTarget = component.m_Target;
+	            const Shared<RenderTarget>& renderTarget = component.m_Target;
 	            if (nullptr != renderTarget)
 	            {
 	                out << YAML::Key << "RenderTarget";
 	                out << YAML::BeginMap;
 	                glm::vec4 viewSize = renderTarget->GetRenderViewSize();
 	                out << YAML::Key << "RenderViewSize" << YAML::Value << viewSize;
-	                const Ref<Framebuffer>& framebuffer = renderTarget->GetFramebuffer();
+	                const Shared<Framebuffer>& framebuffer = renderTarget->GetFramebuffer();
 	                if (nullptr != framebuffer)
 	                {
 	                    const FramebufferSpecification& framebufferSpecification= framebuffer->GetFramebufferSpecification();
@@ -263,7 +263,7 @@ namespace Rynex {
 
 
 	        template<typename Component>
-	        static void SerializerSetupComponent(YAML::Emitter& out, const Entity entity, const Ref<Scene>& scene)
+	        static void SerializerSetupComponent(YAML::Emitter& out, const Entity entity, const Shared<Scene>& scene)
 	        {
 	            if (entity.HasComponent<Component>())
 	            {
@@ -283,7 +283,7 @@ namespace Rynex {
 	        }
 
 		    template<typename ...Component>
-	        static void SerializerAnyComponent(YAML::Emitter& out, const Entity entity, const Ref<Scene>& scene)
+	        static void SerializerAnyComponent(YAML::Emitter& out, const Entity entity, const Shared<Scene>& scene)
 	        {
 	            ([&]()
 	            {
@@ -293,7 +293,7 @@ namespace Rynex {
 
 
 	        template<typename... Component>
-            static void SerializerGroupComponent(ComponentGroup<Component ...>, YAML::Emitter& out, const Entity entity, const Ref<Scene>& scene)
+            static void SerializerGroupComponent(ComponentGroup<Component ...>, YAML::Emitter& out, const Entity entity, const Shared<Scene>& scene)
 	        {
 	            SerializerAnyComponent<Component...>(out,  entity, scene);
 	        }
@@ -301,11 +301,11 @@ namespace Rynex {
 
 
 
-		    static void SerializerEntity(YAML::Emitter& out, Entity entity, const Ref<Scene>& scene)
+		    static void SerializerEntity(YAML::Emitter& out, Entity entity, const Shared<Scene>& scene)
 		    {
 		    	RY_LOG_DISABLE_NUMBER;
 
-		    	Ref<EditorAssetManagerThread> editorAssetManger = Project::GetActive()->GetEditorAssetManger();
+		    	Shared<EditorAssetManagerThread> editorAssetManger = Project::GetActive()->GetEditorAssetManger();
 
 
 		    	RY_CORE_ASSERT(entity.HasComponent<IDComponent>(), "Error: Entity has not IDComponent");
@@ -368,7 +368,7 @@ namespace Rynex {
 
 				SpriteRendererComponent& sc = entity.GetComponent<SpriteRendererComponent>();
 				out << YAML::Key << "Color" << YAML::Value << sc.m_Color;
-				if (Ref<Texture> tex = sc.m_Texture.lock())
+				if (Shared<Texture> tex = sc.m_Texture.lock())
 				{
 					SerializerAssetFormate(out, "Texture", tex->m_Handle);
 				}
@@ -418,8 +418,8 @@ namespace Rynex {
 			{
 				out << YAML::Key << "StaticMeshComponent";
 				out << YAML::BeginMap;
-				ModelMangerComponent& staticMeshC = entity.GetComponent<ModelMangerComponent>();						
-				const Ref<MeshStatic>& meshStatic = staticMeshC.m_MeshStatic;
+				ModelMangerComponent& staticMeshC = entity.GetComponent<ModelMangerComponent>();
+				const Shared<MeshStatic>& meshStatic = staticMeshC.m_MeshStatic;
 
 				if (nullptr != meshStatic)
 				{
@@ -491,13 +491,13 @@ namespace Rynex {
 			{
 				out << YAML::Key << "FrameBufferComponent";
 				{
-					
+
 					FrameBufferComponent& frameC = entity.GetComponent<FrameBufferComponent>();
-					
+
 
 					out << YAML::BeginMap;
 
-					
+
 					const FramebufferSpecification& spec = frameC.m_FrameBuffer->GetFramebufferSpecification();
 					out << YAML::Key << "FramebufferSpecifcation" << spec;
 					out << YAML::Key << "ClearColor" << YAML::Value << frameC.m_ClearColor;
@@ -669,7 +669,7 @@ namespace Rynex {
 	        }
 
 	        template< typename T>
-	        static bool DeserializeAssetFormate(YAML::Node& nodeE, Ref<T>*entityC, bool async)
+	        static bool DeserializeAssetFormate(YAML::Node& nodeE, Shared<T>*entityC, bool async)
 	        {
 		        if (!nodeE)
 			        return false;
@@ -692,9 +692,9 @@ namespace Rynex {
 	        }
 
 	        template<typename Comp, typename T>
-	        static Ref<LodePromisType<T, Scene, int>> DeserializeAssetFormate(YAML::Node & nodeE, const Entity & entity, AssetType type)
+	        static Shared<LodePromisType<T, Scene, int>> DeserializeAssetFormate(YAML::Node & nodeE, const Entity & entity, AssetType type)
 	        {
-		        Ref<SceneLodePromisType<T>> loadePromis = Ref<SceneLodePromisType<T>>(nullptr);
+		        Shared<SceneLodePromisType<T>> loadePromis = Shared<SceneLodePromisType<T>>(nullptr);
 		        if (!nodeE)
 			        return loadePromis;
 
@@ -719,14 +719,14 @@ namespace Rynex {
 		        AssetFindInfo info(handle, path, makredPath);
 
 		        int entityID = entity.GetEntityHandle();
-		        Ref<Scene> scene = entity.GetScene();
+		        Shared<Scene> scene = entity.GetScene();
 
 
 		        std::function<void(AssetHandle handle)> func = [&loadePromisRefL = loadePromis, sceneL = scene, entityIDL = entityID]
 		        (AssetHandle handle)
 			        {
-				        std::function<void(Ref<T>, Ref<Scene>, int)> onSceneAssetLoadedEntityFunc = Entity::OnAssetLoded<Comp, T>;
-				        loadePromisRefL = CreateRef<SceneLodePromisType<T>>(sceneL, onSceneAssetLoadedEntityFunc, entityIDL);
+				        std::function<void(Shared<T>, Shared<Scene>, int)> onSceneAssetLoadedEntityFunc = Entity::OnAssetLoded<Comp, T>;
+				        loadePromisRefL = CreateShared<SceneLodePromisType<T>>(sceneL, onSceneAssetLoadedEntityFunc, entityIDL);
 				        AssetManager::GetAssetAsyncPromis<T, Scene, int>(handle, loadePromisRefL);
 			        };
 		        AssetManager::FindAssetAsync(info, func);
@@ -735,10 +735,10 @@ namespace Rynex {
 	        }
 
 	        template<typename Component>
-            static void DeserializeComponent(YAML::Node& node, Component& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec);
+            static void DeserializeComponent(YAML::Node& node, Component& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec);
 
 	        template<typename ...Component>
-            static void DeserializeAnyComponent(YAML::Node& parent, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            static void DeserializeAnyComponent(YAML::Node& parent, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            ([&]()
                 {
@@ -761,25 +761,25 @@ namespace Rynex {
 	        }
 
 	        template<typename... Component>
-            static void DeserializeGroupComponent(ComponentGroup<Component ...>, YAML::Node& parent, const Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            static void DeserializeGroupComponent(ComponentGroup<Component ...>, YAML::Node& parent, const Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            DeserializeAnyComponent<Component...>(parent, entity, loadingPromisVec);
 	        }
 
 	        template<typename Component>
-            void DeserializeComponent(YAML::Node& node, Component& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent(YAML::Node& node, Component& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            static_assert(false, "No dafault implemtion allwoed!");
 	        }
 
 	        template<>
-            void DeserializeComponent<TagComponent>(YAML::Node& node, TagComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<TagComponent>(YAML::Node& node, TagComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Tag = node["Tag"].as<std::string>();
 	        }
 
 	        template<>
-            void DeserializeComponent<TransformComponent>(YAML::Node& node, TransformComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<TransformComponent>(YAML::Node& node, TransformComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Transform = node[ "Transaltion"].as<glm::vec3>();
 	            component.m_Rotation = node[ "Rotation"].as<glm::vec3>();
@@ -787,7 +787,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<CameraComponent>(YAML::Node& node, CameraComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<CameraComponent>(YAML::Node& node, CameraComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Camera = node["Camera"].as<SceneCamera>();
 	            component.m_Primary = node["Primary"].as<bool>();
@@ -795,14 +795,14 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<ScriptComponent>(YAML::Node& node, ScriptComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<ScriptComponent>(YAML::Node& node, ScriptComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Name = node["ClassName"].as<std::string>();
 	            component.m_SelectedScript = node["SelectedScript"].as<int>();
 	        }
 
 	        template<>
-            void DeserializeComponent<SpriteRendererComponent>(YAML::Node& node, SpriteRendererComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<SpriteRendererComponent>(YAML::Node& node, SpriteRendererComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Color = node["Color"].as<glm::vec4>();
 
@@ -813,7 +813,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<RelationshipUUIDComponent>(YAML::Node& node, RelationshipUUIDComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<RelationshipUUIDComponent>(YAML::Node& node, RelationshipUUIDComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Parent = UUID(node["ParentID"].as<uint64_t>());
 	            YAML::Node nodeChildrenIDVec = node["ChildrenIDs"];
@@ -827,21 +827,21 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<ModelMatrixComponent>(YAML::Node& node, ModelMatrixComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<ModelMatrixComponent>(YAML::Node& node, ModelMatrixComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Locale = node["Locale"].as<glm::mat4>();
 	            component.m_Global = node["Global"].as<glm::mat4>();
 	        }
 
 	        template<>
-            void DeserializeComponent<ViewMatrixComponent>(YAML::Node& node, ViewMatrixComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<ViewMatrixComponent>(YAML::Node& node, ViewMatrixComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Locale = node["Locale"].as<glm::mat4>();
 	            component.m_Global = node["Global"].as<glm::mat4>();
 	        }
 
 	        template<>
-            void DeserializeComponent<ModelMangerComponent>(YAML::Node& node, ModelMangerComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<ModelMangerComponent>(YAML::Node& node, ModelMangerComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            YAML::Node textureNode = node["StaticMesh"];
 	            RefSceneLodePromisType<MeshStatic> promis = Utils::Deserialize::DeserializeAssetFormate<ModelMangerComponent, MeshStatic>(textureNode, entity, AssetType::MeshStatic);
@@ -850,7 +850,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<TextComponent>(YAML::Node& node, TextComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<TextComponent>(YAML::Node& node, TextComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Color = node["Color"].as<glm::vec4>();
 	            component.m_Kerning = node["Kerning"].as<float>();
@@ -860,14 +860,14 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<DirectionLightComponent>(YAML::Node& node, DirectionLightComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<DirectionLightComponent>(YAML::Node& node, DirectionLightComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Color = node["Color"].as<glm::vec3>();
 	            component.m_Intensity = node["Intensity"].as<float>();
 	        }
 
 	        template<>
-            void DeserializeComponent<PointLightComponent>(YAML::Node& node, PointLightComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<PointLightComponent>(YAML::Node& node, PointLightComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Color = node["Color"].as<glm::vec3>();
 	            component.m_Intensity = node["Intensity"].as<float>();
@@ -878,7 +878,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<SpotLightComponent>(YAML::Node& node, SpotLightComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<SpotLightComponent>(YAML::Node& node, SpotLightComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Color = node["Color"].as<glm::vec3>();
 	            component.m_Intensity = node["Intensity"].as<float>();
@@ -888,7 +888,7 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<FrameBufferComponent>(YAML::Node& node, FrameBufferComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<FrameBufferComponent>(YAML::Node& node, FrameBufferComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_ClearColor = node["ClearColor"].as<glm::vec3>();
 	            component.m_FrameBufferLayoutIndex = node["FrameBufferLayoutIndex"].as<uint32_t>();
@@ -902,24 +902,24 @@ namespace Rynex {
 	        }
 
 	        template<>
-            void DeserializeComponent<VisibleComponent>(YAML::Node& node, VisibleComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<VisibleComponent>(YAML::Node& node, VisibleComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_Visible = node["Visible"].as<bool>();
 	        }
 
 	        template<>
-            void DeserializeComponent<RenderTargetComponent>(YAML::Node& node, RenderTargetComponent& component, Entity entity, std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec)
+            void DeserializeComponent<RenderTargetComponent>(YAML::Node& node, RenderTargetComponent& component, Entity entity, std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec)
 	        {
 	            component.m_RenderPassName = node["RenderPassName"].as<std::string>();
 
 	            if (YAML::Node renderTargetNode = node["RenderTarget"])
 	            {
-	                component.m_Target = CreateRef<RenderTarget>();
+	                component.m_Target = CreateShared<RenderTarget>();
 	                const glm::vec4 renderViewSize = renderTargetNode["RenderViewSize"].as<glm::vec4>(glm::vec4{1,1,0,0});
 	                if (const YAML::Node framebufferSpecificationNode = renderTargetNode["FramebufferSpecification"])
 	                {
 	                    const FramebufferSpecification framebufferSpecification = framebufferSpecificationNode.as<FramebufferSpecification>();
-	                    const Ref<Framebuffer> framebuffer = Framebuffer::Create(framebufferSpecification);
+	                    const Shared<Framebuffer> framebuffer = Framebuffer::Create(framebufferSpecification);
 	                    component.m_Target->SetFramebuffer(framebuffer);
 	                }
 	                component.m_Target->ResizeView(renderViewSize);
@@ -930,16 +930,16 @@ namespace Rynex {
 	}
 }
 
-	
 
 
-	SceneSerializer::SceneSerializer(const Ref<Scene>& scene)
+
+	SceneSerializer::SceneSerializer(const Shared<Scene>& scene)
 		: m_Scene(scene)
 	{
 	}
 
 
-	
+
 
 
 	void SceneSerializer::Serialize(const FileSystem::Path& path)
@@ -999,7 +999,7 @@ namespace Rynex {
 		std::ifstream stream(path);
 		std::stringstream strStream;
 		strStream << stream.rdbuf();
-		Ref<EditorAssetManagerThread> editorAssetManger = Project::GetActive()->GetEditorAssetManger();
+		Shared<EditorAssetManagerThread> editorAssetManger = Project::GetActive()->GetEditorAssetManger();
 
 		YAML::Node data = YAML::Load(strStream.str());
 		if (!data["Scene"])
@@ -1012,7 +1012,7 @@ namespace Rynex {
 		    uint64_t version = versionNode.as<uint64_t>();
  		    RY_CORE_INFO("Scene Version: {}", version);
 		}
-		std::vector<Ref<LodePromis<Scene>>>& loadingPromisVec = m_Scene->m_LoadingPromisVec;
+		std::vector<Shared<LodePromis<Scene>>>& loadingPromisVec = m_Scene->m_LoadingPromisVec;
 		loadingPromisVec.clear();
 
 

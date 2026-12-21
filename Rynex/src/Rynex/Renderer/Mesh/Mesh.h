@@ -70,7 +70,7 @@ namespace Rynex {
 
 	struct MeshEntity
 	{
-		Ref<Material> m_Material;
+		Shared<Material> m_Material;
 		uint32_t m_LocaleMeshIndex;
 	};
 
@@ -103,8 +103,8 @@ namespace Rynex {
 
 		struct MeshRenderObject
 		{
-			Ref<MeshSingle>	m_Mesh;
-			Ref<Material>	m_Material;
+			Shared<MeshSingle>	m_Mesh;
+			Shared<Material>	m_Material;
 			std::string		m_NodeName;
 
 			glm::mat4		m_Matrix;
@@ -127,10 +127,10 @@ namespace Rynex {
 		static AssetType GetStaticType() { return AssetType::Mesh; }
 		AssetType GetType() const override { return GetStaticType(); }
 
-		static Ref<MeshDynamic> CreateDynamicMesh(const FileSystem::Path& path);
-		static Ref<MeshStatic> CreateStaticMesh(Ref<MeshSource> source);
+		static Shared<MeshDynamic> CreateDynamicMesh(const FileSystem::Path& path);
+		static Shared<MeshStatic> CreateStaticMesh(Shared<MeshSource> source);
 
-		static Ref<MeshStatic> CreateStaticMesh(const FileSystem::Path& path);
+		static Shared<MeshStatic> CreateStaticMesh(const FileSystem::Path& path);
 		
 	};
 

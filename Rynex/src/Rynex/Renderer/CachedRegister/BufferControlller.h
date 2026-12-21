@@ -10,26 +10,26 @@ namespace Rynex {
     {
         struct ConstructData
         {
-            Ref<IndexBuffer> m_IndexBuffer;
+            Shared<IndexBuffer> m_IndexBuffer;
             Span<const VertexArray::VertexElements> m_VertexBufferSan;
 
-            ConstructData(const Ref<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements>& vertexBufferSpan)
+            ConstructData(const Shared<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements>& vertexBufferSpan)
                 : m_IndexBuffer(indexBuffer)
                 , m_VertexBufferSan(vertexBufferSpan)
             {
             }
         };
 
-        static Ref<VertexArray> Create(const ConstructData& data)
+        static Shared<VertexArray> Create(const ConstructData& data)
         {
 
-            Ref<VertexArray> vertexArrayObject = VertexArray::Create();
-            if (const Ref<IndexBuffer>& indexBuffer = data.m_IndexBuffer)
+            Shared<VertexArray> vertexArrayObject = VertexArray::Create();
+            if (const Shared<IndexBuffer>& indexBuffer = data.m_IndexBuffer)
                 vertexArrayObject->SetIndexBuffer(indexBuffer);
 
             for (const VertexArray::VertexElements& vertexElement : data.m_VertexBufferSan)
             {
-                if (const Ref<VertexBuffer>& vertexBuffer = vertexElement.m_Buffer)
+                if (const Shared<VertexBuffer>& vertexBuffer = vertexElement.m_Buffer)
                     vertexArrayObject->AddVertexBuffer(vertexBuffer, vertexElement.m_UseLayout);
             }
 
@@ -37,7 +37,7 @@ namespace Rynex {
 
         }
 
-        static uint64_t GetByteSize(const Ref<VertexArray>& vertexArray)
+        static uint64_t GetByteSize(const Shared<VertexArray>& vertexArray)
         {
             if (nullptr == vertexArray)
             {
@@ -47,19 +47,19 @@ namespace Rynex {
 
             uint64_t bytesSize = 0u;
 
-            if (const Ref<IndexBuffer>& indexBuffer = vertexArray->GetIndexBuffer())
+            if (const Shared<IndexBuffer>& indexBuffer = vertexArray->GetIndexBuffer())
                 bytesSize += indexBuffer->GetByteSize();
 
 
             for (const VertexArray::VertexElements& vertexElement : vertexArray->GetVertexBuffers())
             {
-                if (const Ref<VertexBuffer>& vertexBuffer = vertexElement.m_Buffer)
+                if (const Shared<VertexBuffer>& vertexBuffer = vertexElement.m_Buffer)
                     bytesSize += vertexElement.m_Buffer->GetByteSize();
             }
             return bytesSize;
         }
 
-        static bool IsReferencedElseWhere(const Ref<VertexArray>& vertexObjectArray)
+        static bool IsReferencedElseWhere(const Shared<VertexArray>& vertexObjectArray)
         {
             return 1l < vertexObjectArray.use_count();
         }
@@ -103,11 +103,11 @@ namespace Rynex {
             }
         };
     // public static methode ----------------------------------------------------------------------------------------------
-        static Ref<T> Create(const ConstructData& constructData);
-        static uint64_t GetByteSize(const Ref<T>& buffer);
+        static Shared<T> Create(const ConstructData& constructData);
+        static uint64_t GetByteSize(const Shared<T>& buffer);
 
 
-        static bool IsReferencedElseWhere(const Ref<T>& buffer);
+        static bool IsReferencedElseWhere(const Shared<T>& buffer);
     };
 
 
@@ -116,7 +116,7 @@ namespace Rynex {
     {
     public:
         // public static methode ----------------------------------------------------------------------------------------------
-        static Ref<T> Create(const StoredKey& key);
+        static Shared<T> Create(const StoredKey& key);
 
         static uint64_t GetByteSize(const StoredKey& key)
         {
@@ -124,28 +124,28 @@ namespace Rynex {
             return byteSize;
         }
 
-        static bool IsReferencedElseWhere(const Ref<T>& buffer)
+        static bool IsReferencedElseWhere(const Shared<T>& buffer)
         {
             return 1l < buffer.use_count();
         }
     };
 
     template <typename T>
-    Ref<T> StoredBufferController<T>::Create(const StoredKey& key)
+    Shared<T> StoredBufferController<T>::Create(const StoredKey& key)
     {
         static_assert(false, "no default implementation!");
         return Ref<T>(nullptr);
     }
 
     template<>
-    inline Ref<VertexBuffer> StoredBufferController<VertexBuffer>::Create(const StoredKey& key)
+    inline Shared<VertexBuffer> StoredBufferController<VertexBuffer>::Create(const StoredKey& key)
     {
         const uint32_t byteSize = static_cast<uint32_t>(key.GetByteSize());
         return VertexBuffer::Create(byteSize);
     }
 
     template<>
-    inline Ref<StorageBuffer> StoredBufferController<StorageBuffer>::Create(const StoredKey& key)
+    inline Shared<StorageBuffer> StoredBufferController<StorageBuffer>::Create(const StoredKey& key)
     {
         const uint32_t byteSize = static_cast<uint32_t>(key.GetByteSize());
         const void* data = nullptr;
@@ -154,7 +154,7 @@ namespace Rynex {
     }
 
     template<>
-    inline Ref<UniformBuffer> StoredBufferController<UniformBuffer>::Create(const StoredKey& key)
+    inline Shared<UniformBuffer> StoredBufferController<UniformBuffer>::Create(const StoredKey& key)
     {
         const uint32_t byteSize = static_cast<uint32_t>(key.GetByteSize());
         const void* data = nullptr;
@@ -165,26 +165,26 @@ namespace Rynex {
 
 
     template <typename T, typename N>
-    Ref<T> UniqueBufferController<T, N>::Create(const ConstructData& data)
+    Shared<T> UniqueBufferController<T, N>::Create(const ConstructData& data)
     {
         static_assert(false, "no default implementation!");
         return Ref<T>(nullptr);
     }
 
     template<>
-    inline Ref<UniformBuffer> UniqueBufferController<UniformBuffer, Byte>::Create(const ConstructData& data)
+    inline Shared<UniformBuffer> UniqueBufferController<UniformBuffer, Byte>::Create(const ConstructData& data)
     {
         return UniformBuffer::Create(data.m_Data.data(), data.m_Data.size_bytes(), data.m_Layout,data.m_Flag);
     }
 
     template<>
-    inline Ref<VertexBuffer> UniqueBufferController<VertexBuffer, Byte>::Create(const ConstructData& data)
+    inline Shared<VertexBuffer> UniqueBufferController<VertexBuffer, Byte>::Create(const ConstructData& data)
     {
         return VertexBuffer::Create(data.m_Data.data(), data.m_Data.size_bytes(), data.m_Flag , data.m_Layout);
     }
 
     template<>
-    inline Ref<StorageBuffer> UniqueBufferController<StorageBuffer, Byte>::Create(const ConstructData& data)
+    inline Shared<StorageBuffer> UniqueBufferController<StorageBuffer, Byte>::Create(const ConstructData& data)
     {
         if (BufferType::None == data.m_Type)
             return StorageBuffer::Create(data.m_Data.data(), data.m_Data.size_bytes(), data.m_Flag);
@@ -193,19 +193,19 @@ namespace Rynex {
     }
 
     template<>
-    inline Ref<IndexBuffer> UniqueBufferController<IndexBuffer, uint32_t>::Create(const ConstructData& data)
+    inline Shared<IndexBuffer> UniqueBufferController<IndexBuffer, uint32_t>::Create(const ConstructData& data)
     {
         return IndexBuffer::Create(data.m_Data.data(), data.m_Data.size(), data.m_Flag);
     }
 
     template<>
-    inline Ref<IndexBuffer> UniqueBufferController<IndexBuffer, uint16_t>::Create(const ConstructData& data)
+    inline Shared<IndexBuffer> UniqueBufferController<IndexBuffer, uint16_t>::Create(const ConstructData& data)
     {
         return IndexBuffer::Create(data.m_Data.data(), data.m_Data.size(), data.m_Flag);
     }
 
     template <typename T, typename N>
-    uint64_t UniqueBufferController<T, N>::GetByteSize(const Ref<T>& buffer)
+    uint64_t UniqueBufferController<T, N>::GetByteSize(const Shared<T>& buffer)
     {
         RY_CORE_ASSERT(nullptr != buffer, "missing buffer!");
         return buffer->GetByteSize();
@@ -213,19 +213,19 @@ namespace Rynex {
 
 
     template <>
-    inline uint64_t UniqueBufferController<VertexArray, Byte>::GetByteSize(const Ref<VertexArray>& vertexObjectArray)
+    inline uint64_t UniqueBufferController<VertexArray, Byte>::GetByteSize(const Shared<VertexArray>& vertexObjectArray)
     {
         uint64_t bytesSize = 0u;
         RY_CORE_ASSERT(nullptr == vertexObjectArray, "missing vertex object array!");
         for (const VertexArray::VertexElements& vertexElements : vertexObjectArray->GetVertexBuffers())
         {
-            const Ref<VertexBuffer> vertexBuffer = vertexElements.m_Buffer;
+            const Shared<VertexBuffer> vertexBuffer = vertexElements.m_Buffer;
             RY_CORE_ASSERT(nullptr == vertexBuffer, "missing vertex buffer in vertex object array!");
             const uint32_t byteSize = vertexBuffer->GetByteSize();
             bytesSize += static_cast<uint64_t>(byteSize);
         }
 
-        if (const Ref<IndexBuffer>& indexBuffer = vertexObjectArray->GetIndexBuffer())
+        if (const Shared<IndexBuffer>& indexBuffer = vertexObjectArray->GetIndexBuffer())
         {
             const uint32_t byteSize = indexBuffer->GetByteSize();
             bytesSize += static_cast<uint64_t>(byteSize);
@@ -234,7 +234,7 @@ namespace Rynex {
     }
 
     template <typename T, typename N>
-    bool UniqueBufferController<T, N>::IsReferencedElseWhere(const Ref<T>& buffer)
+    bool UniqueBufferController<T, N>::IsReferencedElseWhere(const Shared<T>& buffer)
     {
         return 1l < buffer.use_count();
     }

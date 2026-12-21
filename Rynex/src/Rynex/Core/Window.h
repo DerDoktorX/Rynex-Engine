@@ -73,7 +73,7 @@ namespace Rynex {
 		virtual int64_t GetRenderTime() const = 0;
 
 		virtual GraphicsContext* GetGraphicsContext() = 0;
-		virtual Ref<ThreadContext> CreateThreadContext() = 0;
+		virtual Shared<ThreadContext> CreateThreadContext() = 0;
 
 
 	    static Scope<Window> Create(const WindowProps& props);

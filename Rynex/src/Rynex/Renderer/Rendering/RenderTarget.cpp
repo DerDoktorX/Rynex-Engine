@@ -11,9 +11,9 @@ namespace Rynex {
     namespace Utils {
 
         template<typename T, typename N>
-        static bool EmplaceSet(const Ref<N>& resourceSet, T& resourceArray)
+        static bool EmplaceSet(const Shared<N>& resourceSet, T& resourceArray)
         {
-            for (Ref<N>& resource : resourceArray)
+            for (Shared<N>& resource : resourceArray)
             {
                 if (nullptr == resource || resource == resourceSet)
                 {
@@ -27,7 +27,7 @@ namespace Rynex {
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
 
         template<>
-        bool EmplaceSet(const Ref<StorageBuffer>& resourceSet, StorageBindArray& resourceArray)
+        bool EmplaceSet(const Shared<StorageBuffer>& resourceSet, StorageBindArray& resourceArray)
         {
             for (auto& resource : resourceArray)
             {
@@ -41,7 +41,7 @@ namespace Rynex {
         }
 
         template<>
-        bool EmplaceSet(const Ref<BindlessTextureArray>& resourceSet, StorageBindArray& resourceArray)
+        bool EmplaceSet(const Shared<BindlessTextureArray>& resourceSet, StorageBindArray& resourceArray)
         {
             for (auto& resource : resourceArray)
             {
@@ -57,13 +57,13 @@ namespace Rynex {
 
 #ifdef RY_TEXTURE_VARIANTS
         template<>
-        bool EmplaceSet(const Ref<Texture>& resourceSet, TextureBindArray& resourceArray)
+        bool EmplaceSet(const Shared<Texture>& resourceSet, TextureBindArray& resourceArray)
         {
             for (auto& resource : resourceArray)
             {
-                if (std::visit([&resourceSet](auto& resource) 
+                if (std::visit([&resourceSet](auto& resource)
                     {
-                        if constexpr (std::is_same_v<std::decay_t<decltype(resource)>, Ref<Texture>>)
+                        if constexpr (std::is_same_v<std::decay_t<decltype(resource)>, Shared<Texture>>)
                             return nullptr == resource || resource == resourceSet;
                         return false;
                     }, resource))
@@ -76,13 +76,13 @@ namespace Rynex {
         }
 
         template<>
-        bool EmplaceSet(const Ref<LinkedTextureArray>& resourceSet, TextureBindArray& resourceArray)
+        bool EmplaceSet(const Shared<LinkedTextureArray>& resourceSet, TextureBindArray& resourceArray)
         {
             for (auto& resource : resourceArray)
             {
                 if (std::visit([&resourceSet](auto& resource)
                     {
-                        if constexpr (std::is_same_v<std::decay_t<decltype(resource)>, Ref<LinkedTextureArray>>)
+                        if constexpr (std::is_same_v<std::decay_t<decltype(resource)>, Shared<LinkedTextureArray>>)
                             return nullptr == resource || resource == resourceSet;
                         return false;
                     }, resource))
@@ -110,7 +110,7 @@ namespace Rynex {
         {
             for (const auto& resource : resourceEmptyFind)
             {
-               
+
                 std::visit([&resourceArray](const auto& refResource)
                     {
                         if (nullptr != refResource)
@@ -135,17 +135,17 @@ namespace Rynex {
                         EmplaceSet(refResource, resourceArray);
 
                     }, resource);
-                
+
             }
         }
 #endif
 
 #if defined(RY_TEXTURE_VARIANTS) || defined(RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS)
-        static void FindEmptyEqualPalaceShaderDraw(const Ref<ShaderDrawList>& setShaderDraw, std::vector<Weak<ShaderDrawList>>& shaderDrawList)
+        static void FindEmptyEqualPalaceShaderDraw(const Shared<ShaderDrawList>& setShaderDraw, std::vector<Weak<ShaderDrawList>>& shaderDrawList)
         {
             for (Weak<ShaderDrawList>& shaderDraw : shaderDrawList)
             {
-                if (Ref<ShaderDrawList> drawList = shaderDraw.lock())
+                if (Shared<ShaderDrawList> drawList = shaderDraw.lock())
                 {
                     if (drawList->m_ShaderProgram == setShaderDraw->m_ShaderProgram)
                     {
@@ -354,7 +354,7 @@ namespace Rynex {
         static void BindResources(ShaderDrawResource_RefPtr setShaderDraw)
         {
             setShaderDraw->shaderProgramm->Bind();
-            
+
             BindOnArrayIndex<StorageBuffer>(setShaderDraw->GetBindeStorage());
             BindOnArrayIndex<Texture>(setShaderDraw->GetBindeTextures());
             BindOnArrayIndex<UniformBuffer>(setShaderDraw->GetBindeUniform());
@@ -409,7 +409,7 @@ namespace Rynex {
 
             RenderCommand::SetMode(renderMode);
             BindResources(setShaderDraw);
-            
+
             const Ref<IndirectBuffer>& drawBuffer = setShaderDraw->drawBuffer;
             const Mesh::PerDrawObject& drawElement = setShaderDraw->drawElement;
 
@@ -438,13 +438,13 @@ namespace Rynex {
         {
             if (nullptr != setShaderDraw->shaderProgramm)
                 return;
-            
+
             setShaderDraw->shaderProgramm->Bind();
 
             BindOnArrayIndexOrder<Texture>(setShaderDraw->GetBindeTextures());
             BindOnArrayIndexOrder<UniformBuffer>(setShaderDraw->GetBindeUniform());
             BindOnArrayIndexOrder<StorageBuffer>(setShaderDraw->GetBindeStorage());
-            
+
 
             if (nullptr != setShaderDraw->drawBuffer)
             {
@@ -453,7 +453,7 @@ namespace Rynex {
             }
             else
                 RenderCommand::DrawIndexedMesh(setShaderDraw->vao, setShaderDraw->indicesCount);
-            
+
             setShaderDraw->vao->UnBind();
             setShaderDraw->shaderProgramm->UnBind();
         }
@@ -461,7 +461,7 @@ namespace Rynex {
         static void BindResources(ShaderDrawList& setShaderDraw)
         {
             setShaderDraw.m_ShaderProgram->Bind();
-            
+
             BindOnArrayIndex(setShaderDraw.GetBindStorage());
             BindOnArrayIndex<TextureBindArray>(setShaderDraw.GetBindTexture());
             BindOnArrayIndex(setShaderDraw.GetBindUniform());
@@ -483,7 +483,7 @@ namespace Rynex {
             RenderCommand::SetMode(renderMode);
             BindResources(setShaderDraw);
 
-            const Ref<IndirectBuffer>& drawBuffer = setShaderDraw.m_DrawBuffer;
+            const Shared<IndirectBuffer>& drawBuffer = setShaderDraw.m_DrawBuffer;
             const Mesh::PerDrawObject& drawElement = setShaderDraw.m_DrawElement;
 
             if (nullptr != drawBuffer)
@@ -521,8 +521,8 @@ namespace Rynex {
 
             RenderCommand::SetMode(renderMode);
             BindResources(setShaderDraw);
-            
-            const Ref<IndirectBuffer>& drawBuffer = setShaderDraw.m_DrawBuffer;
+
+            const Shared<IndirectBuffer>& drawBuffer = setShaderDraw.m_DrawBuffer;
             const Mesh::PerDrawObject& drawElement = setShaderDraw.m_DrawElement;
 
             if (nullptr != drawBuffer)
@@ -552,13 +552,13 @@ namespace Rynex {
         {
             if (nullptr != setShaderDraw.m_ShaderProgram)
                 return;
-            
+
             setShaderDraw.m_ShaderProgram->Bind();
 
             BindOnArrayIndexOrder(setShaderDraw.GetBindUniform());
             BindOnArrayIndexOrder<TextureBindArray>(setShaderDraw.GetBindTexture());
             BindOnArrayIndexOrder(setShaderDraw.GetBindStorage());
-            
+
 
             if (nullptr != setShaderDraw.m_DrawBuffer)
             {
@@ -586,7 +586,7 @@ namespace Rynex {
     {
     }
 
-    RenderTarget::RenderTarget(const Ref<Framebuffer>& fb)
+    RenderTarget::RenderTarget(const Shared<Framebuffer>& fb)
         : m_FB(fb)
         , m_RenderViewSize(glm::vec4{ 1.0f, 1.0f, 0.0f,0.0f})
     {
@@ -596,20 +596,20 @@ namespace Rynex {
         m_RenderViewSize = glm::vec4{ fbSpec.m_Width, fbSpec.m_Height, 0.0f, 0.0f };
     }
 
-    Ref<RenderTarget> RenderTarget::Copy(const Ref<RenderTarget>& src)
+    Shared<RenderTarget> RenderTarget::Copy(const Shared<RenderTarget>& src)
     {
-       
+
         if(nullptr == src)
             return nullptr;
-        Ref<RenderTarget> dst = CreateRef<RenderTarget>();
+        Shared<RenderTarget> dst = CreateShared<RenderTarget>();
 
         dst->m_RenderViewSize = src->m_RenderViewSize;
         if(nullptr != src->m_FB)
         {
-            Ref<Framebuffer> fbDst = Framebuffer::Create(src->m_FB->GetFramebufferSpecification());
+            Shared<Framebuffer> fbDst = Framebuffer::Create(src->m_FB->GetFramebufferSpecification());
             dst->SetFramebuffer(fbDst);
         }
-        
+
         return dst;
     }
 
@@ -632,7 +632,7 @@ namespace Rynex {
         }
 #else
         m_ShadeDrawList.insert(m_ShadeDrawList.end(), drawListVec.begin(), drawListVec.end());
-        
+
 #endif
 
     }
@@ -641,7 +641,7 @@ namespace Rynex {
     {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
 
-        Ref<Shader> shader = drawList->m_ShaderProgram;
+        Shared<Shader> shader = drawList->m_ShaderProgram;
         if (shader == nullptr)
             return;
         if (!m_ShadeDrawList.HasObject(drawList))
@@ -654,14 +654,14 @@ namespace Rynex {
 
 
 
-    ShaderDrawResource RenderTarget::GetDrawPassOrAdd(const Ref<Shader>& shader)
+    ShaderDrawResource RenderTarget::GetDrawPassOrAdd(const Shared<Shader>& shader)
     {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
         for (Weak<ShaderDrawList>& shaderDrawList : m_ShadeDrawList)
         {
-            if(Ref<ShaderDrawList> drawList = shaderDrawList.lock())
+            if(Shared<ShaderDrawList> drawList = shaderDrawList.lock())
             {
-                const Ref<Shader>& shaderCall = drawList->m_ShaderProgram;
+                const Shared<Shader>& shaderCall = drawList->m_ShaderProgram;
                 if (shaderCall.get() == shader.get())
                 {
                     return drawList;
@@ -673,7 +673,7 @@ namespace Rynex {
 #else
         for (Const_ShaderDrawResource_Ref drawList : m_ShadeDrawList)
         {
-            const Ref<Shader>& shaderCall = drawList.m_ShaderProgram;
+            const Shared<Shader>& shaderCall = drawList.m_ShaderProgram;
             if (shaderCall.get() == shader.get())
             {
                 return drawList;
@@ -703,16 +703,16 @@ namespace Rynex {
     }
 #endif
 
-    bool RenderTarget::HasDrawPass(const Ref<Shader>& shader, uint32_t index)const
+    bool RenderTarget::HasDrawPass(const Shared<Shader>& shader, uint32_t index)const
     {
-        
+
 
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
         RY_CORE_ASSERT(index < m_ShadeDrawList.Size(), "To hige Index");
         const Weak<ShaderDrawList>& shaderDraw = m_ShadeDrawList.GetDataFromIndex(index);
-        if (Ref<ShaderDrawList> drawList = shaderDraw.lock())
+        if (Shared<ShaderDrawList> drawList = shaderDraw.lock())
         {
-            const Ref<Shader>& shaderCall = drawList->m_ShaderProgram;
+            const Shared<Shader>& shaderCall = drawList->m_ShaderProgram;
             bool is = shaderCall.get() == shader.get();
             return is;
         }
@@ -720,8 +720,8 @@ namespace Rynex {
 #else
         RY_CORE_ASSERT(index < m_ShadeDrawList.size(), "To hige Index");
         Const_ShaderDrawResource_Ref shaderDraw = m_ShadeDrawList.at(index);
-        
-         const Ref<Shader>& shaderCall = shaderDraw.m_ShaderProgram;
+
+         const Shared<Shader>& shaderCall = shaderDraw.m_ShaderProgram;
          bool is = shaderCall.get() == shader.get();
          return is;
 #endif
@@ -744,7 +744,7 @@ namespace Rynex {
 #endif
 
 
-    uint32_t RenderTarget::AddNewDrawPass(const Ref<Shader>& shader, Const_ShaderDrawResourceWeak_Ref shaderDrawList)
+    uint32_t RenderTarget::AddNewDrawPass(const Shared<Shader>& shader, Const_ShaderDrawResourceWeak_Ref shaderDrawList)
     {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
         if (m_ShadeDrawList.HasObject(shaderDrawList))
@@ -754,7 +754,7 @@ namespace Rynex {
         }
 
         uint32_t index = m_ShadeDrawList.AddObjectIndex(shaderDrawList);
-        if(Ref<ShaderDrawList> drawList = shaderDrawList.lock())
+        if(Shared<ShaderDrawList> drawList = shaderDrawList.lock())
         {
             drawList->m_ShaderProgram = shader;
         }
@@ -773,16 +773,16 @@ namespace Rynex {
     }
 
 
-  
-    
+
+
     void RenderTarget::UnbindFB() const
     {
         m_FB->UnBind();
     }
 
-   
 
-   
+
+
 
     int RenderTarget::DrawBufferList()
     {
@@ -792,7 +792,7 @@ namespace Rynex {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
         for (Weak<ShaderDrawList>& shaderDraw : m_ShadeDrawList)
         {
-            if (Ref<ShaderDrawList> drawList = shaderDraw.lock())
+            if (Shared<ShaderDrawList> drawList = shaderDraw.lock())
             {
                 Utils::DrawObjectBufferListShader(drawList);
                 drawListCount++;
@@ -869,14 +869,14 @@ namespace Rynex {
         return renderModeBevorDraw;
     }
 
-    int RenderTarget::DrawSingle(int renderMode) 
+    int RenderTarget::DrawSingle(int renderMode)
     {
         int renderModeBevorDraw = Renderer::GetMode();
         uint32_t drawListCount = 0u;
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
         for (Weak<ShaderDrawList>& shaderDraw : m_ShadeDrawList)
         {
-            if (Ref<ShaderDrawList> drawList = shaderDraw.lock())
+            if (Shared<ShaderDrawList> drawList = shaderDraw.lock())
             {
                 Utils::DrawSingleObjectShader(drawList, renderMode);
                 drawListCount++;
@@ -896,15 +896,15 @@ namespace Rynex {
     }
 
 
-    
+
 
     void RenderTarget::DrawSort() const
-    {     
+    {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
 
         for (const Weak<ShaderDrawList>& shaderDraw : m_ShadeDrawList)
         {
-            if (Ref<ShaderDrawList> drawList = shaderDraw.lock())
+            if (Shared<ShaderDrawList> drawList = shaderDraw.lock())
             {
                 Utils::DrawObjectShaderOrder(drawList);
             }
@@ -923,7 +923,7 @@ namespace Rynex {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
         for (Weak<ShaderDrawList>& shaderDraw : m_ShadeDrawList)
         {
-            if (Ref<ShaderDrawList> drawList = shaderDraw.lock())
+            if (Shared<ShaderDrawList> drawList = shaderDraw.lock())
             {
 #else
         for (ShaderDrawList& drawListRef : m_ShadeDrawList)
@@ -938,7 +938,7 @@ namespace Rynex {
                         bool a = std::visit([](auto& value) { return nullptr != value.get(); }, refA);
                         bool b = std::visit([](auto& value) { return nullptr == value.get(); }, refB);
 #else
-                    [](Ref<Texture>& refA, Ref<Texture>& refB)
+                    [](Shared<Texture>& refA, Shared<Texture>& refB)
                     {
                         bool a = nullptr != refA.get();
                         bool b = nullptr == refB.get();
@@ -948,7 +948,7 @@ namespace Rynex {
                     });
 
                 std::sort(drawList->GetBindUniform().begin(), drawList->GetBindUniform().end(),
-                    [](Ref<UniformBuffer>& refA, Ref<UniformBuffer>& refB)
+                    [](Shared<UniformBuffer>& refA, Shared<UniformBuffer>& refB)
                     {
                         bool a = nullptr != refA.get();
                         bool b = nullptr == refB.get();
@@ -964,7 +964,7 @@ namespace Rynex {
                         bool b = std::visit([](auto& value) { return nullptr == value.get(); }, refB);
 #else
 
-                    [](Ref<StorageBuffer>& refA, Ref<StorageBuffer>& refB)
+                    [](Shared<StorageBuffer>& refA, Shared<StorageBuffer>& refB)
                     {
                         bool a = nullptr != refA.get();
                         bool b = nullptr == refB.get();
@@ -979,12 +979,12 @@ namespace Rynex {
     }
 
     void RenderTarget::SortList()
-    {     
+    {
 #if 0
         std::sort(m_ShadeDrawList.begin(), m_ShadeDrawList.end(), [](Weak<ShaderDrawList>& aWeak, Weak<ShaderDrawList>& bWeak)
             {
-                Ref<ShaderDrawList> aRef = aWeak.lock();
-                Ref<ShaderDrawList>& bRef = bWeak.lock();
+                Shared<ShaderDrawList> aRef = aWeak.lock();
+                Shared<ShaderDrawList>& bRef = bWeak.lock();
 
                 return aRef->Shader.get() == bRef->Shader.get();
             });
@@ -1003,7 +1003,7 @@ namespace Rynex {
         std::sort(m_PiplineAlphaBaseVec.begin(), m_PiplineAlphaBaseVec.end(), &AlphaPiplineBase::SortByDistend);
     }
 
-    
+
 
     void RenderTarget::ResizeView(const glm::ivec4& renderViewSize)
     {
@@ -1022,7 +1022,7 @@ namespace Rynex {
             }
         }
 
-        
+
     }
 
     void RenderTarget::ResizeView(const glm::vec4& renderViewSize)
@@ -1039,7 +1039,7 @@ namespace Rynex {
 #endif
     }
 
-    void RenderTarget::SetFramebuffer(const Ref<Framebuffer>& fb)
+    void RenderTarget::SetFramebuffer(const Shared<Framebuffer>& fb)
     {
         m_ClearColorFuncVec.clear();
         m_FB = fb;
@@ -1048,13 +1048,13 @@ namespace Rynex {
         uint32_t count = m_FB->GetAttachmentTexturesSize();
 
         m_ClearColorFuncVec.resize(count);
-        for (std::function<void(const Ref<Framebuffer>&, uint32_t)>& func : m_ClearColorFuncVec)
+        for (std::function<void(const Shared<Framebuffer>&, uint32_t)>& func : m_ClearColorFuncVec)
         {
-            func = [](const Ref<Framebuffer>& fb, uint32_t index) -> void {
+            func = [](const Shared<Framebuffer>& fb, uint32_t index) -> void {
                 fb->ClearAttachmentNull(index);
             };
         }
-       
+
     }
 
     void RenderTarget::SetClearColorAttachment(uint32_t index, glm::vec4 clearColor)
@@ -1066,8 +1066,8 @@ namespace Rynex {
         const FramebufferTextureSpecification& frameTexSpec = fbSpec.m_Attachments[index];
         if (IsDataTypeValidToAttachment(frameTexSpec, clearColor))
         {
-            std::function<void(const Ref<Framebuffer>&, uint32_t)>& func = m_ClearColorFuncVec.at(index);
-            func = [clearColor](const Ref<Framebuffer>& fb, uint32_t index) {
+            std::function<void(const Shared<Framebuffer>&, uint32_t)>& func = m_ClearColorFuncVec.at(index);
+            func = [clearColor](const Shared<Framebuffer>& fb, uint32_t index) {
                 glm::vec4 clearColorLocale = clearColor;
 #if 0
                 if (index != 0)
@@ -1096,8 +1096,8 @@ namespace Rynex {
         const FramebufferTextureSpecification& frameTexSpec = fbSpec.m_Attachments[index];
         if (IsDataTypeValidToAttachment(frameTexSpec, clearColor))
         {
-            std::function<void(const Ref<Framebuffer>&, uint32_t)>& func = m_ClearColorFuncVec.at(index);
-            func = [clearColor](const Ref<Framebuffer>& fb, uint32_t index) {
+            std::function<void(const Shared<Framebuffer>&, uint32_t)>& func = m_ClearColorFuncVec.at(index);
+            func = [clearColor](const Shared<Framebuffer>& fb, uint32_t index) {
                 fb->ClearAttachment(index, clearColor);
             };
         }
@@ -1107,12 +1107,12 @@ namespace Rynex {
         }
     }
 
-    std::vector<Ref<PiplineRenderBase>> RenderTarget::GetPiplineRefVecCopy() const
+    std::vector<Shared<PiplineRenderBase>> RenderTarget::GetPiplineRefVecCopy() const
     {
-        std::vector<Ref<PiplineRenderBase>> piplineVecCopy;
+        std::vector<Shared<PiplineRenderBase>> piplineVecCopy;
         piplineVecCopy.reserve(m_PiplineBaseVec.size() + m_PiplineAlphaBaseVec.size());
 
-        for (const Ref<PiplineRenderBase>& pipline : m_PiplineBaseVec)
+        for (const Shared<PiplineRenderBase>& pipline : m_PiplineBaseVec)
         {
             piplineVecCopy.emplace_back(pipline->Copy());
         }
@@ -1125,18 +1125,18 @@ namespace Rynex {
         return piplineVecCopy;
     }
 
-   
 
-    bool RenderTarget::HasShader(const Ref<Shader>& shader) const
+
+    bool RenderTarget::HasShader(const Shared<Shader>& shader) const
     {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
         for (const Weak<ShaderDrawList>& shaderDraw : m_ShadeDrawList)
         {
-            if (Ref<ShaderDrawList> drawList = shaderDraw.lock())
+            if (Shared<ShaderDrawList> drawList = shaderDraw.lock())
             {
 #else
         for (const ShaderDrawList& drawListRef : m_ShadeDrawList)
-        { 
+        {
             const ShaderDrawList* drawList = &drawListRef;
 #endif
                 if (drawList->m_ShaderProgram.get() == shader.get())
@@ -1149,10 +1149,10 @@ namespace Rynex {
         return false;
     }
 
-    void RenderTarget::AddPipline(Ref<PiplineRenderBase> pipline)
+    void RenderTarget::AddPipline(Shared<PiplineRenderBase> pipline)
     {
 #if RY_CHECK_FOR_DOUBLE_PIPLINES
-        for (const Ref<PiplineRenderBase>& e : m_PiplineBaseVec)
+        for (const Shared<PiplineRenderBase>& e : m_PiplineBaseVec)
         {
             if (e == pipline)
                 return;
@@ -1161,7 +1161,7 @@ namespace Rynex {
         m_PiplineBaseVec.emplace_back(pipline);
     }
 
-    void RenderTarget::AddPiplineAlpha(Ref<PiplineRenderBase> pipline, float distenz)
+    void RenderTarget::AddPiplineAlpha(Shared<PiplineRenderBase> pipline, float distenz)
     {
         m_PiplineAlphaBaseVec.emplace_back(pipline, distenz);
     }
@@ -1180,7 +1180,7 @@ namespace Rynex {
 
 
     }
-   
+
     Ref<PiplineRenderBase>& RenderTarget::GetPiplineIndexOrPush(uint32_t& index)
     {
 
@@ -1218,10 +1218,10 @@ namespace Rynex {
             pipline = alphaPiplineBase.Pipline;
         }
         return pipline;
-      
+
 
     }
-    
+
     Ref<PiplineRenderBase>& RenderTarget::GetPiplineAlphaIndexOrPush(uint32_t& index, float distenz)
     {
 
@@ -1275,10 +1275,10 @@ namespace Rynex {
         return pipline;
     }
 
-   
+
 #endif
 
-    
+
 
 
     void RenderTarget::SetPiplineAlphaDistend(uint32_t index, float distenz)
@@ -1290,7 +1290,7 @@ namespace Rynex {
         alphaPiplineBase.m_Distend = distenz < distenceFrom ? distenz : distenceFrom;
     }
 
-    
+
 
     int RenderTarget::DrawPiplineList()
     {
@@ -1299,7 +1299,7 @@ namespace Rynex {
         uint64_t lastVAO = 0;
         int countVAOInRow = 0;
         int countVAOInRowMax = 0;
-        for (Ref<PiplineRenderBase>& pipline : m_PiplineBaseVec)
+        for (Shared<PiplineRenderBase>& pipline : m_PiplineBaseVec)
         {
             pipline->DrawNow();
             uint64_t curentVAO = pipline->GetTextureNumber();
@@ -1316,7 +1316,7 @@ namespace Rynex {
         }
         RY_CORE_INFO("DrawFinished max is {}", countVAOInRowMax);
 #else
-        for (Ref<PiplineRenderBase>& pipline : m_PiplineBaseVec)
+        for (Shared<PiplineRenderBase>& pipline : m_PiplineBaseVec)
         {
             pipline->DrawNow();
         }
@@ -1332,7 +1332,7 @@ namespace Rynex {
         uint64_t last = 0;
         int countInRow = 0;
         int countInRowMax = 0;
-        for (Ref<PiplineRenderBase>& pipline : m_PiplineBaseVec)
+        for (Shared<PiplineRenderBase>& pipline : m_PiplineBaseVec)
         {
             pipline->DrawNow();
             uint64_t curent = pipline->GetTextureNumber();
@@ -1349,7 +1349,7 @@ namespace Rynex {
         }
         RY_CORE_INFO("DrawFinished max is {}", countInRowMax);
 #else
-        for (Ref<PiplineRenderBase>& pipline : m_PiplineBaseVec)
+        for (Shared<PiplineRenderBase>& pipline : m_PiplineBaseVec)
         {
             pipline->DrawNow(modes);
         }
@@ -1362,7 +1362,7 @@ namespace Rynex {
         int renderModeBevorDraw = Renderer::GetMode();
         for (AlphaPiplineBase& e : m_PiplineAlphaBaseVec)
         {
-            Ref<PiplineRenderBase>& pipline = e.m_BindingLayoutPipline;
+            Shared<PiplineRenderBase>& pipline = e.m_BindingLayoutPipline;
             pipline->DrawNow();
         }
         return renderModeBevorDraw;
@@ -1373,7 +1373,7 @@ namespace Rynex {
         int renderModeBevorDraw = Renderer::GetMode();
         for (AlphaPiplineBase& e : m_PiplineAlphaBaseVec)
         {
-            Ref<PiplineRenderBase>& pipline = e.m_BindingLayoutPipline;
+            Shared<PiplineRenderBase>& pipline = e.m_BindingLayoutPipline;
             pipline->DrawNow(mode);
         }
         return renderModeBevorDraw;
@@ -1392,7 +1392,7 @@ namespace Rynex {
     void RenderTarget::ClearFramebufferImageList()
     {
         uint32_t i = 0;
-        for (std::function<void(const Ref<Framebuffer>&, uint32_t)>& func : m_ClearColorFuncVec)
+        for (std::function<void(const Shared<Framebuffer>&, uint32_t)>& func : m_ClearColorFuncVec)
         {
             func(m_FB, i);
             i++;
@@ -1413,8 +1413,8 @@ namespace Rynex {
     {
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
 
-        Ref<ShaderDrawList> aRef = aWeak.lock();
-        Ref<ShaderDrawList> bRef = bWeak.lock();
+        Shared<ShaderDrawList> aRef = aWeak.lock();
+        Shared<ShaderDrawList> bRef = bWeak.lock();
 #else
         ShaderDrawResource* aRef = &aWeak;
         ShaderDrawResource* bRef = &bWeak;
@@ -1423,7 +1423,7 @@ namespace Rynex {
             return false;
 
         glm::u64vec2 changesTex = RenderTarget::SortRenderListChangeBindBointCount(aRef->GetBindTexture(), bRef->GetBindTexture());
-        glm::u64vec2 changesUni = RenderTarget::SortRenderListChangeBindBointCount<Ref<UniformBuffer>, g_UniformBindArrayCount>(aRef->GetBindUniform(), bRef->GetBindUniform());
+        glm::u64vec2 changesUni = RenderTarget::SortRenderListChangeBindBointCount<Shared<UniformBuffer>, g_UniformBindArrayCount>(aRef->GetBindUniform(), bRef->GetBindUniform());
         glm::u64vec2 changesSSBO = RenderTarget::SortRenderListChangeBindBointCount(aRef->GetBindStorage(), bRef->GetBindStorage());
         glm::u64vec2 changes = (changesTex * 60ull) + (changesUni * 10ull) + (changesSSBO * 30ull);
 
@@ -1438,7 +1438,7 @@ namespace Rynex {
         return changes.x > changes.y;
     }
 
-    bool RenderTarget::SortRenderListNotEqualShader(const Ref<Shader>& aShader, const Ref<Shader>& bShader)
+    bool RenderTarget::SortRenderListNotEqualShader(const Shared<Shader>& aShader, const Shared<Shader>& bShader)
     {
         return aShader.get() != bShader.get();
     }
@@ -1446,20 +1446,20 @@ namespace Rynex {
     bool RenderTarget::SortRenderListNotEqual(Const_ShaderDrawResource_RefPtr aRef, Const_ShaderDrawResource_RefPtr bRef)
     {
 
-        const Ref<Shader>& aShader = aRef->m_ShaderProgram;
-        const Ref<Shader>& bShader = bRef->m_ShaderProgram;
+        const Shared<Shader>& aShader = aRef->m_ShaderProgram;
+        const Shared<Shader>& bShader = bRef->m_ShaderProgram;
 
         if (aShader.get() != bShader.get())
             return true;
 
-        const Ref<VertexArray>& aVertexArray = aRef->m_VAO;
-        const Ref<VertexArray>& bVertexArray = bRef->m_VAO;
+        const Shared<VertexArray>& aVertexArray = aRef->m_VAO;
+        const Shared<VertexArray>& bVertexArray = bRef->m_VAO;
 
         if (aVertexArray.get() != bVertexArray.get())
             return true;
 
-        const Ref<IndirectBuffer>& aDrawBuffer = aRef->m_DrawBuffer;
-        const Ref<IndirectBuffer>& bDrawBuffer = bRef->m_DrawBuffer;
+        const Shared<IndirectBuffer>& aDrawBuffer = aRef->m_DrawBuffer;
+        const Shared<IndirectBuffer>& bDrawBuffer = bRef->m_DrawBuffer;
 
         if (aDrawBuffer.get() != bDrawBuffer.get())
             return true;

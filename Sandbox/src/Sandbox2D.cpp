@@ -27,7 +27,7 @@ void Sandbox2D::OnAttach()
 	m_ViewPortSize = glm::uvec2{ window.GetWidth() ,window.GetHeight()};
 	m_WindowPos = glm::vec2{ window.GetPosX() ,window.GetPosY() };
 	m_MousePos = glm::vec2{ window.GetMousePosX() ,window.GetMousePosY() };
-    m_AktiveScene = Rynex::CreateRef<Rynex::Scene>();
+    m_AktiveScene = Rynex::CreateShared<Rynex::Scene>();
 
 	const auto commandLineArgs = Rynex::Application::Get().GetSpecification().m_CommandLineArgs;
 	if (1 < commandLineArgs.m_Count)
@@ -136,7 +136,7 @@ void Sandbox2D::OnAttach()
 		1.00f,  1.00f,
 	};
 
-	Rynex::Ref<Rynex::VertexBuffer> vertexBuffer = Rynex::VertexBuffer::Create(&vertecies, sizeof(float)*8, Rynex::BufferDataUsage::StaticDraw );
+	Rynex::Shared<Rynex::VertexBuffer> vertexBuffer = Rynex::VertexBuffer::Create(&vertecies, sizeof(float)*8, Rynex::BufferDataUsage::StaticDraw );
 	vertexBuffer->SetLayout({
 		{Rynex::ShaderDataType::Float2, "a_Vertex"},
 	});
@@ -144,7 +144,7 @@ void Sandbox2D::OnAttach()
 	uint32_t inidcies[] = {
 		0u, 1u, 2u, 3u
 	};
-	Rynex::Ref<Rynex::IndexBuffer> indexBuffer = Rynex::IndexBuffer::Create(inidcies, 4, Rynex::BufferDataUsage::StaticDraw);
+	Rynex::Shared<Rynex::IndexBuffer> indexBuffer = Rynex::IndexBuffer::Create(inidcies, 4, Rynex::BufferDataUsage::StaticDraw);
 	m_FullScreenQuade = Rynex::VertexArray::Create();
 	m_FullScreenQuade->AddVertexBuffer(vertexBuffer);
 	m_FullScreenQuade->SetIndexBuffer(indexBuffer);

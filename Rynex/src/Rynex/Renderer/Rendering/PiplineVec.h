@@ -11,28 +11,28 @@ namespace Rynex {
 	class PiplineRefBaseVec
 	{
 	public:
-		using Iterator = std::vector<Ref<PiplineRenderBase>>::iterator;
-		using ConstIterator = std::vector<Ref<PiplineRenderBase>>::const_iterator;
+		using Iterator = std::vector<Shared<PiplineRenderBase>>::iterator;
+		using ConstIterator = std::vector<Shared<PiplineRenderBase>>::const_iterator;
     // public member methode --------------------------------------------------------------------------------------------------
 #if 0
 		virtual ~PiplineRefBaseVec() {};
 		virtual void Destroy() = 0;
 		virtual void ResetFramePipline() = 0;
 
-		virtual Ref<PiplineRenderBase> GetNextPipline() = 0;
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, RenderTarget& target) = 0;
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, Ref<RenderTarget>& target) = 0;
+		virtual Shared<PiplineRenderBase> GetNextPipline() = 0;
+		virtual Shared<PiplineRenderBase> GetPipline(uint32_t i, RenderTarget& target) = 0;
+		virtual Shared<PiplineRenderBase> GetPipline(uint32_t i, Shared<RenderTarget>& target) = 0;
 
 
 		virtual uint32_t GetIndexSize() const = 0;
 		virtual uint32_t GetPiplineCount() const = 0;
-		
+
 
 		template<typename N>
-		static Ref<PiplineRenderBase> GetPiplineAtType(uint32_t index, std::vector<Ref<PiplineRenderBase>>& vec)
+		static Shared<PiplineRenderBase> GetPiplineAtType(uint32_t index, std::vector<Shared<PiplineRenderBase>>& vec)
 		{
 			static_assert(std::is_base_of_v<PiplineRenderBase, N>, "This Func can only be used by types they are Direitif from PiplineRenderBase!");
-			Ref<T> pipline = nullptr;
+			Shared<T> pipline = nullptr;
 			uint32_t count = vec.size();
 			if (index < count)
 			{
@@ -41,7 +41,7 @@ namespace Rynex {
 			else
 			{
 				RY_CORE_ASSERT(index == count, "Recusted Index is not next higer Index");
-				pipline = CreateRef<N>();
+				pipline = CreateShared<N>();
 				vec.emplace_back(pipline);
 			}
 			return pipline;
@@ -49,13 +49,13 @@ namespace Rynex {
 #else
 		PiplineRefBaseVec();
 
-		virtual ~PiplineRefBaseVec() 
+		virtual ~PiplineRefBaseVec()
 		{
             PiplineRefBaseVec::Destroy();
 		};
 
 
-		virtual void Destroy() 
+		virtual void Destroy()
 		{
 			m_PiplineIndex = 0u;
 			m_PiplineVec.clear();
@@ -68,19 +68,19 @@ namespace Rynex {
 		virtual uint32_t GetIndexSize() const { return m_PiplineIndex; }
 		virtual uint32_t GetPiplineCount() const { return m_PiplineVec.size(); }
 
-		virtual Ref<PiplineRenderBase> GetNextPipline() { RY_CORE_NOT_IMPL(); return Ref<PiplineRenderBase>(nullptr); }
+		virtual Shared<PiplineRenderBase> GetNextPipline() { RY_CORE_NOT_IMPL(); return Shared<PiplineRenderBase>(nullptr); }
 
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, RenderTarget& target) { RY_CORE_NOT_IMPL(); return Ref<PiplineRenderBase>(nullptr);}
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, Ref<RenderTarget>& target) { RY_CORE_NOT_IMPL(); return Ref<PiplineRenderBase>(nullptr);}
+		virtual Shared<PiplineRenderBase> GetPipline(uint32_t i, RenderTarget& target) { RY_CORE_NOT_IMPL(); return Shared<PiplineRenderBase>(nullptr);}
+		virtual Shared<PiplineRenderBase> GetPipline(uint32_t i, Shared<RenderTarget>& target) { RY_CORE_NOT_IMPL(); return Shared<PiplineRenderBase>(nullptr);}
 		void SetValidOutPut(const BufferLayout& layout);
 		const BufferLayout& GetValidOutPut() const;
 
 		template<typename T>
-		Ref<PiplineRenderBase> GetPiplineType(uint32_t i, RenderTarget& target)
+		Shared<PiplineRenderBase> GetPiplineType(uint32_t i, RenderTarget& target)
 		{
 			uint32_t index;
 
-			Ref<PiplineRenderBase> pipline = nullptr;
+			Shared<PiplineRenderBase> pipline = nullptr;
 			if (i < m_PiplineIndex)
 			{
 				index = i;
@@ -102,10 +102,10 @@ namespace Rynex {
 		}
 
 		template<typename T>
-		Ref<PiplineRenderBase> GetPiplineType(uint32_t i)
+		Shared<PiplineRenderBase> GetPiplineType(uint32_t i)
 		{
 			uint32_t index;
-			Ref<PiplineRenderBase> pipline = nullptr;
+			Shared<PiplineRenderBase> pipline = nullptr;
 			if (i < m_PiplineIndex)
 			{
 				index = i;
@@ -126,10 +126,10 @@ namespace Rynex {
 		}
 
 		template<typename T>
-		Ref<PiplineRenderBase> GetPiplineType(uint32_t i, Ref<RenderTarget>& target)
+		Shared<PiplineRenderBase> GetPiplineType(uint32_t i, Shared<RenderTarget>& target)
 		{
 			uint32_t index;
-			Ref<PiplineRenderBase> pipline = nullptr;
+			Shared<PiplineRenderBase> pipline = nullptr;
 			if (i < m_PiplineIndex)
 			{
 				index = i;
@@ -145,39 +145,39 @@ namespace Rynex {
 				target->AddPipline(pipline);
 			}
 
-			
+
 
 			return pipline;
 		}
 #if 1
 		template<typename T>
-		Ref<PiplineRenderBase>& GetPiplineTypeRef(uint32_t& i)
+		Shared<PiplineRenderBase>& GetPiplineTypeRef(uint32_t& i)
 		{
-			Ref<PiplineRenderBase>& pipline = PiplineRefBaseVec::GetPiplineAtRef(i);
+			Shared<PiplineRenderBase>& pipline = PiplineRefBaseVec::GetPiplineAtRef(i);
 			if(pipline == nullptr)
-				pipline = CreateRef<T>();
+				pipline = CreateShared<T>();
 			return pipline;
 
 		}
-		
-		Ref<PiplineRenderBase>& GetPiplineBaseRef(uint32_t& i)
+
+		Shared<PiplineRenderBase>& GetPiplineBaseRef(uint32_t& i)
 		{
 			if (m_PiplineIndex <= i)
 			{
 				i = m_PiplineIndex;
 				m_PiplineIndex++;
-			}	
+			}
 			RY_CORE_ASSERT(i < m_PiplineIndex, "expect Index to by smaller then index");
-			Ref<PiplineRenderBase>& pipline = PiplineRefBaseVec::GetPiplineAtRef(i);
+			Shared<PiplineRenderBase>& pipline = PiplineRefBaseVec::GetPiplineAtRef(i);
 			return pipline;
 		}
 #endif
 
 		template<typename T>
-		Ref<PiplineRenderBase> GetNextPiplineType()
+		Shared<PiplineRenderBase> GetNextPiplineType()
 		{
 			uint32_t index = m_PiplineIndex;
-			Ref<PiplineRenderBase> pipline = PiplineRefBaseVec::GetPiplineAtType<T>(index);
+			Shared<PiplineRenderBase> pipline = PiplineRefBaseVec::GetPiplineAtType<T>(index);
 			m_PiplineIndex++;
 
 			return pipline;
@@ -209,9 +209,9 @@ namespace Rynex {
 		}
 	private:
 		template<typename T>
-		Ref<PiplineRenderBase> GetPiplineAtType(uint32_t index)
+		Shared<PiplineRenderBase> GetPiplineAtType(uint32_t index)
 		{
-			Ref<PiplineRenderBase> pipline = nullptr;
+			Shared<PiplineRenderBase> pipline = nullptr;
 			uint32_t count = m_PiplineVec.size();
 			if (index < count)
 			{
@@ -220,13 +220,13 @@ namespace Rynex {
 			else
 			{
 				RY_CORE_ASSERT(index == count, "Requested Index is not next higher Index");
-				pipline = CreateRef<T>();
+				pipline = CreateShared<T>();
 				m_PiplineVec.emplace_back(pipline);
 			}
 			return pipline;
 		}
 
-		Ref<PiplineRenderBase>& GetPiplineAtRef(uint32_t index)
+		Shared<PiplineRenderBase>& GetPiplineAtRef(uint32_t index)
 		{
 			uint32_t count = m_PiplineVec.size();
 			if (count <= index)
@@ -234,19 +234,19 @@ namespace Rynex {
 				RY_CORE_ASSERT(index == count, "Requested Index is not next higher Index");
 				m_PiplineVec.emplace_back(nullptr);
 			}
-			Ref<PiplineRenderBase>& pipline = m_PiplineVec.at(index);
+			Shared<PiplineRenderBase>& pipline = m_PiplineVec.at(index);
 			return pipline;
 		}
 
-		virtual Ref<PiplineRenderBase> GetPiplineRef(uint32_t i) { RY_CORE_NOT_IMPL(); return Ref<PiplineRenderBase>(nullptr); }
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i) { RY_CORE_NOT_IMPL(); return Ref<PiplineRenderBase>(nullptr); }
+		virtual Shared<PiplineRenderBase> GetPiplineRef(uint32_t i) { RY_CORE_NOT_IMPL(); return Shared<PiplineRenderBase>(nullptr); }
+		virtual Shared<PiplineRenderBase> GetPipline(uint32_t i) { RY_CORE_NOT_IMPL(); return Shared<PiplineRenderBase>(nullptr); }
 
 
 	protected:
 		BufferLayout m_OutPutLayout;
 	protected:
 		uint32_t m_PiplineIndex;
-		std::vector<Ref<PiplineRenderBase>> m_PiplineVec;
+		std::vector<Shared<PiplineRenderBase>> m_PiplineVec;
 #endif
 	};
 
@@ -263,13 +263,13 @@ namespace Rynex {
 		{
 		}
 
-		
 
-		
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, RenderTarget& target) override
+
+
+		virtual Shared<PiplineRenderBase> GetPipline(uint32_t i, RenderTarget& target) override
 		{
 			uint32_t index;
-			Ref<PiplineRenderBase> pipline = nullptr;
+			Shared<PiplineRenderBase> pipline = nullptr;
 			if (i < m_PiplineIndex)
 			{
 				index = i;
@@ -284,15 +284,15 @@ namespace Rynex {
 				pipline = GetPiplineAt(index);
 				target.AddPipline(pipline);
 			}
-			
+
 
 			return pipline;
 		}
 
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, Ref<RenderTarget>& target) override
+		virtual Shared<PiplineRenderBase> GetPipline(uint32_t i, Shared<RenderTarget>& target) override
 		{
 			uint32_t index;
-			Ref<PiplineRenderBase> pipline = nullptr;
+			Shared<PiplineRenderBase> pipline = nullptr;
 			if (i < m_PiplineIndex)
 			{
 				index = i;
@@ -313,19 +313,19 @@ namespace Rynex {
 			return pipline;
 		}
 
-		
 
-		virtual Ref<PiplineRenderBase> GetNextPipline() override
+
+		virtual Shared<PiplineRenderBase> GetNextPipline() override
 		{
-			Ref<PiplineRenderBase> pipline = GetPiplineAt(m_PiplineIndex);
+			Shared<PiplineRenderBase> pipline = GetPiplineAt(m_PiplineIndex);
 			m_PiplineIndex++;
 
 			return pipline;
 		}
 	private:
-		Ref<PiplineRenderBase> GetPiplineAt(uint32_t index)
+		Shared<PiplineRenderBase> GetPiplineAt(uint32_t index)
 		{
-			Ref<PiplineRenderBase> pipline = nullptr;
+			Shared<PiplineRenderBase> pipline = nullptr;
 			uint32_t count = m_PiplineVec.size();
 			if (index < count)
 			{
@@ -334,7 +334,7 @@ namespace Rynex {
 			else
 			{
 				RY_CORE_ASSERT(index == count, "Requested Index is not next higher Index");
-				pipline = CreateRef<T>();
+				pipline = CreateShared<T>();
 				m_PiplineVec.emplace_back(pipline);
 			}
 			return pipline;
@@ -377,7 +377,7 @@ namespace Rynex {
 			else
 			{
 				RY_CORE_ASSERT(index == count, "Requested Index is not next higher Index");
-				pipline = CreateRef<N>();
+				pipline = CreateShared<N>();
 				vec.emplace_back(pipline);
 			}
 			return pipline;

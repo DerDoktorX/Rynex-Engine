@@ -104,7 +104,7 @@ namespace Rynex {
 	    {
 	        logSinksAsset[0]->set_pattern(filePatter);
 	    }
-        Ref<spdlog::logger> assetLogger = CreateRef<spdlog::logger>("[RYNEX][ASSET]", begin(logSinksAsset), end(logSinksAsset));
+        Shared<spdlog::logger> assetLogger = CreateShared<spdlog::logger>("[RYNEX][ASSET]", begin(logSinksAsset), end(logSinksAsset));
 
 
 

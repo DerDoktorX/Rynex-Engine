@@ -11,7 +11,7 @@ void TestMaterielControllerSystem::SetUp()
     TestApplicationSystem::SetUp();
     constexpr size_t byteSize = 1E9; // 1 gigabyte = 1 * 10^9
 
-    m_Cache = Rynex::CreateRef<Rynex::CachedBufferRegister>();
+    m_Cache = Rynex::CreateShared<Rynex::CachedBufferRegister>();
     m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(byteSize);
     m_Cache->SetFrame(0);
 
@@ -27,12 +27,12 @@ void TestMaterielControllerSystem::TearDown()
     TestApplicationSystem::TearDown();
 }
 
-const Rynex::Ref<Rynex::Material>& TestMaterielControllerSystem::GetMaterial() const
+const Rynex::Shared<Rynex::Material>& TestMaterielControllerSystem::GetMaterial() const
 {
     const uint32_t count = m_MeshStatic->GetSingleMeshObjectCount();
     EXPECT_EQ(1u, count);
     const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = m_MeshStatic->GetSingleObjectData(0);
-    const Rynex::Ref<Rynex::Material>& material = singleObjectMeshData.m_Material;
+    const Rynex::Shared<Rynex::Material>& material = singleObjectMeshData.m_Material;
     EXPECT_NE(nullptr, material);
     return material;
 }
@@ -42,8 +42,8 @@ TEST_F(TestMaterielControllerSystem, BasicCompile)
 {
     InterfaceMaterialType geometryInterface;
 
-    static_assert(std::is_same_v<InterfaceMaterialType::Source, Rynex::Ref<Rynex::Material>>, "Source from Interface is not expected Type.");
-    static_assert(std::is_same_v<InterfaceMaterialType::Section, Rynex::Ref<Rynex::Material>>, "Section from Interface is not expected Type.");
+    static_assert(std::is_same_v<InterfaceMaterialType::Source, Rynex::Shared<Rynex::Material>>, "Source from Interface is not expected Type.");
+    static_assert(std::is_same_v<InterfaceMaterialType::Section, Rynex::Shared<Rynex::Material>>, "Section from Interface is not expected Type.");
     static_assert(std::is_same_v<InterfaceMaterialType::Indices, int>, "Indices from Interface is not expected Type.");
 
     Rynex::ShaderDrawResource drawResource;
@@ -78,7 +78,7 @@ TEST_F(TestMaterielControllerSystem, InitializaedControllerShoudBeEmpty)
 TEST_F(TestMaterielControllerSystem, UploadCacheOnInterfaceWithOutOpenSection)
 {
     ControlSlotMaterialType controlSlot{};
-    const Rynex::Ref<Rynex::Material>& material = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& material = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(material);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -93,7 +93,7 @@ TEST_F(TestMaterielControllerSystem, UploadCacheOnInterfaceAfterOpenSection)
 {
     ControlSlotMaterialType controlSlot{};
 
-    const Rynex::Ref<Rynex::Material>& material = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& material = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(material);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -114,7 +114,7 @@ TEST_F(TestMaterielControllerSystem, UploadCacheOnInterfaceAfterOpenSection)
 TEST_F(TestMaterielControllerSystem, BeforUpladeClear)
 {
     ControlSlotMaterialType controlSlot{};
-    const Rynex::Ref<Rynex::Material>& materiel = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& materiel = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(materiel);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -135,7 +135,7 @@ TEST_F(TestMaterielControllerSystem, BeforUpladeClear)
 TEST_F(TestMaterielControllerSystem, TheSameMatieleTwoTimes)
 {
     ControlSlotMaterialType controlSlot{};
-    const Rynex::Ref<Rynex::Material>& materiel = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& materiel = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(materiel);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -153,7 +153,7 @@ TEST_F(TestMaterielControllerSystem, TheSameMatieleTwoTimes)
 TEST_F(TestMaterielControllerSystem, CollectVertexBuffer)
 {
     ControlSlotMaterialType controlSlot{};
-    const Rynex::Ref<Rynex::Material>& materiel = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& materiel = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(materiel);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -179,7 +179,7 @@ TEST_F(TestMaterielControllerSystem, CollectVertexBuffer)
 TEST_F(TestMaterielControllerSystem, CollectIndexBuffer)
 {
     ControlSlotMaterialType controlSlot{};
-    const Rynex::Ref<Rynex::Material>& material = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& material = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(material);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -191,8 +191,8 @@ TEST_F(TestMaterielControllerSystem, CollectIndexBuffer)
     Rynex::CachedBufferRegister& cachedBufferRegister = *(m_Cache.get());
     BuildMaterialType build = controlSlot.CreateBuild(drawResource, cachedBufferRegister);
 
-    std::array<Rynex::Ref<Rynex::IndexBuffer>, 1> indexBufferArray;
-    Rynex::Span<Rynex::Ref<Rynex::IndexBuffer>> indexBufferSpan{
+    std::array<Rynex::Shared<Rynex::IndexBuffer>, 1> indexBufferArray;
+    Rynex::Span<Rynex::Shared<Rynex::IndexBuffer>> indexBufferSpan{
         indexBufferArray.data(), indexBufferArray.size()
     };
     EXPECT_EQ(nullptr, indexBufferArray[0]);
@@ -205,7 +205,7 @@ TEST_F(TestMaterielControllerSystem, CollectIndexBuffer)
 TEST_F(TestMaterielControllerSystem, BindVertexBuffer)
 {
     ControlSlotMaterialType controlSlot{};
-    const Rynex::Ref<Rynex::Material>& materiel = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& materiel = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(materiel);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -224,12 +224,12 @@ TEST_F(TestMaterielControllerSystem, BindVertexBuffer)
     Rynex::TextureBindArray& textureBindArray = drawResource.GetBindTexture();
     Rynex::TextureVariants textureVariants = textureBindArray.at(0);
     EXPECT_NO_ASSERT(
-        Rynex::Ref<Rynex::Texture> texture = std::get<Rynex::Ref<Rynex::Texture>>(textureVariants);
+        Rynex::Shared<Rynex::Texture> texture = std::get<Rynex::Shared<Rynex::Texture>>(textureVariants);
         EXPECT_NE(nullptr, texture);
     );
 
     Rynex::UniformBindArray& uniformBufferArray = drawResource.GetBindUniform();
-    Rynex::Ref<Rynex::UniformBuffer> uniformBuffer = uniformBufferArray.at(2);
+    Rynex::Shared<Rynex::UniformBuffer> uniformBuffer = uniformBufferArray.at(2);
     EXPECT_NO_ASSERT(
         EXPECT_NE(nullptr, uniformBuffer);
     );
@@ -252,7 +252,7 @@ TEST_F(TestMaterielControllerSystem, SetOnInterfaceParmeterNullptr)
 TEST_F(TestMaterielControllerSystem, SetOnInterfaceParmeterNullptrAfterOneVaild)
 {
     ControlSlotMaterialType controlSlot{};
-    const Rynex::Ref<Rynex::Material>& material = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& material = GetMaterial();
 
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(material);
@@ -277,7 +277,7 @@ TEST_F(TestMaterielControllerSystem, CallUplaodeForTwoDifferentSections)
 {
     ControlSlotMaterialType controlSlot{};
 
-    const Rynex::Ref<Rynex::Material>& materiel = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& materiel = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(materiel);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);
@@ -306,7 +306,7 @@ TEST_F(TestMaterielControllerSystem, CallUplaodeForOneSections)
 {
     ControlSlotMaterialType controlSlot{};
 
-    const Rynex::Ref<Rynex::Material>& material = GetMaterial();
+    const Rynex::Shared<Rynex::Material>& material = GetMaterial();
     EXPECT_NO_ASSERT(
         Rynex::DrawSplit split = controlSlot.SetOnInterface(material);
         EXPECT_EQ(Rynex::DrawSplit::NewDraw, split);

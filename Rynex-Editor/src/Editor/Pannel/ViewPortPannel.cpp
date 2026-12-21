@@ -103,7 +103,7 @@ namespace Rynex {
         m_GizmoType = m_EditorLayer->GetPtrGizmoType();
         
         {
-            m_ViewPorts.push_back(CreateRef<ViewPort>());
+            m_ViewPorts.push_back(CreateShared<ViewPort>());
            
            
             m_ViewPorts[0]->OnAttache(m_Framebuffer,
@@ -178,7 +178,7 @@ namespace Rynex {
         }
     }
 
-    Ref<Texture> ViewPortPannel::GetFinaleImage() const
+    Shared<Texture> ViewPortPannel::GetFinaleImage() const
     {
         RY_CORE_ASSERT(!m_ViewPorts.empty());
         const auto& viewPort = m_ViewPorts.at(0);
@@ -304,7 +304,7 @@ namespace Rynex {
             viewPort->OnStaicResultion(m_StaticReslution);
     }
 
-    void ViewPortPannel::SetNewAktiveSecen(const Ref<Scene>& scene)
+    void ViewPortPannel::SetNewAktiveSecen(const Shared<Scene>& scene)
     {
         m_AktiveScene = scene;
         for (auto& viewPort : m_ViewPorts)
@@ -370,7 +370,7 @@ namespace Rynex {
         if (slelcted.IsNotVaild())
             return false;
 #endif
-        const Ref<Framebuffer>& fb = m_SelctedTarget.GetFramebuffer();
+        const Shared<Framebuffer>& fb = m_SelctedTarget.GetFramebuffer();
 
         glm::uvec3 sizeUint = fb->GetFramebufferSize();
         glm::ivec2 size = glm::ivec2(sizeUint);
@@ -473,7 +473,7 @@ namespace Rynex {
         RY_CORE_ASSERT(nullptr == m_FinaleImage);
     }
 
-    void ViewPort::OnAttache(const Ref<Framebuffer>& frambuffer, const Ref<Framebuffer>& selectedFrameBuffer, const Ref<EditorCamera>& editorCamera, const Ref<Shader>& shader
+    void ViewPort::OnAttache(const Shared<Framebuffer>& frambuffer, const Shared<Framebuffer>& selectedFrameBuffer, const Shared<EditorCamera>& editorCamera, const Shared<Shader>& shader
         , EditorLayer* editorLayer, SceneState* sceneState, ViewPortPannel* viewPortPannel, Entity* hoveredEntity, glm::ivec2* reslutionPtr
         , int renderOnAtachment, int runtimCameraIndex, const std::string& name)
     {
@@ -535,7 +535,7 @@ namespace Rynex {
 
    
 
-    glm::vec2 ViewPort::CalculateImageWindowSize(const Ref<Texture>& texture)
+    glm::vec2 ViewPort::CalculateImageWindowSize(const Shared<Texture>& texture)
     {
         ImVec2 viewportPannelShadowSize = ImGui::GetContentRegionAvail();
 
@@ -581,7 +581,7 @@ namespace Rynex {
         WindowResize({ viewportPannelSize.x , viewportPannelSize.y });
         m_WindowMoving = IsCurrentWindowMoving();
 
-        Ref<Texture> finelTex = GetFinalImag();
+        Shared<Texture> finelTex = GetFinalImag();
         uint32_t textureID = finelTex->GetRenderID();
         ImVec2 uv0{ 0, 1 };
         ImVec2 uv1{ 1, 0 };
@@ -645,19 +645,19 @@ namespace Rynex {
                 if ("Shadow" != renderPass.m_Name)
                     return;
 
-                const Ref<RenderTarget>& target = renderPass.m_Target;
+                const Shared<RenderTarget>& target = renderPass.m_Target;
                 if (nullptr == target)
                     return;
 
-                const Ref<Framebuffer>& fb = target->GetFramebuffer();
+                const Shared<Framebuffer>& fb = target->GetFramebuffer();
                 if (nullptr == fb)
                     return;
 
-                Ref<Texture> tex = fb->GetDepthTexture();
+                Shared<Texture> tex = fb->GetDepthTexture();
                 if (nullptr == tex)
                     return;
 
-                const Ref<UniformBuffer>& ub = renderPass.m_CameraDataPackBufferUB;
+                const Shared<UniformBuffer>& ub = renderPass.m_CameraDataPackBufferUB;
                 if (nullptr == ub)
                     return;
 
@@ -677,11 +677,11 @@ namespace Rynex {
                     return;
                 }
 #ifndef RY_RENERER_DESIGN_CURENT_MAIN
-                Ref<Framebuffer> shadowFB = Renderer::GetPassViewFramebuffer("Shadow", i);
+                Shared<Framebuffer> shadowFB = Renderer::GetPassViewFramebuffer("Shadow", i);
 #endif // !RY_RENERER_DESIGN_CURENT_MAIN
 
                 const uint32_t attachmentsCount = fb->GetAttachmentTexturesSize();
-                const Ref<Texture>& shadowMap = fb->GetDepthTexture();
+                const Shared<Texture>& shadowMap = fb->GetDepthTexture();
 
                 const int texCount = nullptr != shadowMap ? attachmentsCount : attachmentsCount - 1;
 
@@ -722,7 +722,7 @@ namespace Rynex {
                 }
                 else if (attachmentsCount != 0)
                 {
-                    const Ref<Texture>& attechmentMap = fb->GetAttachmentTexture(index);
+                    const Shared<Texture>& attechmentMap = fb->GetAttachmentTexture(index);
                     if (m_WindowShadow && nullptr != attechmentMap)
                     {
                         std::string name = "AttechmentMap " + std::to_string(index);
@@ -791,7 +791,7 @@ namespace Rynex {
 
     void ViewPort::OnRenderEditorFilterOff()
     {
-        Ref<Texture> tex = m_Framebuffer->GetAttachmentTexture(m_RenderOnAtachment);
+        Shared<Texture> tex = m_Framebuffer->GetAttachmentTexture(m_RenderOnAtachment);
         m_FinaleImage = tex;
     }
 
@@ -813,7 +813,7 @@ namespace Rynex {
         m_FinaleImage = m_Image;
     }
 
-    void ViewPort::SetNewAktiveSecen(const Ref<Scene>& scene)
+    void ViewPort::SetNewAktiveSecen(const Shared<Scene>& scene)
     {
         m_AktiveScene = scene;
 
@@ -841,9 +841,9 @@ namespace Rynex {
         }
     }
 
-    Ref<Texture> ViewPort::GetFinalImag() const
+    Shared<Texture> ViewPort::GetFinalImag() const
     {
-        Ref<Texture> tex = nullptr;
+        Shared<Texture> tex = nullptr;
         switch (*m_SceneState)
         {
         case SceneState::Edit:
@@ -1054,7 +1054,7 @@ namespace Rynex {
                 Renderer3D::BeginScene(mainCamera, viewMatrix);
                 GeometryComponent geomtryC = slelcted.GetComponent<GeometryComponent>();
                 MaterialComponent materialC = slelcted.GetComponent<MaterialComponent>();
-                Ref<VertexArray> vertexArray = geomtryC.m_Geometry;
+                Shared<VertexArray> vertexArray = geomtryC.m_Geometry;
                 if ( vertexArray != nullptr)
                 {
                     Renderer3D::BeforDrawEntity(materialC, transformC.GetTransform(), slelcted.GetEntityHandle());

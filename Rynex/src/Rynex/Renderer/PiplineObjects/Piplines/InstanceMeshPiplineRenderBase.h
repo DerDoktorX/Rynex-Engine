@@ -33,17 +33,17 @@ namespace Rynex {
 		virtual ~InstanceMeshPiplineRenderBase();
 
 		virtual void SubmitRenderTargetResource(ViewPassStorage & viewPass) override = 0;
-		virtual void SubmitRenderTargetResourceReadImg(const Ref<Texture>&texture) override = 0;
-		virtual void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>&buffer) override = 0;
+		virtual void SubmitRenderTargetResourceReadImg(const Shared<Texture>&texture) override = 0;
+		virtual void SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>&buffer) override = 0;
 
 		virtual BufferLayout GetExpectedOutput() const override;
 		virtual void SetExpectedOutput(const BufferLayout& output) override;
 
-		virtual void SetCameraUniformBuffer(Ref<UniformBuffer> cameraBuffer) override;
-		virtual void SetDisplayUniformBuffer(Ref<UniformBuffer> displayBuffer) override;
+		virtual void SetCameraUniformBuffer(Shared<UniformBuffer> cameraBuffer) override;
+		virtual void SetDisplayUniformBuffer(Shared<UniformBuffer> displayBuffer) override;
 
 		virtual void SubmitRenderObject(const glm::mat4 & model, uint32_t & storeIndex, int entityID) = 0;
-		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader
+		virtual PiplineResultState SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader
 			, const glm::mat4& model, uint32_t& storeIndex, int entityID) = 0;
 
 
@@ -77,10 +77,10 @@ namespace Rynex {
 		virtual uint64_t GetUniformBufferNumber() const = 0;
 
 		virtual uint64_t GetStorageBufferNumber() const = 0;
-		virtual Ref<PiplineRenderBase> Copy() const = 0;
+		virtual Shared<PiplineRenderBase> Copy() const = 0;
 
         template<typename T>
-		static void CheckObject(Ref<T>& a, const Ref<T>& b, int& result, int notValidState, int noSpaceLeft = 0)
+		static void CheckObject(Shared<T>& a, const Shared<T>& b, int& result, int notValidState, int noSpaceLeft = 0)
 		{
 			if (a != b && nullptr != a)
 				result = result | noSpaceLeft;
@@ -111,7 +111,7 @@ namespace Rynex {
 	protected:
 
 
-		virtual bool IsExpectedOutPut(const Ref<Shader>& shader) const;
+		virtual bool IsExpectedOutPut(const Shared<Shader>& shader) const;
 
 		virtual void BeforeDrawCall() = 0;
 		virtual void BindResources();
@@ -125,11 +125,11 @@ namespace Rynex {
 
 		PiplineManagingState m_ManagingMode;
 
-		Ref<Shader>			m_Shader;
-		Ref<UniformBuffer>	m_CameraBuffer;
+		Shared<Shader>			m_Shader;
+		Shared<UniformBuffer>	m_CameraBuffer;
 
-		Ref<VertexBuffer>	m_ModelBufferVAO;
-		Ref<VertexArray>	m_VertexArray;
+		Shared<VertexBuffer>	m_ModelBufferVAO;
+		Shared<VertexArray>	m_VertexArray;
 		int					m_RenderMode;
 	};
 

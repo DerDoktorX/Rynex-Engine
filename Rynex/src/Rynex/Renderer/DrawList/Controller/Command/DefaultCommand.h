@@ -14,8 +14,8 @@ namespace Rynex::Controller {
 
         struct SourceType
         {
-            Ref<Shader> m_Shader;
-            Ref<UniformBuffer> m_Camera;
+            Shared<Shader> m_Shader;
+            Shared<UniformBuffer> m_Camera;
 
             SourceType()
                 : m_Shader(nullptr)
@@ -25,7 +25,7 @@ namespace Rynex::Controller {
 
             SourceType(const SourceType& source) = default;
             SourceType(SourceType&& source) = default;
-            SourceType(const Ref<UniformBuffer>& camera, const Ref<Shader>& shader)
+            SourceType(const Shared<UniformBuffer>& camera, const Shared<Shader>& shader)
                 : m_Shader(shader)
                 , m_Camera(camera)
             {}
@@ -113,27 +113,27 @@ namespace Rynex::Controller {
             }
 
             template<size_t Index>
-            Ref<Shader> GetShader() const
+            Shared<Shader> GetShader() const
             {
                 static_assert(0u == Index, "Index out of range! -> ( 0 )");
                 return m_GlobalCommand.m_Shader;
             }
 
             template<size_t Index>
-            Ref<UniformBuffer> GetUniformBuffer() const
+            Shared<UniformBuffer> GetUniformBuffer() const
             {
                 static_assert(0u == Index, "Index out of range! -> ( 0 )");
                 return m_GlobalCommand.m_Camera;
             }
 
             template<typename Buffer, size_t Index>
-            Ref<Buffer> GetBuffer() const
+            Shared<Buffer> GetBuffer() const
             {
                 if constexpr (std::is_same_v<Buffer, UniformBuffer>)
                     return GetUniformBuffer<Index>();
                 else
                     static_assert(false, "Buffer is not expect to receive in Interface! -> only ( UniformBuffer ).");
-                return Ref<Buffer>{ nullptr };
+                return Shared<Buffer>{ nullptr };
             }
 
             [[nodiscard]] const DrawElementsIndirectCommand& GetCommand() const

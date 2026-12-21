@@ -12,7 +12,7 @@ namespace Rynex {
 		void OnImGuiRender();
 		void OnDetache();
 
-		void SetMateriel(Ref<Material>& material);
+		void SetMateriel(Shared<Material>& material);
 
 		void CreateMaterieInternel(const std::string& name);
 		void CreateMaterieAsset(const std::string& name);
@@ -21,7 +21,7 @@ namespace Rynex {
 
 		void SaveChange();
 	private:
-		Ref<Material> m_Material;
+		Shared<Material> m_Material;
 
 	};
 }

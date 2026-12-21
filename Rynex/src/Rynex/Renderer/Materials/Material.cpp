@@ -53,14 +53,14 @@ namespace Rynex {
 	
 
 	template<typename T>
-	T Material::GetMaterielDataFromMateriel(const Ref<Material>& material)
+	T Material::GetMaterielDataFromMateriel(const Shared<Material>& material)
 	{
 		static_assert(false, "No Default GetMaterielDataFromMateriel");
 	    return T();
 	}
 
 	template<>
-	MaterielShaderData Material::GetMaterielDataFromMateriel<MaterielShaderData>(const Ref<Material>& material)
+	MaterielShaderData Material::GetMaterielDataFromMateriel<MaterielShaderData>(const Shared<Material>& material)
 	{
 		const void* ptr = material->GetMaterielDataPtr();
 		const MaterielShaderData* dataPtr = static_cast<const MaterielShaderData*>(ptr);

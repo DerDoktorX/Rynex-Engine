@@ -31,7 +31,7 @@ namespace Rynex {
 
 	namespace Utils {
 
-		static ViewPassData GenarateViewPassData(Camera& camera, const glm::mat4& view, const glm::vec3& postion, const Ref<Framebuffer>& fb, const glm::vec4& color)
+		static ViewPassData GenarateViewPassData(Camera& camera, const glm::mat4& view, const glm::vec3& postion, const Shared<Framebuffer>& fb, const glm::vec4& color)
 		{
 			const glm::uvec2& size = fb->GetFramebufferSize();
 			ViewPassData viewPassData = ViewPassData(
@@ -45,11 +45,11 @@ namespace Rynex {
 			return viewPassData;
 		}
 
-		static void RenderDataMain(Camera& camera, const glm::mat4& view, const glm::mat4& model, const Ref<Framebuffer>& fb, const glm::vec4& color, Ref<RenderTarget>& renderTarget)
+		static void RenderDataMain(Camera& camera, const glm::mat4& view, const glm::mat4& model, const Shared<Framebuffer>& fb, const glm::vec4& color, Shared<RenderTarget>& renderTarget)
 		{
 			if (nullptr == renderTarget)
 			{
-				renderTarget = CreateRef<RenderTarget>(fb);
+				renderTarget = CreateShared<RenderTarget>(fb);
 				renderTarget->SetClearColorAttachment(1, -1);
 			}
 			const glm::uvec2& size = fb->GetFramebufferSize();
@@ -272,10 +272,10 @@ namespace Rynex {
 
 #pragma region SceneObject
 
-	Ref<Scene> Scene::Copy(Ref<Scene> other)
+	Shared<Scene> Scene::Copy(Shared<Scene> other)
 	{
-		Ref<Scene> newScene = CreateRef<Scene>();
-		std::vector<Ref<LodePromis<Scene>>>& lodingPromisOtherVec = other->m_LoadingPromisVec;
+		Shared<Scene> newScene = CreateShared<Scene>();
+		std::vector<Shared<LodePromis<Scene>>>& lodingPromisOtherVec = other->m_LoadingPromisVec;
 
 
 
@@ -306,7 +306,7 @@ namespace Rynex {
 		newScene->m_Handle = other->m_Handle;
 
 
-		for (Ref<LodePromis<Scene>>& promis : lodingPromisOtherVec)
+		for (Shared<LodePromis<Scene>>& promis : lodingPromisOtherVec)
 		{
 			promis->AddRefObject(newScene);
 		}
@@ -330,12 +330,12 @@ namespace Rynex {
 
 	void Scene::SwapComponentFromEntitys(Entity a, Entity b)
 	{
-		Ref<Scene> scene = a.GetScene();
+		Shared<Scene> scene = a.GetScene();
 		if (b.GetScene() != scene || nullptr != scene || a.IsNotVaild() || b.IsNotVaild())
 			return;
 
 
-		for (Ref<LodePromis<Scene>>& promis  : scene->m_LoadingPromisVec)
+		for (Shared<LodePromis<Scene>>& promis  : scene->m_LoadingPromisVec)
 		{
 			if(promis != nullptr && !promis->IsTransferComplet())
 			{
@@ -656,7 +656,7 @@ namespace Rynex {
 
 	}
 
-	void Scene::OnRenderRuntime(const Ref<Framebuffer>& framebuffer, int camera)
+	void Scene::OnRenderRuntime(const Shared<Framebuffer>& framebuffer, int camera)
 	{
 		RY_PROFILE_SCOPE("Scene-OnRenderRuntime");
 
@@ -723,7 +723,7 @@ namespace Rynex {
 		RY_PROFILE_SCOPE("Scene-OnUpdateEditor");
 	}
 
-	void Scene::OnRenderEditor(const Ref<Framebuffer>& framebuffer, const Ref<EditorCamera>& editorCamera)
+	void Scene::OnRenderEditor(const Shared<Framebuffer>& framebuffer, const Shared<EditorCamera>& editorCamera)
 	{
 		RY_PROFILE_SCOPE("Scene-OnRenderEditor");
 		Renderer3D::UpdateEventProxys();
@@ -793,16 +793,16 @@ namespace Rynex {
 		OnUpdateRuntime(ts);
 	}
 
-	void Scene::OnRenderSimulation(const Ref<Framebuffer>& framebuffer, const Ref<EditorCamera>& camera)
+	void Scene::OnRenderSimulation(const Shared<Framebuffer>& framebuffer, const Shared<EditorCamera>& camera)
 	{
 		OnRenderEditor(framebuffer, camera);
 	}
 
 #pragma endregion
 
-	Ref<Scene> Scene::GetRefInPlace(Scene* scenePtr)
+	Shared<Scene> Scene::GetRefInPlace(Scene* scenePtr)
 	{
-		Ref<Scene> sceneRef = Asset::GetRefInPlaceType<Scene>(scenePtr);
+		Shared<Scene> sceneRef = Asset::GetRefInPlaceType<Scene>(scenePtr);
 		return sceneRef;
 	}
 
@@ -1012,7 +1012,7 @@ namespace Rynex {
 
 	void Scene::Submit3DStaticeEntitys(EnttRender3DStaticModelView& view3dStaticMesh, int64_t* timerPtr)
 	{
-		Ref<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
+		Shared<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
 		view3dStaticMesh.each([](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC)
 			{
 				uint32_t uEnitityID = entt::to_integral(e);
@@ -1024,7 +1024,7 @@ namespace Rynex {
 
 	void Scene::Submit3DStaticeEntitysMain(EnttRender3DStaticModelView& view3dStaticMesh, int64_t* timerPtr)
 	{
-		Ref<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
+		Shared<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
 		view3dStaticMesh.each([](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC)
 			{
 				uint32_t uEnitityID = entt::to_integral(e);
@@ -1048,7 +1048,7 @@ namespace Rynex {
 
 	void Scene::Submit3DSingleStaticeEntitys(EnttRender3DSingleStaticModelView& view3dSingleStaticMesh, int64_t* timerPtr)
 	{
-		Ref<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
+		Shared<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
 		view3dSingleStaticMesh.each([](entt::entity e, ModelMatrixComponent& transformC, StaticMeshComponent& meshCompC)
 			{
 				uint32_t uEnitityID = entt::to_integral(e);
@@ -1206,7 +1206,7 @@ namespace Rynex {
 
 	void Scene::Submit3DDataStaticeEntitys(EnttRender3DStaticModelView& view3dStaticMesh, int64_t* timerPtr)
 	{
-		Ref<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
+		Shared<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
 		for (entt::entity render3dE : view3dStaticMesh)
 		{
 			auto [transformC, meshC] = view3dStaticMesh.get<ModelMatrixComponent, ModelMangerComponent>(render3dE);
@@ -1219,7 +1219,7 @@ namespace Rynex {
 
 	void Scene::Submit3DDataSingleStaticeEntitys(EnttRender3DSingleStaticModelView& view3dSingleStaticMesh, int64_t* timerPtr)
 	{
-		Ref<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
+		Shared<PlatformTimer> timer = PlatformTimer::Create(timerPtr);
 		for (entt::entity render3dE : view3dSingleStaticMesh)
 		{
 			auto [transformC, meshC] = view3dSingleStaticMesh.get<ModelMatrixComponent, StaticMeshComponent>(render3dE);

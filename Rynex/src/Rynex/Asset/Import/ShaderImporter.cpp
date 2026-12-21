@@ -5,13 +5,13 @@
 
 namespace Rynex {
 
-    Ref<Shader> ShaderImporter::ImportShader(AssetHandle handle, const AssetMetadata& metadata)
+    Shared<Shader> ShaderImporter::ImportShader(AssetHandle handle, const AssetMetadata& metadata)
     {
 		const FileSystem::Path& filePath = metadata.m_Path;
 		return LoadShader(filePath, metadata.m_Name);
     }
 
-	Ref<Shader> ShaderImporter::LoadShader(const FileSystem::Path& path, const std::string& name)
+	Shared<Shader> ShaderImporter::LoadShader(const FileSystem::Path& path, const std::string& name)
 	{
 		std::string result;
 		try
@@ -49,7 +49,7 @@ namespace Rynex {
 		}
 
 		RY_CORE_ASSERT(!result.empty(), "File Found But Empty!");
-		Ref<Shader> shader;
+		Shared<Shader> shader;
 
 		shader = Shader::CreateAsync(std::move(result));
 
@@ -102,7 +102,7 @@ namespace Rynex {
 			RY_ASSET_FATAL("Exception caught: {}", e.what());
 			return false;
 		}
-		Ref<Shader> shader = AssetManager::GetAsset<Shader>(handle);
+		Shared<Shader> shader = AssetManager::GetAsset<Shader>(handle);
 		shader->ReganrateShader(std::move(result));
 		return true;
 

@@ -64,7 +64,7 @@ namespace Rynex {
 #if RY_OPENGL_VAO_ABSTRACTION_DISABLE
 		static uint32_t VertexCount(const std::vector<Ref<VertexBuffer>>& vertexElements, const Ref<IndexBuffer>& index, const VertexArray::Primitv& primitv)
 #else
-		static uint32_t VertexCount(const std::vector<OpenGLVertexArray::VertexElements>& vertexElements, const Ref<IndexBuffer>& index, const VertexArray::Primitive& primitv)
+		static uint32_t VertexCount(const std::vector<OpenGLVertexArray::VertexElements>& vertexElements, const Shared<IndexBuffer>& index, const VertexArray::Primitive& primitv)
 #endif
 		{
 			if (!vertexElements.empty() && index)
@@ -227,7 +227,7 @@ namespace Rynex {
 		{
 			uint32_t size = vertexElements.m_UseLayout.GetLength();
 			glDisableVertexArrayAttrib(m_RendererID, i);
-			Ref<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElements.m_Buffer);
+			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElements.m_Buffer);
 			vertexBufferOpenGL->RemoveParent(this);
 			RY_DESTROY_REF(vertexElements.m_Buffer);
 			i++;
@@ -244,9 +244,9 @@ namespace Rynex {
 
 	
 
-	void OpenGLVertexArray::AddVertexBuffer(const Ref<VertexBuffer>& vertexBuffer)
+	void OpenGLVertexArray::AddVertexBuffer(const Shared<VertexBuffer>& vertexBuffer)
 	{
-		Ref<VertexBuffer> vb = vertexBuffer;
+		Shared<VertexBuffer> vb = vertexBuffer;
 		BufferLayout layout(vb->GetLayout());
 
 		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLVertexArray::AddVertexBufferToList, vb, layout);
@@ -259,9 +259,9 @@ namespace Rynex {
 		
 	}
 
-	void OpenGLVertexArray::AddVertexBuffer(const Ref<VertexBuffer>& vertexBuffer, const BufferLayout& layout)
+	void OpenGLVertexArray::AddVertexBuffer(const Shared<VertexBuffer>& vertexBuffer, const BufferLayout& layout)
 	{
-		const Ref<VertexBuffer>& vb = vertexBuffer;
+		const Shared<VertexBuffer>& vb = vertexBuffer;
 #ifdef RY_OPENGL_MAIN_THREADE
 		if (!OpenGLThreadContext::IsActive())
 		{
@@ -282,7 +282,7 @@ namespace Rynex {
 		AddVertexBufferToList(vb, layout);
 	}
 
-	void OpenGLVertexArray::SetIndexBuffer(const Ref<IndexBuffer>& indexBuffer)
+	void OpenGLVertexArray::SetIndexBuffer(const Shared<IndexBuffer>& indexBuffer)
 	{
 #ifdef RY_OPENGL_MAIN_THREADE
 		if (!OpenGLThreadContext::IsActive())
@@ -304,7 +304,7 @@ namespace Rynex {
 
 		if (nullptr == m_IndexBuffer)
 		{
-			Ref<OpenGLIndexBuffer> indexBufferOpengGLOld = std::static_pointer_cast<OpenGLIndexBuffer>(indexBuffer);
+			Shared<OpenGLIndexBuffer> indexBufferOpengGLOld = std::static_pointer_cast<OpenGLIndexBuffer>(indexBuffer);
 			indexBufferOpengGLOld->RemoveParent(this);
 		}
 		m_IndexBuffer = indexBuffer;
@@ -320,7 +320,7 @@ namespace Rynex {
 		m_DepthIAB->Bind();
 		glBindVertexArray(0);
 #else
-		Ref<OpenGLIndexBuffer> indexBufferOpengGL = std::static_pointer_cast<OpenGLIndexBuffer>(indexBuffer);
+		Shared<OpenGLIndexBuffer> indexBufferOpengGL = std::static_pointer_cast<OpenGLIndexBuffer>(indexBuffer);
 		indexBufferOpengGL->AddParent(this);
 		uint32_t indexBufferRenderID = indexBufferOpengGL->GetRenderID();
 		glVertexArrayElementBuffer(m_RendererID, indexBufferRenderID);
@@ -330,13 +330,13 @@ namespace Rynex {
 	}
 
 #if 1
-	const Ref<IndexBuffer>& OpenGLVertexArray::GetIndexBuffer() const
+	const Shared<IndexBuffer>& OpenGLVertexArray::GetIndexBuffer() const
 	{
 		return m_IndexBuffer;
 	}
 #endif
 
-	void OpenGLVertexArray::SetVertexBufferNew(const Ref<VertexBuffer>& vertexBuffer)
+	void OpenGLVertexArray::SetVertexBufferNew(const Shared<VertexBuffer>& vertexBuffer)
 	{
 #ifdef RY_OPENGL_MAIN_THREADE
 		if (!OpenGLThreadContext::IsActive())
@@ -357,12 +357,12 @@ namespace Rynex {
 		for (VertexElements& vElemt : m_VertexElements)
 		{
 			BufferLayout& layout = vElemt.m_UseLayout;
-			Ref<VertexBuffer> vab = vElemt.m_Buffer;
+			Shared<VertexBuffer> vab = vElemt.m_Buffer;
 			
 			RY_CORE_ASSERT(nullptr != vab);
 			if (vertexBuffer == vab)
 			{
-				Ref<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
+				Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
 				if (!SetupVertexBuffersToVAO(bindIndex, layout, vertexBufferOpenGL))
 				{
 					bindIndex++;
@@ -456,8 +456,8 @@ namespace Rynex {
 	{
 		for (const VertexElements& vElemt : m_VertexElements)
 		{
-			Ref<VertexBuffer> vab = vElemt.m_Buffer;
-			Ref<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
+			Shared<VertexBuffer> vab = vElemt.m_Buffer;
+			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
 
 			if (vertexBufferOpenGL.get() == vertexBufferPtr)
 			{
@@ -474,8 +474,8 @@ namespace Rynex {
 #if 0
 		for (const VertexElements& vElemt : m_VertexElements)
 		{
-			Ref<VertexBuffer> vab = vElemt.m_Buffer;
-			Ref<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
+			Shared<VertexBuffer> vab = vElemt.m_Buffer;
+			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
 
 			if (vertexBufferOpenGL.get() == vertexBufferPtr)
 			{
@@ -497,7 +497,7 @@ namespace Rynex {
 
 	void OpenGLVertexArray::OnChildeSpecifcationChange(OpenGLIndexBuffer* indexBufferPtr)
 	{
-		Ref<OpenGLIndexBuffer> indexBufferOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
+		Shared<OpenGLIndexBuffer> indexBufferOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
 
 		if (indexBufferOpenGL.get() == indexBufferPtr)
 		{
@@ -510,7 +510,7 @@ namespace Rynex {
 
 	void OpenGLVertexArray::OnChildeDataChange(OpenGLIndexBuffer* indexBufferPtr)
 	{
-		Ref<OpenGLIndexBuffer> indexBufferOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
+		Shared<OpenGLIndexBuffer> indexBufferOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
 
 		if (indexBufferOpenGL.get() == indexBufferPtr)
 		{
@@ -526,13 +526,13 @@ namespace Rynex {
 		RY_CORE_ASSERT("This funktion in this class shound never be to able get called!");
 	}
 
-	void OpenGLVertexArray::AddVertexBufferToList(const Ref<VertexBuffer>& vb, const BufferLayout& layout)
+	void OpenGLVertexArray::AddVertexBufferToList(const Shared<VertexBuffer>& vb, const BufferLayout& layout)
 	{
 #if RY_OPENGL_VAO_ABSTRACTION_DISABLE
 		m_VertexBuffers.emplace_back(vb);
 #endif
 		VertexElements& vertexElemelts = m_VertexElements.emplace_back<VertexElements>(VertexElements{ layout, vb });
-		Ref<OpenGLVertexBuffer> openGLbuffer = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElemelts.m_Buffer);
+		Shared<OpenGLVertexBuffer> openGLbuffer = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElemelts.m_Buffer);
 		openGLbuffer->AddParent(this);
 		m_RenderResterRiezer = Utils::VertexCount(m_VertexElements, m_IndexBuffer, m_Primitv);
 		
@@ -580,10 +580,10 @@ namespace Rynex {
 		for (VertexElements& vElemt : m_VertexElements)
 		{
 			BufferLayout& layout = vElemt.m_UseLayout;
-			Ref<VertexBuffer> vab = vElemt.m_Buffer;
+			Shared<VertexBuffer> vab = vElemt.m_Buffer;
 
 			RY_CORE_ASSERT(nullptr != vab);
-			Ref<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
+			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
 			
 			if (!SetupVertexBuffersToVAO(bindIndex, layout, vertexBufferOpenGL))
 			{			
@@ -597,7 +597,7 @@ namespace Rynex {
 
 		if(nullptr != m_IndexBuffer)
 		{
-			Ref<OpenGLIndexBuffer> indexBufferOpengGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
+			Shared<OpenGLIndexBuffer> indexBufferOpengGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
 			uint32_t indexBufferRenderID = indexBufferOpengGL->GetRenderID();
 			glVertexArrayElementBuffer(m_RendererID, indexBufferRenderID);
 		}
@@ -769,14 +769,14 @@ namespace Rynex {
 	}
 
 
-	bool OpenGLVertexArray::IsLayouteEqual(const BufferLayout& layout, const Ref<OpenGLVertexBuffer>& vertexBufferOpenGL)
+	bool OpenGLVertexArray::IsLayouteEqual(const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
 	{
 		const BufferLayout& layoutVertexBuffer = vertexBufferOpenGL->GetLayout();
 		bool result = layoutVertexBuffer == layout;
 		return result;
 	}
 
-	bool OpenGLVertexArray::SetupVertexBuffersToVAO(uint32_t bindIndex, const BufferLayout& layout, const Ref<OpenGLVertexBuffer>& vertexBufferOpenGL)
+	bool OpenGLVertexArray::SetupVertexBuffersToVAO(uint32_t bindIndex, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
 	{
 		uint32_t vertexBufferRenderID = vertexBufferOpenGL->GetRenderID();
 
@@ -791,7 +791,7 @@ namespace Rynex {
 		return true;
 	}
 
-	void OpenGLVertexArray::SetupVertexBuffersToLayoutVAO(uint32_t bindIndex, uint32_t& offsetEllment, const BufferLayout& layout, const Ref<OpenGLVertexBuffer>& vertexBufferOpenGL)
+	void OpenGLVertexArray::SetupVertexBuffersToLayoutVAO(uint32_t bindIndex, uint32_t& offsetEllment, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
 	{
 		
 

@@ -152,7 +152,7 @@ namespace Rynex {
 
 		virtual ~Framebuffer() = default;
 
-		static Ref<Framebuffer> Create(const FramebufferSpecification& spec);
+		static Shared<Framebuffer> Create(const FramebufferSpecification& spec);
 
 		virtual void ClearAttachmentNull(uint32_t index) = 0;
 		virtual void ClearAttachment(uint32_t attachmentIndex, int value) = 0;
@@ -163,18 +163,18 @@ namespace Rynex {
 		virtual void ClearDeathAttachment(float value = 1.0f) = 0;
 		virtual const FramebufferSpecification& GetFramebufferSpecification() const = 0;
 
-		virtual bool SetTextureForDepthAttachment(const Ref<Texture>& texture) = 0;
-		virtual bool SetTextureForColorAttachment(const Ref<Texture>& texture, uint32_t attachmentIndex) = 0;
+		virtual bool SetTextureForDepthAttachment(const Shared<Texture>& texture) = 0;
+		virtual bool SetTextureForColorAttachment(const Shared<Texture>& texture, uint32_t attachmentIndex) = 0;
 
 		virtual uint32_t GetColorAttachmentRendererID(uint32_t index = 0) const = 0;
 		virtual uint32_t GetDeathAttachmentRendererID() const = 0;
 
-		virtual Ref<Texture> GetAttachmentTexture(uint32_t index = 0) const = 0;
+		virtual Shared<Texture> GetAttachmentTexture(uint32_t index = 0) const = 0;
 
-		virtual const std::vector<Ref<Texture>>& GetAttachmentsTextures() const = 0;
+		virtual const std::vector<Shared<Texture>>& GetAttachmentsTextures() const = 0;
 		virtual const uint32_t GetAttachmentTexturesSize() const = 0;
 
-		virtual Ref<Texture> GetDepthTexture() const = 0;
+		virtual Shared<Texture> GetDepthTexture() const = 0;
 
 		virtual void Resize2D(uint32_t withe, uint32_t height) = 0;
 		virtual int ReadPixel(uint32_t attachmentsIndex, int x, int y) = 0;

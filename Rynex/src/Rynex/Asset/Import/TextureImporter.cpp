@@ -12,13 +12,13 @@ namespace Rynex{
 	}
 
 
-	Ref<Texture> TextureImporter::ImportTexture(AssetHandle handle, const AssetMetadata& metadata)
+	Shared<Texture> TextureImporter::ImportTexture(AssetHandle handle, const AssetMetadata& metadata)
 	{
 		const FileSystem::Path& filePath = metadata.m_Path;
 		return LoadTexture(filePath);
 	}
 
-	Ref<Texture> TextureImporter::LoadTexture(const FileSystem::Path& path)
+	Shared<Texture> TextureImporter::LoadTexture(const FileSystem::Path& path)
 	{
 		std::filesystem::path extension = path.GetExtensionPath();
 		if(".png" != extension
@@ -109,7 +109,7 @@ namespace Rynex{
 					RY_CORE_ASSERT(false);
 			}
 		}
-		Ref<Texture> texture;
+		Shared<Texture> texture;
 		
 			
 		uint32_t byteSize = width * height * channels;
@@ -147,14 +147,14 @@ namespace Rynex{
 			return false;
 		}
 
-		Ref<Texture> texture = AssetManager::GetAsset<Texture>(handle);
+		Shared<Texture> texture = AssetManager::GetAsset<Texture>(handle);
 		uint32_t bytesSize = width * height * channels;
 		texture->SetData(dataBytePtr, bytesSize);
 		stbi_image_free(dataBytePtr);
 		return true;
 	}
 
-	bool TextureImporter::SaveTexture(const Ref<Texture>& tex, const std::filesystem::path& path)
+	bool TextureImporter::SaveTexture(const Shared<Texture>& tex, const std::filesystem::path& path)
 	{
 		RY_CORE_ASSERT(nullptr != tex, "no valid Texture!");
 		RY_CORE_ASSERT(path.has_parent_path(), "this Path dont Exist!");

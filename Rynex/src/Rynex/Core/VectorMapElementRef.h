@@ -173,7 +173,7 @@ namespace Rynex {
 		MapVectorElementPtr()
 			: m_Vector(nullptr)
 		{
-			m_Vector = CreateRef<std::vector<T>>();
+			m_Vector = CreateShared<std::vector<T>>();
 		}
 
 		MapVectorElementPtr(const MapVectorElementPtr&) = delete;

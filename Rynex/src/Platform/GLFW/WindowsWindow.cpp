@@ -43,9 +43,9 @@ namespace Rynex {
 		Shutdown();
 	}
 
-	Ref<ThreadContext> WindowsWindow::CreateThreadContext()
+	Shared<ThreadContext> WindowsWindow::CreateThreadContext()
 	{
-		Ref<ThreadContext> threadContext = CreateRef<OpenGLThreadContext>();
+		Shared<ThreadContext> threadContext = CreateShared<OpenGLThreadContext>();
 		threadContext->Create(this);
 		return threadContext;
 	}
@@ -100,7 +100,7 @@ namespace Rynex {
 	    glfwWindowHint(GLFW_VISIBLE, visible);
 		m_Window = glfwCreateWindow(width, height, titleChar, nullptr, nullptr);
 
-		m_Context = CreateRef<OpenGLContext>(m_Window);
+		m_Context = CreateShared<OpenGLContext>(m_Window);
 		m_Context->Init();
 
 
@@ -304,7 +304,7 @@ namespace Rynex {
 
     void WindowsWindow::OnUpdate()
 	{
-		Ref<PlatformTimer> timer = PlatformTimer::Create(&m_UpdateScreeTime);
+		Shared<PlatformTimer> timer = PlatformTimer::Create(&m_UpdateScreeTime);
 		glfwPollEvents();
 		OnScreenRefresh();
 	}

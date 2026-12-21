@@ -119,7 +119,7 @@ namespace Rynex {
 			RY_CORE_ASSERT(!s_ActiveInstanceProject, "Project!");
 			if(!s_ActiveInstanceProject)
 			{
-				s_ActiveInstanceProject = CreateRef<Project>();
+				s_ActiveInstanceProject = CreateShared<Project>();
 				
 				RY_CORE_INFO("Project Init! Success");
 			}
@@ -143,29 +143,29 @@ namespace Rynex {
 
 		ProjectConfig& GetConfig() { return m_Config; }
 
-		static Ref<Project> GetActive() { return s_ActiveInstanceProject; }
+		static Shared<Project> GetActive() { return s_ActiveInstanceProject; }
 
-		Ref<AssetManagerBase> GetAssetManger() { return m_AssetManger; }
+		Shared<AssetManagerBase> GetAssetManger() { return m_AssetManger; }
 
-		Ref<RuntimeAssetManager> GetRuntimeAssetManger() const { return std::static_pointer_cast<RuntimeAssetManager>(m_AssetManger); }
-		Ref<EditorAssetManagerThread> GetEditorAssetManger() const { return  std::static_pointer_cast<EditorAssetManagerThread>(m_AssetManger); }
+		Shared<RuntimeAssetManager> GetRuntimeAssetManger() const { return std::static_pointer_cast<RuntimeAssetManager>(m_AssetManger); }
+		Shared<EditorAssetManagerThread> GetEditorAssetManger() const { return  std::static_pointer_cast<EditorAssetManagerThread>(m_AssetManger); }
 
-		static Ref<Project> New();
-		static Ref<Project> CreatNewProject();
-		static Ref<Project> CreatNewProject(const std::filesystem::path& projectPath, const std::string& name);
-		static Ref<Project> Load(const std::filesystem::path& path);
+		static Shared<Project> New();
+		static Shared<Project> CreatNewProject();
+		static Shared<Project> CreatNewProject(const std::filesystem::path& projectPath, const std::string& name);
+		static Shared<Project> Load(const std::filesystem::path& path);
 		static bool SaveActive(const std::filesystem::path& path);
 
-		bool operator!=(const Ref<Project>& project) const
+		bool operator!=(const Shared<Project>& project) const
         {
 			return project->m_Config != m_Config;
 		}
 	private:
 		ProjectConfig m_Config;
 
-		Ref<AssetManagerBase> m_AssetManger;
+		Shared<AssetManagerBase> m_AssetManger;
 		
-		inline static Ref<Project> s_ActiveInstanceProject;
+		inline static Shared<Project> s_ActiveInstanceProject;
 	};
 
 

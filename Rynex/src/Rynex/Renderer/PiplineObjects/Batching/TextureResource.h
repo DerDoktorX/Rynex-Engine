@@ -23,7 +23,7 @@ namespace Rynex {
 	{
 		Range bindingRange;
 		Range arrayRange;
-		std::vector<Ref<Texture>> textureVec;
+		std::vector<Shared<Texture>> textureVec;
 
 		TextureTypeSetup() = default;
 		TextureTypeSetup(int firstBindSlot, int bindSlotCount = 1, int firstArrayIndex = 0, int arrayCount = 1)
@@ -105,7 +105,7 @@ namespace Rynex {
 				&& (this->arrayRange <= right.arrayRange || this->arrayRange >= right.arrayRange);
 		}
 
-		int AddTextureToType(const Ref<Texture>& texture)
+		int AddTextureToType(const Shared<Texture>& texture)
 		{
 			int index = textureVec.size();
 			int typeTextureCount = GetMaxTextureCount();
@@ -126,11 +126,11 @@ namespace Rynex {
 		
 		// Add Textures list to the all Texture types it is expeted that all texture types have the same size
 		// return the index count from start of all textureTypes it schoud be the same other wise we return -1 and befor that we have a error break
-		virtual int AddTexture(const std::vector<Ref<Texture>>& textureVec) = 0;
+		virtual int AddTexture(const std::vector<Shared<Texture>>& textureVec) = 0;
 
 		// Add Textures list to the all Texture types it is expeted that all texture types have the same size
 		// return the index count from start of all textureTypes it schoud be the same other wise we return -1 and befor that we have a error break
-		virtual int AddTexture(const std::initializer_list<Ref<Texture>>& texturelist) = 0;
+		virtual int AddTexture(const std::initializer_list<Shared<Texture>>& texturelist) = 0;
 
 		// rerturn how many texture other alle textureType we curently have
 		virtual uint32_t GetTextureCount() const = 0;
@@ -152,7 +152,7 @@ namespace Rynex {
 
 		// Add a Texture to the textureType set if we store more then one katigury this is importent
 		// return the index count from start of type we push this
-		virtual int AddTexture(const Ref<Texture>& texture, int textureTypeIndex = 0) = 0;
+		virtual int AddTexture(const Shared<Texture>& texture, int textureTypeIndex = 0) = 0;
 
 		// rerturn how many texture other textureType we curently have
 		virtual uint32_t GetTextureCountFromType(int textureTypeIndex = 0) const = 0;

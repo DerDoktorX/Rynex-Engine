@@ -38,32 +38,32 @@ namespace Rynex {
 		{
 			CamerRenderPackages& viewPassPackege = viewPass.m_CameraPackege;
 			CamerRenderPackages::CamerPackage& camerPackage = viewPassPackege.GetCamerPackage();
-			const Ref<UniformBuffer>& camerBuffer = camerPackage.GetBuffer();
+			const Shared<UniformBuffer>& camerBuffer = camerPackage.GetBuffer();
 			m_LightBuffer = camerBuffer;
 
 			RenderTarget& target = viewPassPackege.GetRenderTarget();
-			const Ref<Framebuffer>& fb = target.GetFramebuffer();
-			const Ref<Texture>& shadow = fb->GetDepthTexture();
+			const Shared<Framebuffer>& fb = target.GetFramebuffer();
+			const Shared<Texture>& shadow = fb->GetDepthTexture();
 			m_ShadowTex = shadow;
 		}
 	}
 
-	void SingleMeshPiplineRenderShade::SubmitRenderTargetResourceReadImg(const Ref<Texture>& texture)
+	void SingleMeshPiplineRenderShade::SubmitRenderTargetResourceReadImg(const Shared<Texture>& texture)
 	{
 		m_ShadowTex = texture;
 	}
 
-	void SingleMeshPiplineRenderShade::SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>& buffer)
+	void SingleMeshPiplineRenderShade::SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>& buffer)
 	{
 		m_LightBuffer = buffer;
 	}
 
-	void SingleMeshPiplineRenderShade::SetCameraUniformBuffer(Ref<UniformBuffer> cameraBuffer)
+	void SingleMeshPiplineRenderShade::SetCameraUniformBuffer(Shared<UniformBuffer> cameraBuffer)
 	{
 		m_CameraBuffer = cameraBuffer;
 	}
 
-	void SingleMeshPiplineRenderShade::SetDisplayUniformBuffer(Ref<UniformBuffer> displayBuffer)
+	void SingleMeshPiplineRenderShade::SetDisplayUniformBuffer(Shared<UniformBuffer> displayBuffer)
 	{
 		
 	}
@@ -78,7 +78,7 @@ namespace Rynex {
 		m_DrawsAfterLastUpdate = 0u;
 	}
 
-	PiplineResultState SingleMeshPiplineRenderShade::SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, int entityID)
+	PiplineResultState SingleMeshPiplineRenderShade::SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, int entityID)
 	{
 		int result = CheckSubmitMeshObject(shader, singleMesh);
 		if (State_MaxEntityRender <= m_InstanceCount)
@@ -102,13 +102,13 @@ namespace Rynex {
 		return static_cast<PiplineResultState>(result);
 	}
 
-	int SingleMeshPiplineRenderShade::CheckSubmitMeshObject(const Ref<Shader>& shader, const SingleMeshObject& singleMesh)
+	int SingleMeshPiplineRenderShade::CheckSubmitMeshObject(const Shared<Shader>& shader, const SingleMeshObject& singleMesh)
 	{
 		int result = Result_None;
 
 		CheckObject(m_Shader, shader, result, Result_NotAllowedShader, Result_NoShaderSpaceLeft);
 		CheckObject(m_SingleMeshObject.m_MeshSingle, singleMesh.m_MeshSingle, result, Result_NotAllowedRenderShape, Result_NoRenderShapeSpaceLeft );
-		const Ref<Material>& materiel = singleMesh.m_Material;
+		const Shared<Material>& materiel = singleMesh.m_Material;
 		CheckObject(m_SingleMeshObject.m_Material, materiel, result,  Result_NotAllowedShadeDefinition, Result_NoShadeDefinitionSpaceLeft);
 		
 		if(nullptr != materiel)
@@ -117,17 +117,17 @@ namespace Rynex {
 		return result;
 	}
 
-	void SingleMeshPiplineRenderShade::SubmitResources(const Ref<Shader>& shader, const SingleMeshObject& singleMesh)
+	void SingleMeshPiplineRenderShade::SubmitResources(const Shared<Shader>& shader, const SingleMeshObject& singleMesh)
 	{
 		m_Shader = shader;
 		m_SingleMeshObject = singleMesh;
-		const Ref<Material>& materiel = m_SingleMeshObject.m_Material;
+		const Shared<Material>& materiel = m_SingleMeshObject.m_Material;
 
 		m_AlbedoTex = materiel->GetAlbedoTextures();
 		m_RenderMode = materiel->GetShadeRenderMode();
 		m_MaterielBuffer = materiel->GetMaterielUniformBuffer();
 
-		Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+		Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 		CheckVAOFromMeshSingleShade(m_VertexArray, meshSingle);
 
 	}
@@ -211,7 +211,7 @@ namespace Rynex {
 
 	void SingleMeshPiplineRenderShade::DrawNow(int flags)
 	{
-		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 
 		
 		if (nullptr == m_Shader 
@@ -292,14 +292,14 @@ namespace Rynex {
 
 	uint64_t SingleMeshPiplineRenderShade::GetVertexBufferNumber() const
 	{
-		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 		uint64_t number = 0ull;
 		uint32_t i = 0;
 
 	    // TODO: Change if the VertexBufferSlotArray are final implemted.
-	    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-	    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-	    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+	    const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+	    const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+	    const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 		{
 			uint64_t numberVAB = reinterpret_cast<uint64_t>(vertexAttributeBufferPosition.get());
 			number |= numberVAB << (i * Hash_BindingPointMultiplyNumberBitMove);
@@ -321,8 +321,8 @@ namespace Rynex {
 
 	uint64_t SingleMeshPiplineRenderShade::GetIndexBufferNumber() const
 	{
-		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-		const Ref<IndexBuffer>& iab = meshSingle->GetShadeIndexBuffer();
+		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+		const Shared<IndexBuffer>& iab = meshSingle->GetShadeIndexBuffer();
 		uint64_t number = reinterpret_cast<uint64_t>(iab.get());
 		return number;
 	}
@@ -390,12 +390,12 @@ namespace Rynex {
 
 	
 
-	void SingleMeshPiplineRenderDepth::SetCameraUniformBuffer(Ref<UniformBuffer> ligthBuffer)
+	void SingleMeshPiplineRenderDepth::SetCameraUniformBuffer(Shared<UniformBuffer> ligthBuffer)
 	{
 		m_LightBuffer = ligthBuffer;
 	}
 
-	void SingleMeshPiplineRenderDepth::SetDisplayUniformBuffer(Ref<UniformBuffer> displayBuffer)
+	void SingleMeshPiplineRenderDepth::SetDisplayUniformBuffer(Shared<UniformBuffer> displayBuffer)
 	{
 
 	}
@@ -410,7 +410,7 @@ namespace Rynex {
 		m_DrawsAfterLastUpdate = 0u;
 	}
 
-	PiplineResultState SingleMeshPiplineRenderDepth::SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Ref<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, int entityID)
+	PiplineResultState SingleMeshPiplineRenderDepth::SubmitEntityMeshObject(const SingleMeshObject& singleMesh, const Shared<Shader>& shader, const glm::mat4& model, uint32_t& storeIndex, int entityID)
 	{
 		int result = CheckSubmitMeshObject(shader, singleMesh);
 		if (State_MaxEntityRender <= m_InstanceCount)
@@ -436,7 +436,7 @@ namespace Rynex {
 
 	
 
-	int SingleMeshPiplineRenderDepth::CheckSubmitMeshObject(const Ref<Shader>& shader, const SingleMeshObject& singleMesh)
+	int SingleMeshPiplineRenderDepth::CheckSubmitMeshObject(const Shared<Shader>& shader, const SingleMeshObject& singleMesh)
 	{
 		int result = Result_None;
 
@@ -446,15 +446,15 @@ namespace Rynex {
 		return result;
 	}
 
-	void SingleMeshPiplineRenderDepth::SubmitResources(const Ref<Shader>& shader, const SingleMeshObject& singleMesh)
+	void SingleMeshPiplineRenderDepth::SubmitResources(const Shared<Shader>& shader, const SingleMeshObject& singleMesh)
 	{
 		m_Shader = shader;
 		m_SingleMeshObject = singleMesh;
-		const Ref<Material>& materiel = m_SingleMeshObject.m_Material;
+		const Shared<Material>& materiel = m_SingleMeshObject.m_Material;
 
 		m_RenderMode = materiel->GetDepthRenderMode();
 
-		Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+		Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 		CheckVAOFromMeshSingleDepth(m_VertexArray, meshSingle);
 
 	}
@@ -528,7 +528,7 @@ namespace Rynex {
 
 	void SingleMeshPiplineRenderDepth::DrawNow(const int flags)
 	{
-		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 
 		if (nullptr == m_Shader
 			|| nullptr == m_VertexArray
@@ -597,10 +597,10 @@ namespace Rynex {
 
 	uint64_t SingleMeshPiplineRenderDepth::GetVertexBufferNumber() const
 	{
-		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-	    const Ref<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
-	    const Ref<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
-	    const Ref<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
+		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+	    const Shared<VertexBuffer>& vertexAttributeBufferPosition = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributePosition);
+	    const Shared<VertexBuffer>& vertexAttributeBufferTextureCoord = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeTextureCoord);
+	    const Shared<VertexBuffer>& vertexAttributeBufferNormale = meshSingle->GetVertexAttributeBuffer(MeshSource::VertexBufferAttributeNormale);
 		uint64_t number = 0ull;
 		uint64_t i = 0u;
 		
@@ -626,8 +626,8 @@ namespace Rynex {
 
 	uint64_t SingleMeshPiplineRenderDepth::GetIndexBufferNumber() const
 	{
-		const Ref<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
-		const Ref<IndexBuffer>& iab = meshSingle->GetDepthIndexBuffer();
+		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
+		const Shared<IndexBuffer>& iab = meshSingle->GetDepthIndexBuffer();
 		const uint64_t number = reinterpret_cast<uint64_t>(iab.get());
 		return number;
 	}

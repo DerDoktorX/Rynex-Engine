@@ -12,14 +12,14 @@ namespace Rynex {
 		~Font();
 
 		const MSDFData* GetMSDFData() const { return m_Data; }
-		Ref<Texture> GetAtlasTexture() { return m_AtlasTexture; }
+		Shared<Texture> GetAtlasTexture() { return m_AtlasTexture; }
 		static void ResetDefault();
-		static Ref<Font> GetDefault();
+		static Shared<Font> GetDefault();
 
 	private:
 		MSDFData* m_Data;
-		Ref<Texture> m_AtlasTexture;
-		inline static Ref<Font> m_Default;
+		Shared<Texture> m_AtlasTexture;
+		inline static Shared<Font> m_Default;
 	};
 
 }

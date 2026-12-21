@@ -8,44 +8,44 @@
 
 
 namespace Rynex {
-	static Ref<Texture> s_DefaultTexture = nullptr;
-	static Ref<Texture> s_WhiteTexture = nullptr;
+	static Shared<Texture> s_DefaultTexture = nullptr;
+	static Shared<Texture> s_WhiteTexture = nullptr;
 
 
-	Ref<Texture> Texture::Create(TextureSpecification spec, void* data, uint32_t size)
+	Shared<Texture> Texture::Create(TextureSpecification spec, void* data, uint32_t size)
 	{
 		switch (Renderer::GetAPI())
 		{
 			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Currently not supported"); return nullptr;
-			case RendererAPI::API::OpenGL:	return CreateRef<OpenGLTextureStorageModern>(spec, data, size);;
+			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLTextureStorageModern>(spec, data, size);;
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<Texture> Texture::CreateAsync(TextureSpecification spec, std::vector<unsigned char>&& data)
+	Shared<Texture> Texture::CreateAsync(TextureSpecification spec, std::vector<unsigned char>&& data)
 	{
 		switch (Renderer::GetAPI())
 		{
 			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Currently not supported"); return nullptr;
-			case RendererAPI::API::OpenGL:	return CreateRef<OpenGLTextureStorageModern>(spec, std::move(data));;
+			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLTextureStorageModern>(spec, std::move(data));;
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<Texture> Texture::Create(TextureSpecification spec)
+	Shared<Texture> Texture::Create(TextureSpecification spec)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Currently not supported"); return nullptr;
-		case RendererAPI::API::OpenGL:	return CreateRef<OpenGLTextureStorageModern>(spec);
+		case RendererAPI::API::OpenGL:	return CreateShared<OpenGLTextureStorageModern>(spec);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
 
-	Ref<Texture> Texture::Default()
+	Shared<Texture> Texture::Default()
 	{
 
 		
@@ -70,7 +70,7 @@ namespace Rynex {
 		return s_DefaultTexture;
 	}
 
-	Ref<Texture> Texture::White()
+	Shared<Texture> Texture::White()
 	{
 
 
@@ -113,12 +113,12 @@ namespace Rynex {
 	}
 
 
-	Ref<LinkedTextureArray> LinkedTextureArray::Create(TextureSpecification spec)
+	Shared<LinkedTextureArray> LinkedTextureArray::Create(TextureSpecification spec)
 	{
 		switch (Renderer::GetAPI())
 		{
 		case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Curently not supportet"); return nullptr;
-		case RendererAPI::API::OpenGL:	return CreateRef<OpenGLLinkedTextureArray>(spec);
+		case RendererAPI::API::OpenGL:	return CreateShared<OpenGLLinkedTextureArray>(spec);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;

@@ -40,14 +40,14 @@ namespace Rynex {
     {
 
 
-        static Ref<VertexBuffer> VertexOf_Position(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(0); }
-        static Ref<VertexBuffer> VertexOf_TextureCoord(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(1); }
-        static Ref<VertexBuffer> VertexOf_Normale(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(2); }
-        static Ref<IndexBuffer> ShadeIndexOf(MeshSingle& mesh) { return mesh.GetShadeIndexBuffer(); }
-        static Ref<IndexBuffer> DepthIndexOf(MeshSingle& mesh) { return mesh.GetDepthIndexBuffer(); }
+        static Shared<VertexBuffer> VertexOf_Position(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(0); }
+        static Shared<VertexBuffer> VertexOf_TextureCoord(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(1); }
+        static Shared<VertexBuffer> VertexOf_Normale(MeshSingle& mesh) { return mesh.GetVertexAttributeBuffer(2); }
+        static Shared<IndexBuffer> ShadeIndexOf(MeshSingle& mesh) { return mesh.GetShadeIndexBuffer(); }
+        static Shared<IndexBuffer> DepthIndexOf(MeshSingle& mesh) { return mesh.GetDepthIndexBuffer(); }
 
-        static constexpr std::array<AccessFunction<Ref<VertexBuffer>, MeshSingle>, 3u> s_VertexBuffers{ &(MeshSingleAccess::VertexOf_Position), &(MeshSingleAccess::VertexOf_TextureCoord), &(MeshSingleAccess::VertexOf_Normale) };
-        static constexpr std::array<AccessFunction<Ref<IndexBuffer>, MeshSingle>, 2u> s_IndexBuffers{ &(MeshSingleAccess::ShadeIndexOf), &(MeshSingleAccess::DepthIndexOf) };
+        static constexpr std::array<AccessFunction<Shared<VertexBuffer>, MeshSingle>, 3u> s_VertexBuffers{ &(MeshSingleAccess::VertexOf_Position), &(MeshSingleAccess::VertexOf_TextureCoord), &(MeshSingleAccess::VertexOf_Normale) };
+        static constexpr std::array<AccessFunction<Shared<IndexBuffer>, MeshSingle>, 2u> s_IndexBuffers{ &(MeshSingleAccess::ShadeIndexOf), &(MeshSingleAccess::DepthIndexOf) };
     };
 
     struct MaterialAccess
@@ -55,17 +55,17 @@ namespace Rynex {
         template<typename Result, size_t Count>
         using Table = AccessTable<Result, Material, Count>;
 
-        static Ref<UniformBuffer> UniformBufferOf(Material& material) { return material.GetMaterielUniformBuffer(); }
-        static Ref<Texture> AlbedoIndexOf(Material& material) { return material.GetAlbedoTextures(); }
-        static Ref<Texture> SpecularIndexOf(Material& material) { return material.GetSpecularTextures(); }
-        static Ref<Texture> HeightIndexOf(Material& material) { return material.GetSpecularTextures(); }
+        static Shared<UniformBuffer> UniformBufferOf(Material& material) { return material.GetMaterielUniformBuffer(); }
+        static Shared<Texture> AlbedoIndexOf(Material& material) { return material.GetAlbedoTextures(); }
+        static Shared<Texture> SpecularIndexOf(Material& material) { return material.GetSpecularTextures(); }
+        static Shared<Texture> HeightIndexOf(Material& material) { return material.GetSpecularTextures(); }
 
         static int ShadeRenderModeOf(Material& material) { return material.GetShadeRenderMode(); }
         static int DeathRenderModeOf(Material& material) { return material.GetDepthRenderMode(); }
 
 
-        static constexpr std::array<AccessFunction<Ref<UniformBuffer>, Material>, 1u> s_UniformBuffer = { &(MaterialAccess::UniformBufferOf) };
-        static constexpr std::array<AccessFunction<Ref<Texture>, Material>, 3u> s_Texture = { &(MaterialAccess::AlbedoIndexOf), &(MaterialAccess::SpecularIndexOf), &(MaterialAccess::HeightIndexOf) };
+        static constexpr std::array<AccessFunction<Shared<UniformBuffer>, Material>, 1u> s_UniformBuffer = { &(MaterialAccess::UniformBufferOf) };
+        static constexpr std::array<AccessFunction<Shared<Texture>, Material>, 3u> s_Texture = { &(MaterialAccess::AlbedoIndexOf), &(MaterialAccess::SpecularIndexOf), &(MaterialAccess::HeightIndexOf) };
         static constexpr std::array<AccessFunction<int, Material>, 2u> s_RenderMode = { &(MaterialAccess::ShadeRenderModeOf), &(MaterialAccess::DeathRenderModeOf) };
     };
 

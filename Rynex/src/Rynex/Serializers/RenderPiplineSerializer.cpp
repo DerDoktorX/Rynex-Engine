@@ -9,7 +9,7 @@
 
 namespace Rynex {
 
-	RenderPiplineSerializer::RenderPiplineSerializer(const Ref<RenderPipline>& renderPipline)
+	RenderPiplineSerializer::RenderPiplineSerializer(const Shared<RenderPipline>& renderPipline)
 	{
 	}
 

@@ -11,8 +11,8 @@ namespace Rynex {
 		virtual void WaitForLoding() = 0;
 
 
-		virtual void AddRefObject(const Ref<N>& addObject) = 0;
-		virtual void ChangeRefObject(const Ref<N>& from, const Ref<N>& to) = 0;
+		virtual void AddRefObject(const Shared<N>& addObject) = 0;
+		virtual void ChangeRefObject(const Shared<N>& from, const Shared<N>& to) = 0;
 
 	};
 
@@ -20,11 +20,11 @@ namespace Rynex {
 	class LodePromisType : public LodePromis<N>
 	{
 	public:
-		using _Func = std::function<void(Ref<T>, Ref<N>, Args...)>;
+		using _Func = std::function<void(Shared<T>, Shared<N>, Args...)>;
 	// --- public member funktion ---------------------------------------------------------------------------------------------
 
 		template<typename ...Vars>
-		LodePromisType(const Ref<N>& object, const _Func& func, Vars&& ... funcArgs)
+		LodePromisType(const Shared<N>& object, const _Func& func, Vars&& ... funcArgs)
 			: m_ObjectVec({
 					object
 				})
@@ -76,13 +76,13 @@ namespace Rynex {
 			m_FuncArgs = std::tuple<Args ...>(std::forward<Vars>(funcArgs)...);
 		}
 
-		virtual void ChangeRefObject(const Ref<N>& from, const Ref<N>& to)
+		virtual void ChangeRefObject(const Shared<N>& from, const Shared<N>& to)
 		{
 			std::lock_guard<std::mutex> lock(m_Mutex);
 
 			for (Weak<N>& weakObject : m_ObjectVec)
 			{
-				if (Ref<N> refObject = weakObject.lock())
+				if (Shared<N> refObject = weakObject.lock())
 				{
 					if (from == refObject)
 					{
@@ -94,13 +94,13 @@ namespace Rynex {
 
 		}
 
-		void ChangeRefObject(const Ref<N>& from, const Ref<N>& to, const _Func& funcTo)
+		void ChangeRefObject(const Shared<N>& from, const Shared<N>& to, const _Func& funcTo)
 		{
 			std::lock_guard<std::mutex> lock(m_Mutex);
 			
 			for (Weak<N>& weakObject : m_ObjectVec)
 			{
-				if (Ref<N> refObject = weakObject.lock())
+				if (Shared<N> refObject = weakObject.lock())
 				{
 					if (from == refObject)
 					{
@@ -113,13 +113,13 @@ namespace Rynex {
 			RY_CORE_ASSERT("didient Found");
 		}
 
-		virtual void AddRefObject(const Ref<N>& addObject)
+		virtual void AddRefObject(const Shared<N>& addObject)
 		{
 			std::lock_guard<std::mutex> lock(m_Mutex);
 
 			for (Weak<N>& weakObject : m_ObjectVec)
 			{
-				if (Ref<N> refObject = weakObject.lock())
+				if (Shared<N> refObject = weakObject.lock())
 				{
 					if (addObject == refObject)
 						return;
@@ -128,13 +128,13 @@ namespace Rynex {
 			m_ObjectVec.emplace_back(addObject);
 		}
 
-		void AddRefObject(const Ref<N>& addObject, const _Func& addFunc)
+		void AddRefObject(const Shared<N>& addObject, const _Func& addFunc)
 		{
 			std::lock_guard<std::mutex> lock(m_Mutex);
 
 			for (Weak<N>& weakObject : m_ObjectVec)
 			{
-				if (Ref<N> refObject = weakObject.lock())
+				if (Shared<N> refObject = weakObject.lock())
 				{
 					if (addObject == refObject)
 						return;
@@ -150,7 +150,7 @@ namespace Rynex {
 			uint32_t index = 0;
 			for (Weak<N>& weakObject : m_ObjectVec)
 			{
-				if (Ref<N> refObject = weakObject.lock())
+				if (Shared<N> refObject = weakObject.lock())
 				{
 					const N* ptrObject = refObject.get();
 
@@ -168,7 +168,7 @@ namespace Rynex {
 			}
 		}
 
-		void OnLodingFinisht(Ref<T> asset) 
+		void OnLodingFinisht(Shared<T> asset)
 		{
 			Transfering(asset);
 			m_CV.notify_one();
@@ -183,13 +183,13 @@ namespace Rynex {
 			RY_CORE_TRACE("Starte Exexute again after now Loding is Finish");
 		}
 	private:
-		void Transfering(Ref<T> asset)
+		void Transfering(Shared<T> asset)
 		{
 			// Difernz ?
 			std::lock_guard<std::mutex> lock(m_Mutex);
 			for (Weak<N>& weakObject : m_ObjectVec)
 			{
-				if (Ref<N> refObject = weakObject.lock())
+				if (Shared<N> refObject = weakObject.lock())
 				{
 					RY_CORE_INFO("Promis Object Still in Place");
 
@@ -205,7 +205,7 @@ namespace Rynex {
 			return m_TransferComplet;
 		}
 
-		void Execute(Ref<N> object, Ref<T> asset)
+		void Execute(Shared<N> object, Shared<T> asset)
 		{
 			std::apply([object, asset, func = m_StaticFunc](auto&&... args)
 				{

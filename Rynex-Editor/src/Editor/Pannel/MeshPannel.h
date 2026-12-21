@@ -13,8 +13,8 @@ namespace Rynex {
 		void OnAttache(EditorLayer* editorLayer);
 		void OnDetache();
 
-		void SetMeshContent(Ref<MeshStatic> meshStatic) { m_MeshObject = meshStatic; }
-		void SetMeshContent(Ref<MeshDynamic> meshDynamic);
+		void SetMeshContent(Shared<MeshStatic> meshStatic) { m_MeshObject = meshStatic; }
+		void SetMeshContent(Shared<MeshDynamic> meshDynamic);
 
 	
 		void OpenWindow();
@@ -24,20 +24,20 @@ namespace Rynex {
 
 		void SaveMesh();
 	private:
-		void OnImGuiScenHirachy(Ref<MeshSource> meshSource);
+		void OnImGuiScenHirachy(Shared<MeshSource> meshSource);
 		void OnImGuiNode(MeshSource::EntityNodes& nodes, uint32_t id);
 		bool IsNodeSelected(const MeshSource::EntityNodes& node) const;
-		static bool CheckMeshes(const Ref<MeshSingle>& meshSingle, const std::vector<uint32_t>& meshLocalIndexVec);
+		static bool CheckMeshes(const Shared<MeshSingle>& meshSingle, const std::vector<uint32_t>& meshLocalIndexVec);
 
 	private:
 		EditorLayer* m_EditorLayer = nullptr;
-		Ref<MeshStatic> m_MeshObject;
+		Shared<MeshStatic> m_MeshObject;
 		bool m_WindowOpen;
 		MeshSource::EntityNodes m_HirachyNode;
 
 		MeshSource::EntityNodes m_SelectionNode;
-		Ref<MeshSingle> m_MeshSingleSelcted;
-		Ref<Material> m_MatierleSelcted;
+		Shared<MeshSingle> m_MeshSingleSelcted;
+		Shared<Material> m_MatierleSelcted;
 	};
 
 }

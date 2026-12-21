@@ -25,7 +25,7 @@ protected:
 
 
 // protected member variable ----------------------------------------------------------------------------------------------
-    Rynex::Ref<Rynex::CachedBufferRegister> m_Cache;
+    Rynex::Shared<Rynex::CachedBufferRegister> m_Cache;
 
 };
 

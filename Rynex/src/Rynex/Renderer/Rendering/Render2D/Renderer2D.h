@@ -25,17 +25,17 @@ namespace Rynex {
 		static uint32_t SubmitPass(const ViewPassData& viewPass);
 
 		static void SubmitSpriteSingle(const glm::mat4& transform, SpriteRendererComponent& src, int entityID);
-		static void SubmitQuadSingle(const glm::mat4& transform, const Ref<Texture>& texture, int entityID);
+		static void SubmitQuadSingle(const glm::mat4& transform, const Shared<Texture>& texture, int entityID);
 
 		
 		static void SubmitSprite(const glm::mat4& transform, SpriteRendererComponent& src, int entityID);
 		static void SubmitQuad(const glm::mat4& transform, const glm::vec4& color, int entityID);
-		static void SubmitQuad(const glm::mat4& transform, const Ref<Texture>& texture, int entityID);
+		static void SubmitQuad(const glm::mat4& transform, const Shared<Texture>& texture, int entityID);
 
-		static void SubmitString(const std::string& string, Ref<Font> font, const glm::mat4& transform, const TextParams& textParams, int entityID);
+		static void SubmitString(const std::string& string, Shared<Font> font, const glm::mat4& transform, const TextParams& textParams, int entityID);
 		static void SubmitStringCom(const glm::mat4& transform, TextComponent& textC, int entityID);
 
-		static void SubmitStringSingle(const std::string& string, Ref<Font> font, const glm::mat4& transform, const TextParams& textParams, int entityID);
+		static void SubmitStringSingle(const std::string& string, Shared<Font> font, const glm::mat4& transform, const TextParams& textParams, int entityID);
 		static void SubmitStringComSingle(const glm::mat4& transform, TextComponent& textC, int entityID);
 
 
@@ -46,9 +46,9 @@ namespace Rynex {
 		static void SubmitIcon(const glm::mat4& transform, int index = 0, int entityID = -2);
 
 
-		static void SubmitRenderDrawListQuad(RenderTarget& target, const Ref<UniformBuffer>& cameraBuffer, const Ref<UniformBuffer>& displayBuffer);
-		static void SubmitRenderDrawListText(RenderTarget& target, const Ref<UniformBuffer>& cameraBuffer, const Ref<UniformBuffer>& displayBuffer);
-		static void SubmitRenderDrawListIcon(RenderTarget& target, const Ref<UniformBuffer>& cameraBuffer, const Ref<UniformBuffer>& displayBuffer);
+		static void SubmitRenderDrawListQuad(RenderTarget& target, const Shared<UniformBuffer>& cameraBuffer, const Shared<UniformBuffer>& displayBuffer);
+		static void SubmitRenderDrawListText(RenderTarget& target, const Shared<UniformBuffer>& cameraBuffer, const Shared<UniformBuffer>& displayBuffer);
+		static void SubmitRenderDrawListIcon(RenderTarget& target, const Shared<UniformBuffer>& cameraBuffer, const Shared<UniformBuffer>& displayBuffer);
 
 		static void SubmitRenderDrawList();
 

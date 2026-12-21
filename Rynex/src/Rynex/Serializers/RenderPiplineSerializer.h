@@ -6,13 +6,13 @@ namespace Rynex {
 	class RenderPiplineSerializer
 	{
 	public:
-		RenderPiplineSerializer(const Ref<RenderPipline>& renderPipline);
+		RenderPiplineSerializer(const Shared<RenderPipline>& renderPipline);
 
 		bool Serlize(const std::filesystem::path& path);
 		bool Deserlize(const std::filesystem::path& path);
 
 	private:
-		Ref<RenderPipline> m_RenderPipline;
+		Shared<RenderPipline> m_RenderPipline;
 
 	};
 

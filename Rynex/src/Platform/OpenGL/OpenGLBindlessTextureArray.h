@@ -10,7 +10,7 @@ namespace Rynex {
 	public:
 		OpenGLBindlessTextureArray();
         OpenGLBindlessTextureArray(uint32_t initCount);
-        explicit OpenGLBindlessTextureArray(std::vector<Ref<Texture>>&& tex);
+        explicit OpenGLBindlessTextureArray(std::vector<Shared<Texture>>&& tex);
 		
 		
 		~OpenGLBindlessTextureArray();
@@ -23,23 +23,23 @@ namespace Rynex {
 		virtual void ActivateTextures() override;
 		virtual void DeactivateTextures() override;
 
-		virtual int AddTextures(const Ref<Texture>& texture) override;
-		virtual int SubmitTextures(const Ref<Texture>& texture) override;
+		virtual int AddTextures(const Shared<Texture>& texture) override;
+		virtual int SubmitTextures(const Shared<Texture>& texture) override;
 		virtual void FlushTextures() override;
 
 		virtual void ClearTextures() override;
 
-		virtual void EraseTexture(const Ref<Texture>& texture) override;
-		virtual void SwapTexture(const Ref<Texture>& fromtexture, const Ref<Texture>& toTexture) override;
+		virtual void EraseTexture(const Shared<Texture>& texture) override;
+		virtual void SwapTexture(const Shared<Texture>& fromtexture, const Shared<Texture>& toTexture) override;
 		virtual const MapVectorRef<Texture>& GetTextures() const override { return m_TexturesMap; }
 
 
 		virtual uint32_t GetTexturesCount() const override { return m_Count; }
 
-		virtual int GetStoredTextureIndex(const Ref<Texture>& texture)const override;
-		virtual bool HasTextureStored(const Ref<Texture>& texture) const override;
-		virtual bool HasTextureStoredOn(const Ref<Texture>& texture, int slot) const override;
-		virtual const Ref<Texture>& GetTexture(int slot)const override;
+		virtual int GetStoredTextureIndex(const Shared<Texture>& texture)const override;
+		virtual bool HasTextureStored(const Shared<Texture>& texture) const override;
+		virtual bool HasTextureStoredOn(const Shared<Texture>& texture, int slot) const override;
+		virtual const Shared<Texture>& GetTexture(int slot)const override;
 
 
 		virtual void SetData(const void* data, uint32_t byteSize) override { RY_CORE_ASSERT(false, "Storage Buffer Not Implemted OpenGLBindlesTextureArray"); }
@@ -60,11 +60,11 @@ namespace Rynex {
 		void DestroyID();
 
 		void InvalideData();
-		int64_t GetKey(const Ref<Texture>& texture)const;
+		int64_t GetKey(const Shared<Texture>& texture)const;
 		int64_t GetKey(OpenGLTextureStorageModern* texture) const;
 
-		int AddTextureVectorData(const Ref<Texture>& texture);
-		int SubmiteTextureVectorData(const Ref<Texture>& texture);
+		int AddTextureVectorData(const Shared<Texture>& texture);
+		int SubmiteTextureVectorData(const Shared<Texture>& texture);
 
 		void AktivateBindlesTextures();
 		void AktivateBindlesTexturesSafe();

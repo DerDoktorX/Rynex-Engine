@@ -34,7 +34,7 @@ int main(int argc, char** argv)
 namespace RynexTestEditor {
 #pragma region TestRenderPipline
 
-    static void CreateStaticMeshEntity(const std::string& name,  Rynex::Ref<Rynex::Scene> scene, const glm::mat4& matrix,  Rynex::Ref<Rynex::MeshStatic> meshStatic)
+    static void CreateStaticMeshEntity(const std::string& name,  Rynex::Shared<Rynex::Scene> scene, const glm::mat4& matrix,  Rynex::Shared<Rynex::MeshStatic> meshStatic)
     {
         Rynex::Entity entiy = scene->CreateEntity(name);
         Rynex::ModelMangerComponent& staticMesh = entiy.AddComponent<Rynex::ModelMangerComponent>();
@@ -83,8 +83,8 @@ namespace RynexTestEditor {
         for (const  Rynex::MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
         {
 #endif
-            const  Rynex::Ref<Rynex::Material>& materiel = meshSingle.m_Material;
-            const  Rynex::Ref<Rynex::MeshSingle>& meshSingel = meshSingle.m_MeshSingle;
+            const  Rynex::Shared<Rynex::Material>& materiel = meshSingle.m_Material;
+            const  Rynex::Shared<Rynex::MeshSingle>& meshSingel = meshSingle.m_MeshSingle;
             const glm::mat4& matrix = meshSingle.m_LocaleCildrenMatrix;
             const std::string& name = meshSingle.NodeName;
 
@@ -105,7 +105,7 @@ namespace RynexTestEditor {
 #endif
     }
 
-    static void CreateStaticMeshEntity(const std::string& name, Rynex::Entity& e, const glm::mat4& matrix,  Rynex::Ref<Rynex::MeshStatic> meshStatic)
+    static void CreateStaticMeshEntity(const std::string& name, Rynex::Entity& e, const glm::mat4& matrix,  Rynex::Shared<Rynex::MeshStatic> meshStatic)
     {
         Rynex::Entity entiy = e.AddChildrenEntity(name);
         Rynex::ModelMangerComponent& staticMesh = entiy.AddComponent<Rynex::ModelMangerComponent>();
@@ -134,8 +134,8 @@ namespace RynexTestEditor {
 
         for (const Rynex::MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
         {
-            const  Rynex::Ref<Rynex::Material>& materiel = meshSingle.m_Material;
-            const  Rynex::Ref<Rynex::MeshSingle>& meshSingel = meshSingle.m_MeshSingle;
+            const  Rynex::Shared<Rynex::Material>& materiel = meshSingle.m_Material;
+            const  Rynex::Shared<Rynex::MeshSingle>& meshSingel = meshSingle.m_MeshSingle;
             const glm::mat4& matrix = meshSingle.m_LocaleCildrenMatrix;
             const std::string& name = meshSingle.NodeName;
 
@@ -156,7 +156,7 @@ namespace RynexTestEditor {
     }
 
 
-    static void TestProfileRenderShaderMapSubmit(Rynex::Ref<Rynex::MeshStatic> cube,  Rynex::Ref<Rynex::MeshStatic> cube2,  Rynex::Ref<Rynex::MeshStatic> ship,  Rynex::Ref<Rynex::MeshStatic> cv,  Rynex::Ref<Rynex::MeshStatic> sponzer,  Rynex::Ref<Rynex::MeshStatic> sponzer2,  Rynex::Ref<Rynex::Scene> scene)
+    static void TestProfileRenderShaderMapSubmit(Rynex::Shared<Rynex::MeshStatic> cube,  Rynex::Shared<Rynex::MeshStatic> cube2,  Rynex::Shared<Rynex::MeshStatic> ship,  Rynex::Shared<Rynex::MeshStatic> cv,  Rynex::Shared<Rynex::MeshStatic> sponzer,  Rynex::Shared<Rynex::MeshStatic> sponzer2,  Rynex::Shared<Rynex::Scene> scene)
     {
         glm::mat4 matrixShip1 = glm::mat4(
             2.5f, 0.0f, 0.0f, 0.0f,
@@ -196,7 +196,7 @@ namespace RynexTestEditor {
         );
 
 
-        Rynex::Ref<Rynex::Shader> shader = Rynex::AssetManager::GetAsset<Rynex::Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/MeshTestShader.glsl"));
+        Rynex::Shared<Rynex::Shader> shader = Rynex::AssetManager::GetAsset<Rynex::Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/MeshTestShader.glsl"));
 
         glm::vec3 up;
         up = glm::vec3(0.0f, 0.0f, -1.0f);
@@ -251,7 +251,7 @@ namespace RynexTestEditor {
         for (uint32_t i = 0; i < RY_SHADOW_COUNT; i++)
         {
 #if 1
-            Rynex::Ref<Rynex::Framebuffer> fb = Rynex::Framebuffer::Create(fbSpec);
+            Rynex::Shared<Rynex::Framebuffer> fb = Rynex::Framebuffer::Create(fbSpec);
             fb->Resize2D(viewSpace.z, viewSpace.w);
 #ifndef RY_RENERER_DESIGN_CURENT_MAIN
             uint32_t index = Renderer::SetPassView(
@@ -268,7 +268,7 @@ namespace RynexTestEditor {
             Rynex::ModelMatrixComponent& modelC = entity.GetComponent<Rynex::ModelMatrixComponent>();
             modelC.m_Locale = glm::inverse(view);
 
-            renderTargetC.m_Target = Rynex::CreateRef<Rynex::RenderTarget>(fb);
+            renderTargetC.m_Target = Rynex::CreateShared<Rynex::RenderTarget>(fb);
             const glm::uvec2& size = fb->GetFramebufferSize();
             glm::ivec2 sizeInt = static_cast<glm::ivec2>(size);
             glm::ivec4 viewSize{ sizeInt.x, sizeInt.y, 0, 0, };
@@ -346,15 +346,15 @@ namespace RynexTestEditor {
         CreateStaticMeshEntity("sponzer", scene, glm::scale(matrix1, glm::vec3(5.0f)), sponzer);
         CreateStaticMeshEntity("sponzer2", scene, glm::scale(matrix1, glm::vec3(5.0f)), sponzer2);
 #elif TEST_SCENE_STATE_10
-        Rynex::Ref<MeshSource> cubeSource = cube->GetMeshSource();
+        Rynex::Shared<MeshSource> cubeSource = cube->GetMeshSource();
         std::vector<Rynex::MeshStatic::SingleObjectMeshData> singleMeshDatasVec = cube->GetSingleObjectMesDataVec();
-        Rynex::Ref<Rynex::Material> materiel = singleMeshDatasVec.at(0).m_Material;
+        Rynex::Shared<Rynex::Material> materiel = singleMeshDatasVec.at(0).m_Material;
         MaterielShaderData data = Rynex::Material::GetMaterielDataFromMateriel<MaterielShaderData>(materiel);
         data.AmbientLigthe = 0.15f;
         data.Color = glm::vec3(0.11f, data.Color.g, 0.11f);
-        Rynex::Ref<Rynex::Texture> tex = materiel->GetAlbedoTextures();
+        Rynex::Shared<Rynex::Texture> tex = materiel->GetAlbedoTextures();
         singleMeshDatasVec.at(0).m_Material = Rynex::CreateRef<DefaultMaterial>(data, tex);
-        Rynex::Ref<Rynex::MeshStatic> cubePlane = Rynex::CreateRef<Rynex::MeshStatic>(cubeSource, singleMeshDatasVec);
+        Rynex::Shared<Rynex::MeshStatic> cubePlane = Rynex::CreateRef<Rynex::MeshStatic>(cubeSource, singleMeshDatasVec);
         CreateStaticMeshEntity("Plane", scene, matrixPlane, cubePlane);
         float multiyplyerCube = 2.5f;
         float quda = 25.f;
@@ -380,13 +380,13 @@ namespace RynexTestEditor {
 
     static void TestProfileRenderShaderMapRemove()
     {
-        Rynex::Ref<Rynex::MeshStatic> ship;
-        Rynex::Ref<Rynex::MeshStatic> cv;
-        Rynex::Ref<Rynex::MeshStatic> cube;
-        Rynex::Ref<Rynex::MeshStatic> cube2;
+        Rynex::Shared<Rynex::MeshStatic> ship;
+        Rynex::Shared<Rynex::MeshStatic> cv;
+        Rynex::Shared<Rynex::MeshStatic> cube;
+        Rynex::Shared<Rynex::MeshStatic> cube2;
 
-        Rynex::Ref<Rynex::MeshStatic> sponzer;
-        Rynex::Ref<Rynex::MeshStatic> sponzer2;
+        Rynex::Shared<Rynex::MeshStatic> sponzer;
+        Rynex::Shared<Rynex::MeshStatic> sponzer2;
 
         ship = Rynex::Mesh::CreateStaticMesh(RY_DEFAULT_PATH_TO_PROJECT("Assets/Models/Yamto-Model/scene.gltf"));
         cv = Rynex::Mesh::CreateStaticMesh(RY_DEFAULT_PATH_TO_PROJECT("Assets/Models/CV-Model/scene.gltf"));
@@ -398,23 +398,23 @@ namespace RynexTestEditor {
         sponzer = Rynex::Mesh::CreateStaticMesh(RY_DEFAULT_PATH_TO_PROJECT("Assets/Models/main_sponza/main_sponza/NewSponza_Main_glTF_003.gltf"));
         sponzer2 = Rynex::Mesh::CreateStaticMesh(RY_DEFAULT_PATH_TO_PROJECT("Assets/Models/main_sponza/main_sponza/NewSponza_Main_glTF_003.gltf"));
 
-        Rynex::Ref<Rynex::Shader> shader = Rynex::AssetManager::GetAsset<Rynex::Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/MeshTestShader.glsl"));
+        Rynex::Shared<Rynex::Shader> shader = Rynex::AssetManager::GetAsset<Rynex::Shader>(RY_DEFAULT_PATH_TO_PROJECT("Engine-Resources/Editor-Assets/shaders/MeshTestShader.glsl"));
 
 
     }
 
-    
+
 #pragma endregion
 
 #pragma region TestStaticMeshScene
 
-    static  Rynex::Ref<Rynex::MeshStatic> TestDeserliceStaticMesh(const std::filesystem::path& filePath)
+    static  Rynex::Shared<Rynex::MeshStatic> TestDeserliceStaticMesh(const std::filesystem::path& filePath)
     {
-        Rynex::Ref<Rynex::MeshStatic> mesh = Rynex::CreateRef<Rynex::MeshStatic>();
+        Rynex::Shared<Rynex::MeshStatic> mesh = Rynex::CreateShared<Rynex::MeshStatic>();
         Rynex::StaticMeshSerializer serialzation(mesh);
 
 
-        Rynex::Ref<Rynex::MeshStatic> meshOrig;
+        Rynex::Shared<Rynex::MeshStatic> meshOrig;
         Rynex::FileSystem::Path path(filePath);
         meshOrig = Rynex::Mesh::CreateStaticMesh(path);
 
@@ -438,7 +438,7 @@ namespace RynexTestEditor {
     static void TestSerliceStaticMesh(const std::filesystem::path& filePath)
     {
         Rynex::FileSystem::Path path(filePath);
-        Rynex::Ref<Rynex::MeshStatic> mesh = Rynex::Mesh::CreateStaticMesh(path);
+        Rynex::Shared<Rynex::MeshStatic> mesh = Rynex::Mesh::CreateStaticMesh(path);
         Rynex::StaticMeshSerializer serialzation(mesh);
 
         std::filesystem::path projectPath = Rynex::Project::GetActiveProjectDirectory();
@@ -473,8 +473,8 @@ namespace RynexTestEditor {
 
     static void TestAsync()
     {
-        Rynex::Ref<Rynex::Scene> scene = Rynex::CreateRef<Rynex::Scene>();
-        Rynex::Ref<Rynex::Texture> tex = nullptr;
+        Rynex::Shared<Rynex::Scene> scene = Rynex::CreateShared<Rynex::Scene>();
+        Rynex::Shared<Rynex::Texture> tex = nullptr;
 
         Rynex::Entity entity = scene->CreateEntity("hi-Test-asycn-loding");
         entity.AddComponent<Rynex::SpriteRendererComponent>();
@@ -482,10 +482,10 @@ namespace RynexTestEditor {
         int entityID2 = entityID + 1;
 
 
-        Rynex::Ref<Rynex::Scene> sceneCopy = Rynex::Scene::Copy(scene);
+        Rynex::Shared<Rynex::Scene> sceneCopy = Rynex::Scene::Copy(scene);
 
-        std::function<void(Rynex::Ref<Rynex::Texture>,  Rynex::Ref<Rynex::Scene>, int)> onSceneAssetLoadedEntityFunc = Rynex::Entity::OnAssetLoded<Rynex::SpriteRendererComponent, Rynex::Texture>;
-        Rynex::Ref<Rynex::LodePromisType<Rynex::Texture, Rynex::Scene, int>> loadePromis = Rynex::CreateRef<Rynex::LodePromisType<Rynex::Texture, Rynex::Scene, int>>(scene, onSceneAssetLoadedEntityFunc, entityID2);
+        std::function<void(Rynex::Shared<Rynex::Texture>,  Rynex::Shared<Rynex::Scene>, int)> onSceneAssetLoadedEntityFunc = Rynex::Entity::OnAssetLoded<Rynex::SpriteRendererComponent, Rynex::Texture>;
+        Rynex::Shared<Rynex::LodePromisType<Rynex::Texture, Rynex::Scene, int>> loadePromis = Rynex::CreateShared<Rynex::LodePromisType<Rynex::Texture, Rynex::Scene, int>>(scene, onSceneAssetLoadedEntityFunc, entityID2);
 
         loadePromis->ChangeFuncArgs(entityID);
         Rynex::AssetManager::GetAssetAsyncPromis<Rynex::Texture>(RY_DEFAULT_PATH_TO_PROJECT("Assets/Models/main_sponza/main_sponza/textures/metal_door_01_BaseColor.png"), loadePromis);
@@ -497,7 +497,7 @@ namespace RynexTestEditor {
         {
             const Rynex::SpriteRendererComponent& sprite = entity.GetComponent<Rynex::SpriteRendererComponent>();
             const Rynex::Weak<Rynex::Texture>& textureWeak = sprite.m_Texture;
-            Rynex::Ref<Rynex::Texture> texture = textureWeak.lock();
+            Rynex::Shared<Rynex::Texture> texture = textureWeak.lock();
             RY_CORE_ASSERT(nullptr != texture, "No Rynex::Texture Set");
         }
         Rynex::Entity entityCopy = scene->GetEntityByName("hi-Test-async-loading");
@@ -506,7 +506,7 @@ namespace RynexTestEditor {
 
             const Rynex::SpriteRendererComponent& sprite = entityCopy.GetComponent<Rynex::SpriteRendererComponent>();
             const Rynex::Weak<Rynex::Texture>& textureWeak = sprite.m_Texture;
-            Rynex::Ref<Rynex::Texture> texture = textureWeak.lock();
+            Rynex::Shared<Rynex::Texture> texture = textureWeak.lock();
             RY_CORE_ASSERT(nullptr != texture, "No Rynex::Texture Set");
         }
 
@@ -514,7 +514,7 @@ namespace RynexTestEditor {
 
     static void TestPtrtoRefPtr0()
     {
-        Rynex::Ref<Rynex::Scene> origelScene = Rynex::CreateRef<Rynex::Scene>();
+        Rynex::Shared<Rynex::Scene> origelScene = Rynex::CreateShared<Rynex::Scene>();
         Rynex::Entity entity = origelScene->CreateEntity("hi-Test-RefScene-FromScenePtr");
         entity.AddComponent<Rynex::SpriteRendererComponent>();
 
@@ -522,8 +522,8 @@ namespace RynexTestEditor {
         Rynex::Scene* scenePtr = const_cast<Rynex::Scene*>(sceneConstPtr);
         Rynex::Asset* assetPtr = reinterpret_cast<Rynex::Asset*>(scenePtr);
 
-        Rynex::Ref<Rynex::Asset> sceneAsset = Rynex::Asset::GetRefInPlace(assetPtr);
-        Rynex::Ref<Rynex::Scene> sceneRef = std::static_pointer_cast<Rynex::Scene, Rynex::Asset>(sceneAsset);
+        Rynex::Shared<Rynex::Asset> sceneAsset = Rynex::Asset::GetRefInPlace(assetPtr);
+        Rynex::Shared<Rynex::Scene> sceneRef = std::static_pointer_cast<Rynex::Scene, Rynex::Asset>(sceneAsset);
         sceneAsset.reset();
         RY_CORE_ASSERT(sceneRef == origelScene);
         RY_CORE_ASSERT(sceneRef.use_count() == 2);
@@ -535,11 +535,11 @@ namespace RynexTestEditor {
 
     static void TestPtrtoRefPtr1()
     {
-        Rynex::Ref<Rynex::Scene> origelScene = Rynex::CreateRef<Rynex::Scene>();
+        Rynex::Shared<Rynex::Scene> origelScene = Rynex::CreateShared<Rynex::Scene>();
         Rynex::Entity entity = origelScene->CreateEntity("hi-Test-RefScene-FromScenePtr");
         entity.AddComponent<Rynex::SpriteRendererComponent>();
         origelScene.reset();
-        Rynex::Ref<Rynex::Scene> sceneRef = entity.GetScene();
+        Rynex::Shared<Rynex::Scene> sceneRef = entity.GetScene();
         RY_CORE_ASSERT(nullptr == sceneRef);
         RY_CORE_ASSERT(sceneRef == origelScene);
         RY_CORE_ASSERT(sceneRef.use_count() == 0);
@@ -555,7 +555,7 @@ namespace RynexTestEditor {
 
 #pragma endregion
 
-    static void TestCubeAnd3DTextures(Rynex::Ref<Rynex::Scene>& aktiveScene)
+    static void TestCubeAnd3DTextures(Rynex::Shared<Rynex::Scene>& aktiveScene)
     {
         {
             constexpr uint32_t size = 16u;
@@ -576,7 +576,7 @@ namespace RynexTestEditor {
                 Rynex::TextureFormat::RGBA8,
                 1u,
             };
-            Rynex::Ref<Rynex::Texture> cubeMapTest = Rynex::Texture::Create(spec, cubeMapVec.data(), cubeMapVec.size());
+            Rynex::Shared<Rynex::Texture> cubeMapTest = Rynex::Texture::Create(spec, cubeMapVec.data(), cubeMapVec.size());
             cubeMapTest->Bind(1u);
             cubeMapTest->UnBind();
             for (uint8_t& value : cubeMapVec)
@@ -629,7 +629,7 @@ namespace RynexTestEditor {
                 Rynex::TextureFormat::RGBA8,
                 1u,
             };
-            Rynex::Ref<Rynex::Texture> cubeMapTest = Rynex::Texture::Create(spec, cubeMapVec.data(), cubeMapVec.size());
+            Rynex::Shared<Rynex::Texture> cubeMapTest = Rynex::Texture::Create(spec, cubeMapVec.data(), cubeMapVec.size());
             cubeMapTest->Bind(1u);
             cubeMapTest->UnBind();
 
@@ -670,7 +670,7 @@ namespace RynexTestEditor {
             pixelCount = depth * withe * height;
 
             const  uint32_t texturesByteSize = pixelCount * pixelByteSize;
-            Rynex::Ref<Rynex::Texture> cubeMapTest = nullptr;
+            Rynex::Shared<Rynex::Texture> cubeMapTest = nullptr;
 
             {
                 std::vector<uint8_t> cubeMapVec;
@@ -741,7 +741,7 @@ namespace RynexTestEditor {
                 Rynex::TextureFormat::RGBA8,
                 1u,
             };
-            Rynex::Ref<Rynex::Texture> texture3D = Rynex::Texture::Create(spec, texture3DDataVec.data(), texture3DDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3D = Rynex::Texture::Create(spec, texture3DDataVec.data(), texture3DDataVec.size());
             texture3D->Bind(1u);
             texture3D->UnBind();
             for (uint8_t& value : texture3DDataVec)
@@ -766,7 +766,7 @@ namespace RynexTestEditor {
         }
     }
 
-    static void TestArrayTextures(Rynex::Ref<Rynex::Scene>& activeScene)
+    static void TestArrayTextures(Rynex::Shared<Rynex::Scene>& activeScene)
     {
 
         {
@@ -787,7 +787,7 @@ namespace RynexTestEditor {
             };
             Rynex::TextureSpecification specArray = spec;
             specArray.m_Target = Rynex::TextureTarget::Texture2D_Array;
-            Rynex::Ref<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
+            Rynex::Shared<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
 
             std::vector<uint8_t> pixelDataVec;
             uint32_t byteSize = withe * height * depth * pixelByteSize;
@@ -795,10 +795,10 @@ namespace RynexTestEditor {
             pixelDataVec.resize(pixelCount, pixelData);
             linkedTextureArray->ResizeTextureArray(3);
 
-            Rynex::Ref<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
 
 
             linkedTextureArray->SetTextureToArray(0,texture0);
@@ -831,7 +831,7 @@ namespace RynexTestEditor {
 
             Rynex::TextureSpecification specArray = spec;
             specArray.m_Target = Rynex::TextureTarget::Texture2D_Array;
-            Rynex::Ref<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
+            Rynex::Shared<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
 
             std::vector<uint8_t> pixelDataVec;
             uint32_t byteSize = withe * height * depth * pixelByteSize;
@@ -839,10 +839,10 @@ namespace RynexTestEditor {
             pixelDataVec.resize(pixelCount, pixelData);
 
 
-            Rynex::Ref<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
 
             linkedTextureArray->ResizeTextureArray(3);
             linkedTextureArray->SetTextureToArray(0, texture0);
@@ -880,7 +880,7 @@ namespace RynexTestEditor {
 
             Rynex::TextureSpecification specArray = spec;
             specArray.m_Target = Rynex::TextureTarget::Texture2D_Array;
-            Rynex::Ref<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
+            Rynex::Shared<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
 
             std::vector<uint8_t> pixelDataVec;
             uint32_t byteSize = withe * height * depth * pixelByteSize;
@@ -888,10 +888,10 @@ namespace RynexTestEditor {
             pixelDataVec.resize(pixelCount, pixelData);
 
 
-            Rynex::Ref<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
 
             linkedTextureArray->ResizeTextureArray(4);
             linkedTextureArray->SetTextureToArray(0, texture0);
@@ -931,7 +931,7 @@ namespace RynexTestEditor {
 
             Rynex::TextureSpecification specArray = spec;
             specArray.m_Target = Rynex::TextureTarget::Texture2D_Array;
-            Rynex::Ref<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
+            Rynex::Shared<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
 
             std::vector<uint8_t> pixelDataVec;
             uint32_t byteSize = withe * height * depth * pixelByteSize;
@@ -939,10 +939,10 @@ namespace RynexTestEditor {
             pixelDataVec.resize(pixelCount, pixelData);
 
 
-            Rynex::Ref<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
 
             linkedTextureArray->ResizeTextureArray(4);
             linkedTextureArray->SetTextureToArray(0, texture0);
@@ -982,7 +982,7 @@ namespace RynexTestEditor {
 
             Rynex::TextureSpecification specArray = spec;
             specArray.m_Target = Rynex::TextureTarget::Texture2D_Array;
-            Rynex::Ref<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
+            Rynex::Shared<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
 
             std::vector<uint8_t> pixelDataVec;
             uint32_t byteSize = withe * height * depth * pixelByteSize;
@@ -990,10 +990,10 @@ namespace RynexTestEditor {
             pixelDataVec.resize(pixelCount, pixelData);
 
 
-            Rynex::Ref<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
 
             linkedTextureArray->ResizeTextureArray(4);
             linkedTextureArray->SetTextureToArray(0, texture0);
@@ -1036,7 +1036,7 @@ namespace RynexTestEditor {
 
             Rynex::TextureSpecification specArray = spec;
             specArray.m_Target = Rynex::TextureTarget::Texture2D_Array;
-            Rynex::Ref<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
+            Rynex::Shared<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
 
             std::vector<uint8_t> pixelDataVec;
             uint32_t byteSize = withe * height * depth * pixelByteSize;
@@ -1044,10 +1044,10 @@ namespace RynexTestEditor {
             pixelDataVec.resize(pixelCount, pixelData);
 
 
-            Rynex::Ref<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
             pixelDataVec.resize(pixelCount, pixelData);
 
             linkedTextureArray->ResizeTextureArray(4);
@@ -1093,7 +1093,7 @@ namespace RynexTestEditor {
 
             Rynex::TextureSpecification specArray = spec;
             specArray.m_Target = Rynex::TextureTarget::Texture2D_Array;
-            Rynex::Ref<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
+            Rynex::Shared<Rynex::LinkedTextureArray> linkedTextureArray = Rynex::LinkedTextureArray::Create(specArray);
 
             std::vector<uint8_t> pixelDataVec;
             uint32_t byteSize = withe * height * depth * pixelByteSize;
@@ -1101,10 +1101,10 @@ namespace RynexTestEditor {
             pixelDataVec.resize(pixelCount, pixelData);
 
 
-            Rynex::Ref<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
-            Rynex::Ref<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture0 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture1 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture2 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
+            Rynex::Shared<Rynex::Texture> texture3 = Rynex::Texture::Create(spec, pixelDataVec.data(), pixelDataVec.size());
             pixelDataVec.resize(pixelCount, pixelData);
 
             linkedTextureArray->ResizeTextureArray(4);

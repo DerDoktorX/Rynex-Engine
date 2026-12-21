@@ -9,8 +9,8 @@ namespace Rynex {
 	class ShaderImporter
 	{
 	public:
-		static Ref<Shader> ImportShader(AssetHandle handle, const AssetMetadata& metadata);
-		static Ref<Shader> LoadShader(const FileSystem::Path& path, const std::string& name);
+		static Shared<Shader> ImportShader(AssetHandle handle, const AssetMetadata& metadata);
+		static Shared<Shader> LoadShader(const FileSystem::Path& path, const std::string& name);
 		static bool ReloadShader(AssetHandle handle, const FileSystem::Path& path);
 	};
 }

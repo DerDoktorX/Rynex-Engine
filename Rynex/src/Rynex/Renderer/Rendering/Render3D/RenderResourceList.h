@@ -13,7 +13,7 @@ namespace Rynex {
 
 		using TypeT = T;
 		using _N = N;
-		using ResourceT = Ref<TypeT>;
+		using ResourceT = Sheard<TypeT>;
 		
 		struct InfoData
 		{
@@ -24,7 +24,7 @@ namespace Rynex {
 			_N m_Data;
 #endif
 
-			Ref<TypeT> m_Resource;
+			Sheard<TypeT> m_Resource;
 		};
 
 		using _InfoDataNT = InfoData;

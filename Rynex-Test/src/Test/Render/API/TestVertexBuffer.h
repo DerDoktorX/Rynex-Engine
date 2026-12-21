@@ -31,8 +31,8 @@ class TestVertexBuffer : public TestApplicationSystem
 protected:
     using ByteVector = std::vector<uint8_t>;
     using FloatVector = std::vector<float>;
-    using VertexBufferRef = Rynex::Ref<Rynex::VertexBuffer>;
-    using VertexArrayRef = Rynex::Ref<Rynex::VertexArray>;
+    using VertexBufferRef = Rynex::Shared<Rynex::VertexBuffer>;
+    using VertexArrayRef = Rynex::Shared<Rynex::VertexArray>;
 
     enum class GpuAttributeType : uint8_t
     {

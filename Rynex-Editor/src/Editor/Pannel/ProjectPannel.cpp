@@ -130,12 +130,12 @@ namespace Rynex {
                 {
                     if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(Asset::GetAssetTypeDragAndDropName(AssetType::Scene).c_str()))
                     {
-                        Ref<Project> project = Project::GetActive();
+                        Shared<Project> project = Project::GetActive();
 #if RY_EDITOR_ASSETMANGER_THREADE
-                        Ref<EditorAssetManagerThread> editorAssetManager = project->GetEditorAssetManger();
+                        Shared<EditorAssetManagerThread> editorAssetManager = project->GetEditorAssetManger();
                         const AssetMetadata metadata = editorAssetManager->GetMetadata(*(AssetHandle*)payload->Data);
 #else
-                        Ref<EditorAssetManager> editorAssetManager = project->GetEditorAssetManger();
+                        Shared<EditorAssetManager> editorAssetManager = project->GetEditorAssetManger();
                         AssetMetadata metadata = editorAssetManager->GetMetadata(*(AssetHandle*)payload->Data);
 #endif
                         

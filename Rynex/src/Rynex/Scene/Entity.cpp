@@ -46,7 +46,7 @@ namespace Rynex {
 
 	Entity Entity::AddChildrenEntity(const std::string& name)
 	{
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 	    RY_CORE_ASSERT(nullptr != scene, "Scene is nullptr! (Scene could be deleted or never existed)");
 
 		Entity childe = scene->CreateEntity(name);
@@ -61,7 +61,7 @@ namespace Rynex {
 
 	Entity Entity::CopyEntity()
 	{
-		const Ref<Scene> scene = m_Scene.lock();
+		const Shared<Scene> scene = m_Scene.lock();
 	    RY_CORE_ASSERT(nullptr != scene, "Scene is nullptr! (Scene could be deleted or never existed)");
 
 		std::string tagCopy = GetTagName();
@@ -92,7 +92,7 @@ namespace Rynex {
 	// Destroy not From Scene Regestriy only prepar childrens
 	void Entity::DestroyEntity()
 	{
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 	    RY_CORE_ASSERT(nullptr != scene, "Scene is nullptr! (Scene could be deleted or never existed)");
 
 		std::string name = GetTagName();
@@ -127,7 +127,7 @@ namespace Rynex {
 
 	void Entity::DestroyEntityChildrens()
 	{
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 	    RY_CORE_ASSERT(nullptr != scene, "Scene is nullptr! (Scene could be deleted or never existed)");
 
 		std::vector<UUID> cildresCopy = GetChildrens();
@@ -157,7 +157,7 @@ namespace Rynex {
 		UUID parentID = GetUUID();
 		
 		std::vector<UUID> childrenCopy = e.GetChildrens();
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 	    RY_CORE_ASSERT(nullptr != scene, "Scene is nullptr! (Scene could be deleted or never existed)");
 
 		for (UUID childCopyID : childrenCopy)
@@ -228,7 +228,7 @@ namespace Rynex {
 		if (HasComponent<ModelMangerComponent>())
 			ModelMangerComponent& staticMesh = GetComponent<ModelMangerComponent>();
 
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 	    RY_CORE_ASSERT(nullptr != scene, "Scene is nullptr! (Scene could be deleted or never existed)");
 
 		for (UUID& childID : GetChildrens())
@@ -341,7 +341,7 @@ namespace Rynex {
 		}
 
 
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 		for (UUID& childID : GetChildrens())
 		{
 			Entity child = scene->GetEntitiyByUUID(childID);
@@ -354,7 +354,7 @@ namespace Rynex {
 
 	void Entity::ExecuteOnChildrens(const std::function<void(Entity e)>& func)
 	{
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 		for (UUID& childID : GetChildrens())
 		{
 			Entity child = scene->GetEntitiyByUUID(childID);
@@ -366,13 +366,13 @@ namespace Rynex {
 
 	const Scene *const Entity::GetScenePtr() const
 	{	
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 		return scene.get();
 	}
 
-	Ref<Scene> Entity::GetScene() const
+	Shared<Scene> Entity::GetScene() const
 	{
-		Ref<Scene> scene = m_Scene.lock();
+		Shared<Scene> scene = m_Scene.lock();
 		return scene;
 	}
 

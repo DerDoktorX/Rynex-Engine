@@ -22,9 +22,9 @@ protected:
     void SetUp() override;
     void TearDown() override;
 
-    const Rynex::Ref<Rynex::MeshSingle>& GetMeshSingle() const;
+    const Rynex::Shared<Rynex::MeshSingle>& GetMeshSingle() const;
 // protected member variable ----------------------------------------------------------------------------------------------
-    Rynex::Ref<Rynex::CachedBufferRegister> m_Cache;
-    Rynex::Ref<Rynex::MeshStatic> m_MeshStatic;
+    Rynex::Shared<Rynex::CachedBufferRegister> m_Cache;
+    Rynex::Shared<Rynex::MeshStatic> m_MeshStatic;
 };
 

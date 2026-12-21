@@ -41,19 +41,19 @@ namespace Rynex {
 	public:
 
 		template<typename T>
-		static Ref<T> GetAsset(const AssetHandle handle)
+		static Shared<T> GetAsset(const AssetHandle handle)
 		{
-		    const Ref<Project> project = Project::GetActive();
-		    const Ref<AssetManagerBase> assetManger = project->GetAssetManger();
-		    const Ref<Asset> asset = assetManger->GetAsset(handle);
+		    const Shared<Project> project = Project::GetActive();
+		    const Shared<AssetManagerBase> assetManger = project->GetAssetManger();
+		    const Shared<Asset> asset = assetManger->GetAsset(handle);
 
 			return std::static_pointer_cast<T>(asset);
 		}
 
 		template<typename T>
-		static void GetAssetAsync(AssetHandle handle, Ref<T>* asset)
+		static void GetAssetAsync(AssetHandle handle, Shared<T>* asset)
 		{
-			std::function<void()> processFunc = std::bind(&AssetManager::GetAssetAsyncProcess<T, AssetHandle, Ref<T>>, handle, asset);
+			std::function<void()> processFunc = std::bind(&AssetManager::GetAssetAsyncProcess<T, AssetHandle, Shared<T>>, handle, asset);
 			RY_SUBMIT_TASK_TO_ASYNC_THREED("get Asset " + std::to_string(handle), processFunc);
 
 		}
@@ -66,7 +66,7 @@ namespace Rynex {
 		}
 		
 		template<typename T, typename ...PromisArgs>
-		static void GetAssetAsyncPromis(AssetHandle assetHandle, Ref<LodePromisType<T, PromisArgs ...>> lodePromis)
+		static void GetAssetAsyncPromis(AssetHandle assetHandle, Shared<LodePromisType<T, PromisArgs ...>> lodePromis)
 		{
 			const std::function<void()> processFunc = std::bind(&AssetManager::GetAssetAsyncPromisProcessRef<T, AssetHandle, LodePromisType<T, PromisArgs ...>>, assetHandle, lodePromis);
 			RY_SUBMIT_TASK_TO_ASYNC_THREED("get Asset " + std::to_string(assetHandle), processFunc);
@@ -76,23 +76,23 @@ namespace Rynex {
 		
 
 		template<typename T>
-		static Ref<T> GetAsset(const FileSystem::Path& path)
+		static Shared<T> GetAsset(const FileSystem::Path& path)
 		{
 			
-			Ref<Asset> asset = Project::GetActive()->GetAssetManger()->GetAsset(path);
+			Shared<Asset> asset = Project::GetActive()->GetAssetManger()->GetAsset(path);
 			return std::static_pointer_cast<T>(asset);
 		}
 
 		template<typename T>
-		static void GetAssetAsync(const FileSystem::Path& path, Ref<T>* asset)
+		static void GetAssetAsync(const FileSystem::Path& path, Shared<T>* asset)
 		{
 			*asset = nullptr;
-			std::function<void()> processFunc = std::bind(&AssetManager::GetAssetAsyncProcess<T, FileSystem::Path, Ref<T>>, path, asset);
+			std::function<void()> processFunc = std::bind(&AssetManager::GetAssetAsyncProcess<T, FileSystem::Path, Shared<T>>, path, asset);
 			RY_SUBMIT_TASK_TO_ASYNC_THREED("get Asset from Path " + path.GetPathString(), processFunc);
 		}		
 		
 		template<typename T, typename ...PromisArgs>
-		static void GetAssetAsyncPromis(const FileSystem::Path& path, Ref<LodePromisType<T, PromisArgs ...>> lodePromis)
+		static void GetAssetAsyncPromis(const FileSystem::Path& path, Shared<LodePromisType<T, PromisArgs ...>> lodePromis)
 		{
 			std::function<void()> processFunc = std::bind(&AssetManager::GetAssetAsyncPromisProcessRef<T, FileSystem::Path, LodePromisType<T, PromisArgs ...>>, path, lodePromis);
 			RY_SUBMIT_TASK_TO_ASYNC_THREED("get Asset from Path: " + path.GetPathString(), processFunc);
@@ -100,8 +100,8 @@ namespace Rynex {
 
 		static std::filesystem::path GetMarkedAssetPath(AssetHandle handle)
 		{
-			Ref<Project> project = Project::GetActive();
-			Ref<AssetManagerBase> assetManger = project->GetAssetManger();
+			Shared<Project> project = Project::GetActive();
+			Shared<AssetManagerBase> assetManger = project->GetAssetManger();
 
 			const AssetMetadata metaData = assetManger->GetMetadata(handle);
 			if (!metaData.GetDisc())
@@ -111,7 +111,7 @@ namespace Rynex {
 		}
 
 		template<typename T>
-		static std::filesystem::path GetMarkedAssetPath(const Ref<T>& asset)
+		static std::filesystem::path GetMarkedAssetPath(const Shared<T>& asset)
 		{
 			AssetHandle handle = asset->m_Handle;
 			std::filesystem::path markedtPath = GetMarkedAssetPath(handle);
@@ -122,7 +122,7 @@ namespace Rynex {
 		static AssetHandle GetAssetHandleMarkedPath(const std::string& pathMarkedStr)
 		{
 			const FileSystem::Path path = FileSystem::Path(pathMarkedStr);
-			const Ref<AssetManagerBase> assetManger = GetAssetManagerBase();
+			const Shared<AssetManagerBase> assetManger = GetAssetManagerBase();
 
 			AssetHandle handle = assetManger->GetAssetHandle(path);
 			return handle;
@@ -132,18 +132,18 @@ namespace Rynex {
 
 		
 		template<typename T>
-		static Ref<T> FindAsset(const AssetFindInfo& info)
+		static Shared<T> FindAsset(const AssetFindInfo& info)
 		{
 			
 			RY_CORE_ASSERT(info, "not enough information for 100% ID Asset!");
 
 
-			Ref<AssetManagerBase> assetManger = GetAssetManagerBase();
+			Shared<AssetManagerBase> assetManger = GetAssetManagerBase();
 
 			const AssetHandle handle = info.m_Handle;
 			const AssetHandle handlePath = assetManger->GetAssetHandle(info.m_MarkedPath);
 
-			Ref<T> asset = nullptr;
+			Shared<T> asset = nullptr;
 
 
 			if (assetManger->IsAssetHandleValid(handle) && handle == handlePath)
@@ -167,7 +167,7 @@ namespace Rynex {
 			
 			RY_CORE_ASSERT(info, "not enough information for 100% ID Asset!");
 
-		    const Ref<AssetManagerBase> assetManger = GetAssetManagerBase();
+		    const Shared<AssetManagerBase> assetManger = GetAssetManagerBase();
 
 			const AssetHandle handle = info.m_Handle;
 			const AssetHandle handlePath = assetManger->GetAssetHandle(info.m_Path);
@@ -190,21 +190,21 @@ namespace Rynex {
 
 
 		template<typename T>
-		static AssetHandle CreatLocaleAsset(Ref<T> asset)
+		static AssetHandle CreatLocaleAsset(Shared<T> asset)
 		{
 			AssetMetadata metadata = AssetMetadata();
 			metadata.m_Type = asset->GetType();
-			Ref<Project> project = Project::GetActive();
-			Ref<AssetManagerBase> assetManger = project->GetAssetManger();
+			Shared<Project> project = Project::GetActive();
+			Shared<AssetManagerBase> assetManger = project->GetAssetManger();
 			AssetHandle handle = Project::GetActive()->GetAssetManger()->CreatLocaleAsset(asset, metadata);
 			return handle;
 		}
 
 		template<typename T>
-		static Ref<T> GetLocaleAsset(AssetHandle handle)
+		static Shared<T> GetLocaleAsset(AssetHandle handle)
 		{
 			RY_CORE_ASSERT(false, "This funktion is not any longer Sepoted! Use the funktion GetAsset");
-			Ref<Asset> asset = Project::GetActive()->GetAssetManger()->GetLocaleAsset(handle);
+			Shared<Asset> asset = Project::GetActive()->GetAssetManger()->GetLocaleAsset(handle);
 			return std::static_pointer_cast<T>(asset);
 		}
 
@@ -221,19 +221,19 @@ namespace Rynex {
 		template<typename T, typename N, typename PtrObject>
 		static void GetAssetAsyncProcess(N identifier, PtrObject* assetLem)
 		{
-			const Ref<Asset> assetThread = Project::GetActive()->GetAssetManger()->GetAssetAsync(identifier);
-			Ref<T> assetThreadRef = std::static_pointer_cast<T>(assetThread);
+			const Shared<Asset> assetThread = Project::GetActive()->GetAssetManger()->GetAssetAsync(identifier);
+			Shared<T> assetThreadRef = std::static_pointer_cast<T>(assetThread);
 			*assetLem = assetThreadRef;
 		}
 
 		template<typename T, typename N, typename PromisLode>
-		static void GetAssetAsyncPromisProcessRef(N identifier, Ref<PromisLode> lodePromis)
+		static void GetAssetAsyncPromisProcessRef(N identifier, Shared<PromisLode> lodePromis)
 		{
-			Ref<Project> project = Project::GetActive();
-			Ref<AssetManagerBase> assetManger = project->GetAssetManger();
+			Shared<Project> project = Project::GetActive();
+			Shared<AssetManagerBase> assetManger = project->GetAssetManger();
 
-			Ref<Asset> assetThread = assetManger->GetAssetAsync(identifier);
-			Ref<T> assetThreadRef = std::static_pointer_cast<T>(assetThread);
+			Shared<Asset> assetThread = assetManger->GetAssetAsync(identifier);
+			Shared<T> assetThreadRef = std::static_pointer_cast<T>(assetThread);
 			lodePromis->OnLodingFinisht(assetThreadRef);
 		}
 
@@ -241,23 +241,23 @@ namespace Rynex {
 		static void GetAssetAsyncPromisProcessWeak(N identifier, Weak<PromisLode> lodePromis)
 		{
 
-			Ref<Project> project = Project::GetActive();
-			Ref<AssetManagerBase> assetManger = project->GetAssetManger();
+			Shared<Project> project = Project::GetActive();
+			Shared<AssetManagerBase> assetManger = project->GetAssetManger();
 
-			Ref<Asset> assetThread = assetManger->GetAssetAsync(identifier);
-			Ref<T> assetThreadRef = std::static_pointer_cast<T>(assetThread);
+			Shared<Asset> assetThread = assetManger->GetAssetAsync(identifier);
+			Shared<T> assetThreadRef = std::static_pointer_cast<T>(assetThread);
 
-			if(Ref<PromisLode> lodePromisRef = lodePromis.lock())
+			if(Shared<PromisLode> lodePromisRef = lodePromis.lock())
 			{
 				lodePromisRef->OnLodingFinisht(assetThreadRef);
 			}
 
 		}
 
-	    static Ref<AssetManagerBase> GetAssetManagerBase()
+	    static Shared<AssetManagerBase> GetAssetManagerBase()
 		{
-		    const Ref<Project> project = Project::GetActive();
-		    Ref<AssetManagerBase> assetManger = project->GetAssetManger();
+		    const Shared<Project> project = Project::GetActive();
+		    Shared<AssetManagerBase> assetManger = project->GetAssetManger();
 		    return assetManger;
 		}
 

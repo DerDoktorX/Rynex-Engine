@@ -135,7 +135,7 @@ namespace Rynex {
 
     }
 
-    void RenderProxysListData::Add(const int entity, const uint32_t subMesh, const Ref<MeshSingle>& mesh, const Ref<Material>& materiel, const glm::mat4& model)
+    void RenderProxysListData::Add(const int entity, const uint32_t subMesh, const Shared<MeshSingle>& mesh, const Shared<Material>& materiel, const glm::mat4& model)
     {
 
         const RenderProxy proxy{

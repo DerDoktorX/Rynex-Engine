@@ -8,20 +8,20 @@ namespace Rynex {
 	
 	LayerStack::~LayerStack()
 	{
-		for (Ref<Layer>& layer : m_Layers)
+		for (Shared<Layer>& layer : m_Layers)
 		{
 			RY_DESTROY_REF(layer);
 		}
 	    m_Layers.clear();
 	}
 
-	void LayerStack::PushLayer(Ref<Layer>& layer)
+	void LayerStack::PushLayer(Shared<Layer>& layer)
 	{
 		m_Layers.emplace(m_Layers.begin() + m_LayerIntersertIndex, layer);
 		m_LayerIntersertIndex++;
 	}
 
-	void LayerStack::PushOverlay(Ref<Layer>& overlay)
+	void LayerStack::PushOverlay(Shared<Layer>& overlay)
 	{
 		m_Layers.emplace_back(overlay);
 	}
@@ -29,7 +29,7 @@ namespace Rynex {
 	void LayerStack::PopLayer(Layer* layer)
 	{
 	    auto it = std::find_if(m_Layers.begin(), m_Layers.end(),
-	    [layer](const Ref<Layer>& layerTest) -> bool
+	    [layer](const Shared<Layer>& layerTest) -> bool
         {
             return layerTest.get() == layer;
         });
@@ -43,7 +43,7 @@ namespace Rynex {
 	void LayerStack::PopOverlay(Layer* overlay)
 	{
 	    auto it = std::find_if(m_Layers.begin(), m_Layers.end(),
-	        [overlay](const Ref<Layer>& layerTest) -> bool
+	        [overlay](const Shared<Layer>& layerTest) -> bool
             {
                 return layerTest.get() == overlay;
             });

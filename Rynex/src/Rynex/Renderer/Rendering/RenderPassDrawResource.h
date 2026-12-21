@@ -10,8 +10,8 @@
 
 namespace Rynex {
 
-		using Shape = std::variant<Ref<VertexArray>, std::pair<Ref<VertexBuffer>, Ref<IndexBuffer>>>;
-		using DrawSpec = std::variant<Mesh::PerDrawObject, Ref<IndirectBuffer>>;
+		using Shape = std::variant<Shared<VertexArray>, std::pair<Shared<VertexBuffer>, Shared<IndexBuffer>>>;
+		using DrawSpec = std::variant<Mesh::PerDrawObject, Shared<IndirectBuffer>>;
 
 		template<typename ...Args>
 		using BindRes = std::pair<uint32_t, std::variant<Args...>>;
@@ -20,7 +20,7 @@ namespace Rynex {
 		typedef BindRes<Ref<UniformBuffer>> BindUniform;
 		typedef BindRes<Ref<StorageBuffer>> BindSSBO;
 #else
-		using BindAll = BindRes<Ref<Texture>, Ref<BindlessTextureArray>, Ref<UniformBuffer>, Ref<StorageBuffer>>;
+		using BindAll = BindRes<Shared<Texture>, Shared<BindlessTextureArray>, Shared<UniformBuffer>, Shared<StorageBuffer>>;
 #endif
 		template<typename T>
 		struct PerBatch 
@@ -32,7 +32,7 @@ namespace Rynex {
 
 		struct DrawCall
 		{
-			Ref<Shader> m_Shader;
+			Shared<Shader> m_Shader;
 			Shape m_Shape;
 			DrawSpec m_DrawSpec;
 #if RY_BIND_RESOURCES_TYPE_VEC
@@ -43,7 +43,7 @@ namespace Rynex {
 #if 1
 			std::vector<BindAll> m_ResourceVec;
 #else
-			std::vector<std::pair<uint32_t, std::variant<typename Ref<typename Texture>, typename Ref<typename BindlessTextureArray>, typename Ref<typename UniformBuffer>, typename Ref<typename StorageBuffer>>>> resourceVec;
+			std::vector<std::pair<uint32_t, std::variant<typename Shared<typename Texture>, typename Shared<typename BindlessTextureArray>, typename Shared<typename UniformBuffer>, typename Shared<typename StorageBuffer>>>> resourceVec;
 #endif
 #endif
 		};
@@ -51,11 +51,11 @@ namespace Rynex {
 		template<typename T, typename Buffer>
 		struct InstanceBatch
 		{
-			Ref<MeshSingle> m_Mesh;
-			Ref<Material> m_Materiel;
+			Shared<MeshSingle> m_Mesh;
+			Shared<Material> m_Materiel;
 			uint32_t m_InstanceIndex;
 			std::vector<T> m_BatchData;
-			Ref<Buffer> m_Buffer;
+			Shared<Buffer> m_Buffer;
 		};
 
 		class RenderPassDrawResource
@@ -69,7 +69,7 @@ namespace Rynex {
 				int lodLevel;
 				std::vector<RenderProxyStore> renderProxis;
 #if 0
-				PerBatch<Ref<BindlessTextureArray>> bindlesTextureArrayPerBatch;
+				PerBatch<Shared<BindlessTextureArray>> bindlesTextureArrayPerBatch;
 				PerBatch<TextureResourceBindles> textureResourceBindlesPerBatch;
 				PerBatch<Batch::Render3DMeshObject> render3DMeshBindlesPerBatch;
 				PerBatch<Batch::Render3DMeshObjectTransform> render3DMeshBindlesTrasformPerBatch;

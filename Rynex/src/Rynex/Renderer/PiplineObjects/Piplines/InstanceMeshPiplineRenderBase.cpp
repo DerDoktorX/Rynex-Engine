@@ -32,13 +32,13 @@ namespace Rynex {
         m_OutPut = output;
     }
 
-    void InstanceMeshPiplineRenderBase::SetCameraUniformBuffer(Ref<UniformBuffer> camerbuffer)
+    void InstanceMeshPiplineRenderBase::SetCameraUniformBuffer(Shared<UniformBuffer> camerbuffer)
     {
         m_CameraBuffer = camerbuffer;
 
     }
 
-    void InstanceMeshPiplineRenderBase::SetDisplayUniformBuffer(Ref<UniformBuffer> dispalaybuffer)
+    void InstanceMeshPiplineRenderBase::SetDisplayUniformBuffer(Shared<UniformBuffer> dispalaybuffer)
     {
     }
 
@@ -55,7 +55,7 @@ namespace Rynex {
         DrawNow(m_RenderMode);
     }
 
-    bool InstanceMeshPiplineRenderBase::IsExpectedOutPut(const Ref<Shader>& shader) const
+    bool InstanceMeshPiplineRenderBase::IsExpectedOutPut(const Shared<Shader>& shader) const
     {
         RY_REMBER_FUNC_CHANGE("Implemnt function check if the out put layout matches the out put layout from shader!");
         const BufferLayout& layout = shader->GetOutPut();

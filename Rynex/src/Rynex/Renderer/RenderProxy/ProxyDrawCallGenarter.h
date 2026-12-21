@@ -18,8 +18,8 @@ namespace Rynex {
 	class ProxyDrawCallGenarter
 	{
 	public:
-		using BufferGPU = std::variant<Ref<Texture>, Ref<LinkedTextureArray>, Ref<BindlessTextureArray>>;
-		using ElementBufferGPU = std::variant<Ref<VertexBuffer>, Ref<StorageBuffer>, Ref<UniformBuffer>>;
+		using BufferGPU = std::variant<Shared<Texture>, Shared<LinkedTextureArray>, Shared<BindlessTextureArray>>;
+		using ElementBufferGPU = std::variant<Shared<VertexBuffer>, Shared<StorageBuffer>, Shared<UniformBuffer>>;
 		using ContainerBufferGPU = std::vector<BufferGPU>;
 	// public member variable -------------------------------------------------------------------------------------------------
 		ProxyDrawCallGenarter();
@@ -62,11 +62,11 @@ namespace Rynex {
 		void AddProxyDataStatic();
 
 
-		void UplodedeVertexBufferFromContainer(Ref<VertexBuffer>& vertexBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize);
-		void UplodedeUniformBufferFromContainer(Ref<UniformBuffer>& uniformBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize);
+		void UplodedeVertexBufferFromContainer(Shared<VertexBuffer>& vertexBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize);
+		void UplodedeUniformBufferFromContainer(Shared<UniformBuffer>& uniformBuffer, const BufferLayout& layout, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize);
 
 
-		void UplodedeStorageBufferFromContainer(Ref<StorageBuffer>& storageBuffer, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize);
+		void UplodedeStorageBufferFromContainer(Shared<StorageBuffer>& storageBuffer, BufferFlagGPU flag, const uint8_t* dataPtr, uint64_t bytesSize);
 
 		void AddDrawListGlobleResources();
 		void AddDrawListGlobleResourcesCameraData();

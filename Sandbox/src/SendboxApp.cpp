@@ -37,7 +37,7 @@ public:
 					-0.5f,  0.5f,		/*0.2f, 0.3f, 0.8f,*/		0.0f, 1.0f
 				};
 
-				Rynex::Ref<Rynex::VertexBuffer> vertexBuffer;
+				Rynex::Shared<Rynex::VertexBuffer> vertexBuffer;
 				vertexBuffer = Rynex::VertexBuffer::Create(vertices, sizeof(vertices));
 
 				Rynex::BufferLayout layout = {
@@ -52,7 +52,7 @@ public:
 					0, 1, 2,
 					0, 2, 3
 				};
-				Rynex::Ref<Rynex::IndexBuffer>indexBuffer;
+				Rynex::Shared<Rynex::IndexBuffer>indexBuffer;
 				indexBuffer = Rynex::IndexBuffer::Create(indices, sizeof(indices) / sizeof(uint32_t));
 				m_VertexArray->SetIndexBuffer(indexBuffer);
 
@@ -90,7 +90,7 @@ public:
 					-0.5f, -0.5f
 				};
 
-				Rynex::Ref<Rynex::VertexBuffer> squareVB;
+				Rynex::Shared<Rynex::VertexBuffer> squareVB;
 				squareVB = Rynex::VertexBuffer::Create(squareVertices, sizeof(squareVertices));
 
 				squareVB->SetLayout({
@@ -103,7 +103,7 @@ public:
 					0, 1, 2, //3,
 					0, 2, 3
 				};
-				Rynex::Ref<Rynex::IndexBuffer> squareIB;
+				Rynex::Shared<Rynex::IndexBuffer> squareIB;
 				squareIB = Rynex::IndexBuffer::Create(squareIndices, sizeof(squareIndices) / sizeof(uint32_t));
 				m_SquareVA->SetIndexBuffer(squareIB);
 
@@ -186,13 +186,13 @@ public:
 	}
 private:
 	Rynex::ShaderLibary					m_ShaderLibary;
-	Rynex::Ref<Rynex::Shader>			m_Shader;
-	Rynex::Ref<Rynex::VertexArray>		m_VertexArray;
+	Rynex::Shared<Rynex::Shader>			m_Shader;
+	Rynex::Shared<Rynex::VertexArray>		m_VertexArray;
 
-	Rynex::Ref<Rynex::Shader>			m_BlueShader/*, m_TextureShader*/;
-	Rynex::Ref<Rynex::VertexArray>		m_SquareVA;
+	Rynex::Shared<Rynex::Shader>			m_BlueShader/*, m_TextureShader*/;
+	Rynex::Shared<Rynex::VertexArray>		m_SquareVA;
 
-	Rynex::Ref<Rynex::Texture>		m_Texture, m_TrasperentTestTexture;
+	Rynex::Shared<Rynex::Texture>		m_Texture, m_TrasperentTestTexture;
 
 	glm::vec3 m_SquerPostion;
 
@@ -213,7 +213,7 @@ public:
 	explicit Sandbox(const Rynex::ApplicationSpecification& spec)
 		: Rynex::Application(spec)
 	{
-		PushLayer(Rynex::CreateRef<Sandbox2D>());
+		PushLayer(Rynex::CreateShared<Sandbox2D>());
 	}
 
 	~Sandbox()

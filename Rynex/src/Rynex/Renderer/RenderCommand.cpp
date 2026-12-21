@@ -12,7 +12,7 @@ namespace Rynex {
         switch (api)
         {
         case RendererAPI::API::OpenGL:
-            s_RendererAPI = CreateRef<OpenGLRendererAPI>();
+            s_RendererAPI = CreateShared<OpenGLRendererAPI>();
             s_RendererAPI->Init();
             break;
         case RendererAPI::API::None:

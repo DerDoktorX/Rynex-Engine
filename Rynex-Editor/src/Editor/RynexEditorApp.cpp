@@ -15,9 +15,9 @@ namespace Rynex {
 			: Application(spec)
 		{
 			if(1 < spec.m_CommandLineArgs.m_Count)
-				PushLayer(CreateRef<EditorLayer>());
+				PushLayer(CreateShared<EditorLayer>());
 			else
-				PushLayer(CreateRef<LauncherLayer>());
+				PushLayer(CreateShared<LauncherLayer>());
 		}
 
 		~RynexEditor()

@@ -20,17 +20,17 @@ namespace Rynex {
 
 	    const MeshSource::VertexBufferSlotArray& GetVertexBufferSlotArray()const { return m_VertexBufferSlotArray; }
 
-	    const Ref<VertexBuffer>& GetVertexAttributeBuffer(uint32_t index) const;
-		const Ref<IndexBuffer>& GetShadeIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_ShadeVIB; }
-		const Ref<IndexBuffer>& GetDepthIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_DepthVIB; }
+	    const Shared<VertexBuffer>& GetVertexAttributeBuffer(uint32_t index) const;
+		const Shared<IndexBuffer>& GetShadeIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_ShadeVIB; }
+		const Shared<IndexBuffer>& GetDepthIndexBuffer() const { RY_REMBER_FUNC_CHANGE("Change to sellect a LOD level"); return m_DepthVIB; }
 
 
 		const Mesh::PerDrawObject& GetShadePerDrawObjectIndirect() const { return m_ShadePDOIndirect; }
 		const Mesh::PerDrawObject& GetDepthPerDrawObjectIndirect() const { return m_DepthPDOIndirect; }
 
-		Ref<MeshSource> GetSourceMesh() const 
+		Shared<MeshSource> GetSourceMesh() const
 		{ 
-			Ref<MeshSource> source = m_Source.lock();
+			Shared<MeshSource> source = m_Source.lock();
 			return source;
 		}
 		uint32_t GetModelLocalMeshIndex() const { return m_ModelLocaleIndex; }
@@ -68,8 +68,8 @@ namespace Rynex {
 	private:
 		MeshSource::VertexBufferSlotArray m_VertexBufferSlotArray;
 
-		Ref<IndexBuffer> m_ShadeVIB;
-		Ref<IndexBuffer> m_DepthVIB;
+		Shared<IndexBuffer> m_ShadeVIB;
+		Shared<IndexBuffer> m_DepthVIB;
 		Weak<MeshSource> m_Source;
 
 		std::string m_Name;
@@ -83,13 +83,13 @@ namespace Rynex {
 
 	struct SingleMeshObject
 	{
-		Ref<Material> m_Material;
-		Ref<MeshSingle> m_MeshSingle;
+		Shared<Material> m_Material;
+		Shared<MeshSingle> m_MeshSingle;
 		
 
 		SingleMeshObject() = default;
         SingleMeshObject(const SingleMeshObject&) = default;
-        SingleMeshObject(const Ref<Material>& material, const Ref<MeshSingle>& meshSingle)
+        SingleMeshObject(const Shared<Material>& material, const Shared<MeshSingle>& meshSingle)
             : m_Material(material)
             , m_MeshSingle(meshSingle)
 	    {}

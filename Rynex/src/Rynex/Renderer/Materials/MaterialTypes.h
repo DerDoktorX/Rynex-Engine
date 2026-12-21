@@ -130,7 +130,7 @@ namespace Rynex {
         glm::uvec3,
         glm::uvec4,
         bool,
-        Ref<Texture>        // texture override; nullptr = use blueprint default
+        Shared<Texture>        // texture override; nullptr = use blueprint default
     >;
 
     // ----------------------------------------------------------

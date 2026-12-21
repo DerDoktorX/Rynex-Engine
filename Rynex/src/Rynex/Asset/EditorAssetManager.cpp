@@ -128,7 +128,7 @@ namespace Rynex {
         m_Changes = true;
     }
 
-    AssetHandle AssetRegistry::CreatLocaleAsset(Ref<Asset>& asset, AssetMetadata& metadata)
+    AssetHandle AssetRegistry::CreatLocaleAsset(Shared<Asset>& asset, AssetMetadata& metadata)
     {
         while (UUID::Zero() == asset->m_Handle && IsAssetInRegistry(asset->m_Handle))
         {
@@ -553,11 +553,11 @@ namespace Rynex {
 
 #pragma region AssetDataMage
 
-    Ref<Asset> EditorAssetManagerThread::GetAsset(AssetHandle handle)
+    Shared<Asset> EditorAssetManagerThread::GetAsset(AssetHandle handle)
     {
         if (IsAssetHandleValid(handle))
         {
-            Ref<Asset> asset = nullptr;
+            Shared<Asset> asset = nullptr;
             if (IsAssetLoaded(handle))
             {
                 asset = m_LoadedAssets.GetCopy(handle);
@@ -641,12 +641,12 @@ namespace Rynex {
         return nullptr;
     }
 
-    Ref<Asset> EditorAssetManagerThread::GetAssetAsync(AssetHandle handle)
+    Shared<Asset> EditorAssetManagerThread::GetAssetAsync(AssetHandle handle)
     {
         return GetAsset(handle);
     }
 
-    Ref<Asset> EditorAssetManagerThread::GetAsset(const FileSystem::Path& path)
+    Shared<Asset> EditorAssetManagerThread::GetAsset(const FileSystem::Path& path)
     {
         if (!IsAssetHandleValid(path))
             CreateFileAsset(path);
@@ -664,7 +664,7 @@ namespace Rynex {
         return GetAsset(handle);
     }
 
-    Ref<Asset> EditorAssetManagerThread::GetAssetAsync(const FileSystem::Path& path)
+    Shared<Asset> EditorAssetManagerThread::GetAssetAsync(const FileSystem::Path& path)
     {
         if (!IsAssetHandleValid(path))
             CreateFileAsset(path);
@@ -675,7 +675,7 @@ namespace Rynex {
 
 #pragma region LocaleAssetsDataMage
 
-    void EditorAssetManagerThread::CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata, AssetHandle handle)
+    void EditorAssetManagerThread::CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata, AssetHandle handle)
     {
         metadata.SetIntern(true);
         metadata.SetState(AssetState::Ready);
@@ -687,7 +687,7 @@ namespace Rynex {
         m_LoadedAssets.Add(handle, asset);
     }
 
-    AssetHandle EditorAssetManagerThread::CreatLocaleAsset(Ref<Asset> asset, AssetMetadata& metadata)
+    AssetHandle EditorAssetManagerThread::CreatLocaleAsset(Shared<Asset> asset, AssetMetadata& metadata)
     {
         while (IsAssetHandleValid(asset->m_Handle))
             asset->m_Handle = AssetHandle();
@@ -701,7 +701,7 @@ namespace Rynex {
         return AssetHandle(0);
     }
 
-    Ref<Asset> EditorAssetManagerThread::GetLocaleAsset(AssetHandle handle)
+    Shared<Asset> EditorAssetManagerThread::GetLocaleAsset(AssetHandle handle)
     {
         RY_CORE_ASSERT(false, "This funktion is not any longer Sepoted! Use the funktion GetAsset");
         if (IsAssetLoaded(handle) && !IsAssetHandleValid(handle))
@@ -831,12 +831,12 @@ namespace Rynex {
         }
     }
 
-    Ref<Asset> EditorAssetManagerThread::GetAssetLostConnection(AssetHandle handle)
+    Shared<Asset> EditorAssetManagerThread::GetAssetLostConnection(AssetHandle handle)
     {
         SetAssetMetadataLockState(handle, std::bind(&EditorAssetManagerThread::SetAssetMetadataStateLoading, this,
                                                     std::placeholders::_1));
 
-        Ref<Asset> asset = AssetImporter::ImportAsset(handle, GetMetadata(handle));
+        Shared<Asset> asset = AssetImporter::ImportAsset(handle, GetMetadata(handle));
 
         if (asset)
         {
@@ -923,7 +923,7 @@ namespace Rynex {
 
     void EditorAssetManagerThread::ClearLoadedAssetList()
     {
-        using Map = std::map<AssetHandle, Ref<Asset>>;
+        using Map = std::map<AssetHandle, Shared<Asset>>;
 
         Map mapCopy = m_LoadedAssets.Read<Map>(
             [](const Map& map)-> Map
@@ -1446,7 +1446,7 @@ namespace Rynex {
         if (!IsAssetHandleValid(handle) || !IsAssetLoaded(handle))
             return;
         SetAssetMetadataLockState(handle, std::bind(&EditorAssetManagerThread::SetAssetMetadataStateNotLoaded, this, std::placeholders::_1));
-        Ref<Asset> assetRefCopy = m_LoadedAssets.GetCopy(handle);
+        Shared<Asset> assetRefCopy = m_LoadedAssets.GetCopy(handle);
         Weak<Asset> assetWeakCopy = assetRefCopy;
         RY_DESTROY_REF(assetRefCopy);
 
@@ -1456,7 +1456,7 @@ namespace Rynex {
         {
             RY_ASSET_FATAL("Unloading Failed its still in the Loaded AssetList");
         }
-        if (Ref<Asset> assetWeakCopyRef = assetWeakCopy.lock())
+        if (Shared<Asset> assetWeakCopyRef = assetWeakCopy.lock())
         {
             RY_ASSET_FATAL("Unloading Failed Asset Still exist some wear else!");
         }

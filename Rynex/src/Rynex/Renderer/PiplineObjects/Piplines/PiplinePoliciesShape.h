@@ -10,7 +10,7 @@ namespace Rynex {
                 TextureBinding_Albedo = 0,
             };
 
-            Ref<Texture> m_Albedo;
+            Shared<Texture> m_Albedo;
 
             Resources() = default;
             Resources(const Resources&) = default;
@@ -30,14 +30,14 @@ namespace Rynex {
 
 
 
-            int CheckObject(const Ref<Material>& materielTest, Ref<Material>& materialThis)
+            int CheckObject(const Shared<Material>& materielTest, Shared<Material>& materialThis)
             {
                 int result = Result_None;
 
                 InstanceMeshPiplineRenderBase::CheckObject(materialThis, materielTest, result, Result_NotAllowedShadeDefinition, Result_NoShadeDefinitionSpaceLeft);
                 if (nullptr != materielTest)
                 {
-                    const Ref<Texture> texture = materielTest->GetAlbedoTextures();
+                    const Shared<Texture> texture = materielTest->GetAlbedoTextures();
                     InstanceMeshPiplineRenderBase::CheckObject(m_Albedo, texture, result, Result_NotAllowedTexture, Result_NoTextureSpaceLeft);
                 }
 
@@ -55,13 +55,13 @@ namespace Rynex {
                 return result;
             }
 
-            void AcquireFromMaterial(const Ref<Material>& material) { /* empty */  }
+            void AcquireFromMaterial(const Shared<Material>& material) { /* empty */  }
             void SubmitRenderTargetResource(ViewPassStorage& viewPass) { /* empty */ }
-            void SubmitRenderTargetResourceReadImg(const Ref<Texture>& texture) {  /* empty */ }
-            void SubmitRenderTargetResourceReadUB(const Ref<UniformBuffer>& buffer) { /* empty */ }
+            void SubmitRenderTargetResourceReadImg(const Shared<Texture>& texture) {  /* empty */ }
+            void SubmitRenderTargetResourceReadUB(const Shared<UniformBuffer>& buffer) { /* empty */ }
 
 
-            int GetDrawMode(const Ref<Material>& material) const { return material->GetShadeRenderMode(); }
+            int GetDrawMode(const Shared<Material>& material) const { return material->GetShadeRenderMode(); }
 
             void Bind()
             {

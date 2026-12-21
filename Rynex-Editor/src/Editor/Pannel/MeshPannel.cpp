@@ -68,8 +68,8 @@ namespace Rynex {
 		bool opende = ImGui::TreeNodeEx(&id, flags, name.c_str());
 		if (ImGui::IsItemClicked() && Input::IsKeyPressed(Key::M))
 		{
-			const Ref<MeshSource> source = m_MeshObject->GetMeshSource();
-			const std::vector<Ref<MeshSingle>>& meshSingleVec = source->GetMeshSingleVecConst();
+			const Shared<MeshSource> source = m_MeshObject->GetMeshSource();
+			const std::vector<Shared<MeshSingle>>& meshSingleVec = source->GetMeshSingleVecConst();
 			
 			for (uint32_t meshIndex : nodes.m_ObjectMeshIndexVec)
 			{
@@ -102,7 +102,7 @@ namespace Rynex {
 		return node == m_SelectionNode || CheckMeshes(m_MeshSingleSelcted, node.m_ObjectMeshIndexVec);
 	}
 
-	bool MeshPannel::CheckMeshes(const Ref<MeshSingle>& meshSingle, const std::vector<uint32_t>& meshLocalIndexVec)
+	bool MeshPannel::CheckMeshes(const Shared<MeshSingle>& meshSingle, const std::vector<uint32_t>& meshLocalIndexVec)
 	{
 		if (nullptr == meshSingle)
 			return false;

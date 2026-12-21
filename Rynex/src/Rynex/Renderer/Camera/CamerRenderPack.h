@@ -14,15 +14,15 @@ namespace Rynex {
 		using DebugCamerPackage = UniformDataPackage<glm::mat4>;
 	public:
 		CamerRenderPackages();
-		CamerRenderPackages(const Ref<Framebuffer>& fb, const glm::ivec4& display, const glm::mat4& model, const glm::mat4& projection);
-		CamerRenderPackages(const Ref<Framebuffer>& fb, const glm::mat4& model, const glm::mat4& projection);
+		CamerRenderPackages(const Shared<Framebuffer>& fb, const glm::ivec4& display, const glm::mat4& model, const glm::mat4& projection);
+		CamerRenderPackages(const Shared<Framebuffer>& fb, const glm::mat4& model, const glm::mat4& projection);
 		~CamerRenderPackages();
 
 		RenderTarget& GetRenderTarget()  { return m_RenderTarget; }
 		const RenderTarget& GetRenderTarget() const { return m_RenderTarget; }
-		const Ref<Framebuffer>& GetFramebuffer() const { return m_RenderTarget.GetFramebuffer(); }
+		const Shared<Framebuffer>& GetFramebuffer() const { return m_RenderTarget.GetFramebuffer(); }
 		
-		ShaderDrawResource GetDrawPassOrAdd(const Ref<Shader>& shader) { return m_RenderTarget.GetDrawPassOrAdd(shader); }
+		ShaderDrawResource GetDrawPassOrAdd(const Shared<Shader>& shader) { return m_RenderTarget.GetDrawPassOrAdd(shader); }
 
 		CamerPackage& GetCamerPackage() { UpdateBuffers();  return m_CamerPackage; }
 		DisplayPackage& GetDisplayPackage() { UpdateBuffers();  return m_DisplayPackage; }
@@ -34,7 +34,7 @@ namespace Rynex {
 
 		void SetFromViewPass(const ViewPassData& viewPass);
 		void SetShadeRenderTarget(const RenderTarget& rendertarget) { m_RenderTarget = rendertarget; }
-		void SetFrambuffer(const Ref<Framebuffer>& fb) { m_RenderTarget.SetFramebuffer(fb); }
+		void SetFrambuffer(const Shared<Framebuffer>& fb) { m_RenderTarget.SetFramebuffer(fb); }
 
 
 		void SetCamerDater(const CameraData& cameraDater) { m_CamerPackage.SetData(cameraDater);  }
@@ -50,9 +50,9 @@ namespace Rynex {
 		void SetDisplayDataModel(const glm::ivec4& display);
 		
 
-		void SetCamerPackageOnSlot(Ref<ShaderDrawList>& list, uint32_t bindSlot);
-		void SeteDisplayPackageOnSlot(Ref<ShaderDrawList>& list, uint32_t bindSlot);
-		void SeteDebugePackageOnSlot(Ref<ShaderDrawList>& list, uint32_t bindSlot);
+		void SetCamerPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot);
+		void SeteDisplayPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot);
+		void SeteDebugePackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot);
 
 		void DrawPass();
 		void DrawPass(int modes);

@@ -50,11 +50,11 @@ namespace Rynex{
 	public:
 		~Shader() = default;
 
-		static Ref<Shader> Create(const std::string& source, const std::string& name);
-		static Ref<Shader> Create(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc);
+		static Shared<Shader> Create(const std::string& source, const std::string& name);
+		static Shared<Shader> Create(const std::string& name, const std::string& vertexSrc, const std::string& fragmentSrc);
 
-		static Ref<Shader> CreateAsync(std::string&& source);
-		static Ref<Shader> Default();
+		static Shared<Shader> CreateAsync(std::string&& source);
+		static Shared<Shader> Default();
 		static void Shutdown();
 
 		virtual void ReganrateShader(std::string& source) = 0;
@@ -128,17 +128,17 @@ namespace Rynex{
 	class RYNEX_API ShaderLibary
 	{
 	public:
-		void Add(const std::string& name, const Ref <Shader>& shader);
-		void Add(const Ref<Shader>& shader);
+		void Add(const std::string& name, const Shared <Shader>& shader);
+		void Add(const Shared<Shader>& shader);
 
-		Ref<Shader> Load(const std::filesystem::path& path);
-		Ref<Shader> Load(const std::string& vertexSrc, const std::string& fragmentSrc);
+		Shared<Shader> Load(const std::filesystem::path& path);
+		Shared<Shader> Load(const std::string& vertexSrc, const std::string& fragmentSrc);
 
-		Ref<Shader> Get(const std::string& name);
+		Shared<Shader> Get(const std::string& name);
 
 		bool Exist(const std::string& name);
 	private:
-		std::unordered_map<std::string, Ref<Shader>> m_Shaders;
+		std::unordered_map<std::string, Shared<Shader>> m_Shaders;
 	};
 
 

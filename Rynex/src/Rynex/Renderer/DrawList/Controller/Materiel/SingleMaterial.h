@@ -31,14 +31,14 @@ namespace Rynex::Controller  {
             }
 
             template<size_t Index>
-            Ref<Texture> GetTexture()
+            Shared<Texture> GetTexture()
             {
                 Material& material = Get();
                 return SelectByIndexCompiled<Index>(MaterialAccess::s_Texture, material);
             }
 
             template<typename Buffer, size_t Index>
-            Ref<Buffer> GetBuffer()
+            Shared<Buffer> GetBuffer()
             {
                 Material& material = Get();
                 if constexpr (std::is_same_v<Buffer, UniformBuffer>)
@@ -46,7 +46,7 @@ namespace Rynex::Controller  {
                     return SelectByIndexCompiled<Index>(MaterialAccess::s_UniformBuffer, material);
                 }
                 static_assert(std::is_same_v<Buffer, UniformBuffer>, "No other valid buffer type!");
-                return Ref<Buffer>{ nullptr };
+                return Shared<Buffer>{ nullptr };
             }
 
 

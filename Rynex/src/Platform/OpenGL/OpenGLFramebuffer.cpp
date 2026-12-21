@@ -192,7 +192,7 @@ namespace Rynex {
 					attachment.m_Compare,
 					midmapsLevel
 				};
-				m_DepthAttachment = CreateRef<OpenGLTextureStorageModern>(spec);
+				m_DepthAttachment = CreateShared<OpenGLTextureStorageModern>(spec);
 
 				uint32_t countColorTex = m_ColorAttachmentsTex.size();
 				uint32_t countAttachmentsCount = m_Specification.m_Attachments.m_Attachments.size();
@@ -215,7 +215,7 @@ namespace Rynex {
 					attachment.m_Compare,
 					midmapsLevel
 				};
-				Ref<OpenGLTextureStorageModern> tex = CreateRef<OpenGLTextureStorageModern>(spec);
+				Shared<OpenGLTextureStorageModern> tex = CreateShared<OpenGLTextureStorageModern>(spec);
 				m_ColorAttachmentsTex.push_back(tex);
 			}	
 			else
@@ -237,7 +237,7 @@ namespace Rynex {
 		}
 
 
-		for (Ref<Texture>& tex : m_ColorAttachmentsTex)
+		for (Shared<Texture>& tex : m_ColorAttachmentsTex)
 		{
 			RY_DESTROY_REF(tex);
 		}
@@ -253,7 +253,7 @@ namespace Rynex {
 
 		const GLint drawBuffer = index;
 		
-		Ref<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
+		Shared<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
 		const TextureSpecification& spec = texture->GetSpecification();
 		TexFrom format = spec.m_Format;
 
@@ -335,7 +335,7 @@ namespace Rynex {
 		OnFramebufferDataChangeAction(index);
 	}
 
-	bool OpenGLFramebuffer::SetTextureForDepthAttachment(const Ref<Texture>& texture)
+	bool OpenGLFramebuffer::SetTextureForDepthAttachment(const Shared<Texture>& texture)
 	{
 		if(nullptr == m_DepthAttachment || nullptr == texture || m_DepthAttachment->GetSpecification() != texture->GetSpecification())
 		{
@@ -347,8 +347,8 @@ namespace Rynex {
 			RY_CORE_WARN("Depth Texture was already set by that texture (SetTextureForDepthAttachment)!");
 			return true;
 		}
-	    const Ref<OpenGLTextureStorageModern> openglDepthAttachment = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
-		const Ref<OpenGLTextureStorageModern> openglTexture = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+	    const Shared<OpenGLTextureStorageModern> openglDepthAttachment = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
+		const Shared<OpenGLTextureStorageModern> openglTexture = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 		openglDepthAttachment->RemoveParent(this);
 		RY_DESTROY_REF(m_DepthAttachment);
 
@@ -359,7 +359,7 @@ namespace Rynex {
 		return true;
 	}
 
-	bool OpenGLFramebuffer::SetTextureForColorAttachment(const Ref<Texture>& texture, uint32_t attachmentIndex)
+	bool OpenGLFramebuffer::SetTextureForColorAttachment(const Shared<Texture>& texture, uint32_t attachmentIndex)
 	{
 
 		if (m_ColorAttachmentsTex.size() <= attachmentIndex || nullptr == texture || m_ColorAttachmentsTex.at(attachmentIndex)->GetSpecification() != texture->GetSpecification())
@@ -367,15 +367,15 @@ namespace Rynex {
 			RY_CORE_ERROR("Color Texture change on attachment[{}] (SetTextureForDepthAttachment) Failed!", attachmentIndex);
 			return false;
 		}
-		Ref<Texture>& attachmentTexture = m_ColorAttachmentsTex.at(attachmentIndex);
+		Shared<Texture>& attachmentTexture = m_ColorAttachmentsTex.at(attachmentIndex);
 
 		if (attachmentTexture.get() == m_DepthAttachment.get())
 		{
 			RY_CORE_WARN("Color Texture on attachment[{}] was already set by that texture (SetTextureForDepthAttachment)!", attachmentIndex);
 			return true;
 		}
-		Ref<OpenGLTextureStorageModern> openglAttachmentTexture = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(attachmentTexture);
-		const Ref<OpenGLTextureStorageModern> openglTexture = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+		Shared<OpenGLTextureStorageModern> openglAttachmentTexture = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(attachmentTexture);
+		const Shared<OpenGLTextureStorageModern> openglTexture = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 		openglAttachmentTexture->RemoveParent(this);
 		RY_DESTROY_REF(attachmentTexture);
 		RY_DESTROY_REF(openglAttachmentTexture);
@@ -388,7 +388,7 @@ namespace Rynex {
 	void OpenGLFramebuffer::ClearDeathAttachment(float value)
 	{
 		RY_CORE_ASSERT(nullptr != m_DepthAttachment, "no Death Attachment!");
-	    const Ref<OpenGLTextureStorageModern> openglDepthAttachment = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
+	    const Shared<OpenGLTextureStorageModern> openglDepthAttachment = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
 		uint32_t formate = openglDepthAttachment->GetOpenGLTextureDataFormate();
 
 		switch (formate)
@@ -427,7 +427,7 @@ namespace Rynex {
 
 	uint32_t OpenGLFramebuffer::GetColorAttachmentRendererID(uint32_t index) const
 	{
-		Ref<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
+		Shared<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
 		uint32_t renderID = texture->GetRenderID();
 		return renderID;
 	}
@@ -459,7 +459,7 @@ namespace Rynex {
 
 	void OpenGLFramebuffer::BindColorAttachment(uint32_t index, uint32_t slot) const
 	{
-		Ref<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
+		Shared<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
 		texture->Bind(slot);
 	}
 
@@ -481,11 +481,11 @@ namespace Rynex {
 
 
 
-	Ref<OpenGLTextureStorageModern> OpenGLFramebuffer::GetAttechmentTextureFromIndex(uint32_t index) const
+	Shared<OpenGLTextureStorageModern> OpenGLFramebuffer::GetAttechmentTextureFromIndex(uint32_t index) const
 	{
 		RY_CORE_ASSERT(index < m_ColorAttachmentsTex.size(), "Error: OpenGLFramebuffer::GetAttechmentTextureFromIndex!");
-		const Ref<Texture>& texture = m_ColorAttachmentsTex.at(index);
-		Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+		const Shared<Texture>& texture = m_ColorAttachmentsTex.at(index);
+		Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 		return texutureStorage;
 	}
 
@@ -525,7 +525,7 @@ namespace Rynex {
 		SetFrameBufferStates(colorAttachmentCount);
 	}
 
-	void OpenGLFramebuffer::CreateAttachmentTexture(const  Ref<OpenGLTextureStorageModern>& texture, const uint32_t slot)
+	void OpenGLFramebuffer::CreateAttachmentTexture(const  Shared<OpenGLTextureStorageModern>& texture, const uint32_t slot)
 	{
 		const uint32_t withe  = m_Size.x;
 		const uint32_t height = m_Size.y;
@@ -547,7 +547,7 @@ namespace Rynex {
 	}
 
 
-	void OpenGLFramebuffer::ConecetTextureToFramffbuffer(const Ref<OpenGLTextureStorageModern>& texture, uint32_t slot)
+	void OpenGLFramebuffer::ConecetTextureToFramffbuffer(const Shared<OpenGLTextureStorageModern>& texture, uint32_t slot)
 	{
 		const TextureSpecification& specs = texture->GetSpecification();
 		const TextureFormat formate = specs.m_Format;
@@ -578,14 +578,14 @@ namespace Rynex {
 
 	void OpenGLFramebuffer::AddTextureParentToTextures()
 	{
-		for (const Ref<Texture>& texture : m_ColorAttachmentsTex)
+		for (const Shared<Texture>& texture : m_ColorAttachmentsTex)
 		{
-			const Ref<OpenGLTextureStorageModern> textureObject = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+			const Shared<OpenGLTextureStorageModern> textureObject = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 			textureObject->AddParent(this);
 		}
 		if (nullptr != m_DepthAttachment)
 		{
-		    const Ref<OpenGLTextureStorageModern> textureObject = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
+		    const Shared<OpenGLTextureStorageModern> textureObject = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
 		    textureObject->AddParent(this);
 		}
 	}
@@ -612,16 +612,16 @@ namespace Rynex {
 
 	}
 
-	uint32_t OpenGLFramebuffer::SetColorAttachments(const std::vector<Ref<Texture>>& colorAttachments, uint32_t openGLTextureTarget)
+	uint32_t OpenGLFramebuffer::SetColorAttachments(const std::vector<Shared<Texture>>& colorAttachments, uint32_t openGLTextureTarget)
 	{
 		const uint32_t texSize = colorAttachments.size();
 		if (0u == texSize)
 			return 0u;
 
 		uint32_t i = 0;
-		for (const Ref<Texture>& textureObject : colorAttachments)
+		for (const Shared<Texture>& textureObject : colorAttachments)
 		{
-			Ref<OpenGLTextureStorageModern> textureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(textureObject);
+			Shared<OpenGLTextureStorageModern> textureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(textureObject);
 			CreateAttachmentTexture(textureStorage, i);
 			i++;
 		}
@@ -636,7 +636,7 @@ namespace Rynex {
 
 		if(nullptr != m_DepthAttachment)
 		{
-		    Ref<OpenGLTextureStorageModern> openglDepthAttachment = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
+		    Shared<OpenGLTextureStorageModern> openglDepthAttachment = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(m_DepthAttachment);
 		    CreateAttachmentTexture(openglDepthAttachment, 0u);
 		}
 		return colorAttachmentsSize;
@@ -644,7 +644,7 @@ namespace Rynex {
 
 	void OpenGLFramebuffer::OnFramebufferDataChangeAction()
 	{
-		for (Ref<Texture>& texture : m_ColorAttachmentsTex)
+		for (Shared<Texture>& texture : m_ColorAttachmentsTex)
 		{
 			OnFramebufferDataChangeAction(texture);
 		}
@@ -656,31 +656,31 @@ namespace Rynex {
 
 	void OpenGLFramebuffer::OnFramebufferDataChangeAction(uint32_t index)
 	{
-		Ref<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
+		Shared<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
 		OnFramebufferDataChangeAction(texture);
 	}
-	void OpenGLFramebuffer::OnFramebufferDataChangeAction(Ref<Texture>& texture)
+	void OpenGLFramebuffer::OnFramebufferDataChangeAction(Shared<Texture>& texture)
 	{
-		Ref<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+		Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
 		OnFramebufferDataChangeAction(texutureStorage);
 	}
 
-	void OpenGLFramebuffer::OnFramebufferDataChangeAction(Ref<OpenGLTextureStorageModern>& texture)
+	void OpenGLFramebuffer::OnFramebufferDataChangeAction(Shared<OpenGLTextureStorageModern>& texture)
 	{
 		texture->ChangedDataFromParent(this);
 	}
 
 
-	Ref<Texture> OpenGLFramebuffer::GetAttachmentTexture(uint32_t index) const
+	Shared<Texture> OpenGLFramebuffer::GetAttachmentTexture(uint32_t index) const
 	{
-		Ref<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
+		Shared<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(index);
 
 
-		Ref<Texture> attachmentTexCopy = static_cast<Ref<Texture>>(texture);
+		Shared<Texture> attachmentTexCopy = static_cast<Shared<Texture>>(texture);
 		return attachmentTexCopy;
 	}
 
-	const std::vector<Ref<Texture>>& OpenGLFramebuffer::GetAttachmentsTextures() const
+	const std::vector<Shared<Texture>>& OpenGLFramebuffer::GetAttachmentsTextures() const
 	{
 		return m_ColorAttachmentsTex;
 	}
@@ -690,7 +690,7 @@ namespace Rynex {
 		return m_ColorAttachmentsTex.size();
 	}
 
-	Ref<Texture> OpenGLFramebuffer::GetDepthTexture() const
+	Shared<Texture> OpenGLFramebuffer::GetDepthTexture() const
 	{
 		return m_DepthAttachment;
 	}
@@ -715,7 +715,7 @@ namespace Rynex {
 
 	int OpenGLFramebuffer::ReadPixel(uint32_t attachmentsIndex, int x, int y)
 	{
-		Ref<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(attachmentsIndex);
+		Shared<OpenGLTextureStorageModern> texture = GetAttechmentTextureFromIndex(attachmentsIndex);
 
 		glReadBuffer(GL_COLOR_ATTACHMENT0 + attachmentsIndex);
 		int pixeldata;

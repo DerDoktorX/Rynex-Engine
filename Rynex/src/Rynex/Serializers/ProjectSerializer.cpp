@@ -52,7 +52,7 @@ namespace Rynex {
 	}
 
 
-	ProjectSerializer::ProjectSerializer(Ref<Project> project)
+	ProjectSerializer::ProjectSerializer(Shared<Project> project)
 		: m_Project(project)
 	{
 	}

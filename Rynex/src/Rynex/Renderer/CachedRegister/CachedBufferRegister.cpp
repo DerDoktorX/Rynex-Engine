@@ -20,13 +20,13 @@ namespace Rynex {
 
 
 
-    Ref<VertexBuffer> CachedBufferRegister::AcquireVertexBuffer(const Span<const Byte>& bufferData)
+    Shared<VertexBuffer> CachedBufferRegister::AcquireVertexBuffer(const Span<const Byte>& bufferData)
     {
         RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         const uint64_t byteSize = bufferData.size();
         const StoredKey key(byteSize);
 
-        Ref<VertexBuffer> buffer = AcquireStored(m_StoredVertex, key);
+        Shared<VertexBuffer> buffer = AcquireStored(m_StoredVertex, key);
         if (nullptr != buffer)
             buffer->SetData(bufferData.data(), static_cast<uint32_t>(byteSize));
         return buffer;
@@ -34,12 +34,12 @@ namespace Rynex {
 
 
 
-    Ref<UniformBuffer> CachedBufferRegister::AcquireUniformBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag)
+    Shared<UniformBuffer> CachedBufferRegister::AcquireUniformBuffer(const Span<const Byte>& bufferData, BufferFlagGPU flag)
     {
         RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         const uint64_t byteSize = bufferData.size();
         const StoredKey key(byteSize);
-        Ref<UniformBuffer> buffer = AcquireStored(m_StoredUniform, key);
+        Shared<UniformBuffer> buffer = AcquireStored(m_StoredUniform, key);
         if (nullptr != buffer)
             buffer->SetData(bufferData.data(), static_cast<uint32_t>(byteSize));
         return buffer;
@@ -47,16 +47,16 @@ namespace Rynex {
 
 
 
-    Ref<UniformBuffer> CachedBufferRegister::AcquireUniqueUniformBufferHash(Hash64 hash)
+    Shared<UniformBuffer> CachedBufferRegister::AcquireUniqueUniformBufferHash(Hash64 hash)
     {
-        Ref<UniformBuffer>* uniformBufferPtr = m_UniqueUniform.TryAcquire(hash);
+        Shared<UniformBuffer>* uniformBufferPtr = m_UniqueUniform.TryAcquire(hash);
         if (nullptr == uniformBufferPtr)
-            return Ref<UniformBuffer>(nullptr);
-        Ref<UniformBuffer> uniformBuffer(*uniformBufferPtr);
+            return Shared<UniformBuffer>(nullptr);
+        Shared<UniformBuffer> uniformBuffer(*uniformBufferPtr);
         return uniformBuffer;
     }
 
-    std::pair<Hash64, Ref<UniformBuffer>> CachedBufferRegister::AcquireUniqueUniformBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+    std::pair<Hash64, Shared<UniformBuffer>> CachedBufferRegister::AcquireUniqueUniformBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
         RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         UniqueUniformRegister::ConstructData constructData(bufferData, layout, flag, BufferType::None);
@@ -64,30 +64,30 @@ namespace Rynex {
     }
 
 
-    Ref<StorageBuffer> CachedBufferRegister::AcquireStorageBuffer(const Span<const Byte>& bufferData)
+    Shared<StorageBuffer> CachedBufferRegister::AcquireStorageBuffer(const Span<const Byte>& bufferData)
     {
         RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         const uint64_t byteSize = bufferData.size();
         const StoredKey key(byteSize);
-        Ref<StorageBuffer> buffer = AcquireStored(m_StoredStorage, key);
+        Shared<StorageBuffer> buffer = AcquireStored(m_StoredStorage, key);
         if (nullptr != buffer)
             buffer->SetData(bufferData.data(), static_cast<uint32_t>(byteSize));
         return buffer;
     }
 
-    std::pair<Hash64, Ref<StorageBuffer>> CachedBufferRegister::AcquireUniqueStorageBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
+    std::pair<Hash64, Shared<StorageBuffer>> CachedBufferRegister::AcquireUniqueStorageBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, const BufferFlagGPU flag)
     {
         RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         UniqueStorageRegister::ConstructData constructData(bufferData, layout, flag, BufferType::None);
         return AcquireUnique(m_UniqueStorage, constructData);;
     }
 
-    Ref<StorageBuffer> CachedBufferRegister::AcquireUniqueStorageBufferHash(Hash64 hash)
+    Shared<StorageBuffer> CachedBufferRegister::AcquireUniqueStorageBufferHash(Hash64 hash)
     {
-        Ref<StorageBuffer>* storageBufferPtr = m_UniqueStorage.TryAcquire(hash);
+        Shared<StorageBuffer>* storageBufferPtr = m_UniqueStorage.TryAcquire(hash);
         if (nullptr == storageBufferPtr)
-            return Ref<StorageBuffer>(nullptr);
-        Ref<StorageBuffer> storageBuffer(*storageBufferPtr);
+            return Shared<StorageBuffer>(nullptr);
+        Shared<StorageBuffer> storageBuffer(*storageBufferPtr);
         return storageBuffer;
     }
 
@@ -95,7 +95,7 @@ namespace Rynex {
 
 
 
-    std::pair<Hash64, Ref<IndexBuffer>> CachedBufferRegister::AcquireUniqueIndexBuffer32(const Span<uint32_t>& bufferData, BufferFlagGPU flag)
+    std::pair<Hash64, Shared<IndexBuffer>> CachedBufferRegister::AcquireUniqueIndexBuffer32(const Span<uint32_t>& bufferData, BufferFlagGPU flag)
     {
         RY_CORE_ASSERT(!bufferData.empty(), "No empty Data Allowed!");
         UniqueIndexRegister32::ConstructData constructData(bufferData, BufferLayout(), flag, BufferType::None);
@@ -103,42 +103,42 @@ namespace Rynex {
     }
 
 
-    Ref<IndexBuffer> CachedBufferRegister::AcquireUniqueIndexBufferHash32(Hash64 hash)
+    Shared<IndexBuffer> CachedBufferRegister::AcquireUniqueIndexBufferHash32(Hash64 hash)
     {
-        Ref<IndexBuffer>* indexBufferPtr = m_UniqueIndex16.TryAcquire(hash);
+        Shared<IndexBuffer>* indexBufferPtr = m_UniqueIndex16.TryAcquire(hash);
         if (nullptr == indexBufferPtr)
-            return Ref<IndexBuffer>(nullptr);
-        Ref<IndexBuffer> indexBuffer(*indexBufferPtr);
+            return Shared<IndexBuffer>(nullptr);
+        Shared<IndexBuffer> indexBuffer(*indexBufferPtr);
         return indexBuffer;
     }
 
-    std::pair<Hash64, Ref<IndexBuffer>> CachedBufferRegister::AcquireUniqueIndexBuffer16(const Span<uint16_t>& bufferData, BufferFlagGPU flag)
+    std::pair<Hash64, Shared<IndexBuffer>> CachedBufferRegister::AcquireUniqueIndexBuffer16(const Span<uint16_t>& bufferData, BufferFlagGPU flag)
     {
         UniqueIndexRegister16::ConstructData constructData(bufferData, BufferLayout(), flag, BufferType::None);
         return AcquireUnique(m_UniqueIndex16, constructData);
     }
 
-    Ref<IndexBuffer> CachedBufferRegister::AcquireUniqueIndexBufferHash16(Hash64 hash)
+    Shared<IndexBuffer> CachedBufferRegister::AcquireUniqueIndexBufferHash16(Hash64 hash)
     {
-        Ref<IndexBuffer>* indexBufferPtr = m_UniqueIndex16.TryAcquire(hash);
+        Shared<IndexBuffer>* indexBufferPtr = m_UniqueIndex16.TryAcquire(hash);
         if (nullptr == indexBufferPtr)
-            return Ref<IndexBuffer>(nullptr);
-        Ref<IndexBuffer> indexBuffer(*indexBufferPtr);
+            return Shared<IndexBuffer>(nullptr);
+        Shared<IndexBuffer> indexBuffer(*indexBufferPtr);
         return indexBuffer;
     }
 
 
 
-    Ref<VertexBuffer> CachedBufferRegister::AcquireUniqueVertexBufferHash(const Hash64 hash)
+    Shared<VertexBuffer> CachedBufferRegister::AcquireUniqueVertexBufferHash(const Hash64 hash)
     {
-        Ref<VertexBuffer>* vertexBufferPtr = m_UniqueVertex.TryAcquire(hash);
+        Shared<VertexBuffer>* vertexBufferPtr = m_UniqueVertex.TryAcquire(hash);
         if (nullptr == vertexBufferPtr)
-            return Ref<VertexBuffer>(nullptr);
-        Ref<VertexBuffer> vertexBuffer(*vertexBufferPtr);
+            return Shared<VertexBuffer>(nullptr);
+        Shared<VertexBuffer> vertexBuffer(*vertexBufferPtr);
         return vertexBuffer;
     }
 
-    std::pair<Hash64, Ref<VertexArray>> CachedBufferRegister::AcquireUniqueVertexArray(const Ref<IndexBuffer>& indexBuffer, std::initializer_list<VertexArray::VertexElements> vertexBufferList)
+    std::pair<Hash64, Shared<VertexArray>> CachedBufferRegister::AcquireUniqueVertexArray(const Shared<IndexBuffer>& indexBuffer, std::initializer_list<VertexArray::VertexElements> vertexBufferList)
     {
         const VertexArray::VertexElements* listBegin = vertexBufferList.begin();
         const size_t listSize = vertexBufferList.size();
@@ -146,13 +146,13 @@ namespace Rynex {
         return AcquireUniqueVertexArray(indexBuffer, vertexBufferVec);
     }
 
-    std::pair<Hash64, Ref<VertexArray>> CachedBufferRegister::AcquireUniqueVertexArray(const Ref<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements> vertexBufferVec)
+    std::pair<Hash64, Shared<VertexArray>> CachedBufferRegister::AcquireUniqueVertexArray(const Shared<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements> vertexBufferVec)
     {
         using ConstructData =  UniqueVertexArrayRegister::ConstructData;
         using Key = Hash64;
         const Key key = HashVertexArray(indexBuffer, vertexBufferVec);
         const ConstructData data{ indexBuffer, vertexBufferVec };
-        Ref<VertexArray>& vertexObjectArray = m_UniqueVertexArray.Create(key, data);
+        Shared<VertexArray>& vertexObjectArray = m_UniqueVertexArray.Create(key, data);
         return std::make_pair(key, vertexObjectArray);
     }
 
@@ -312,7 +312,7 @@ namespace Rynex {
         return m_ReservedGpuMemory;
     }
 
-    std::pair<Hash64, Ref<VertexBuffer>> CachedBufferRegister::AcquireUniqueVertexBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag)
+    std::pair<Hash64, Shared<VertexBuffer>> CachedBufferRegister::AcquireUniqueVertexBuffer(const Span<const Byte>& bufferData, const BufferLayout& layout, BufferFlagGPU flag)
     {
         UniqueVertexRegister::ConstructData constructData(bufferData, layout, flag, BufferType::None);
         return AcquireUnique<UniqueVertexRegister>(m_UniqueVertex, constructData);
@@ -404,7 +404,7 @@ namespace Rynex {
         return freedBytes;
     }
 
-    Hash64 CachedBufferRegister::HashVertexArray(const Ref<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements>& vertexBufferVec)
+    Hash64 CachedBufferRegister::HashVertexArray(const Shared<IndexBuffer>& indexBuffer, const Span<const VertexArray::VertexElements>& vertexBufferVec)
     {
         std::vector<Hash64> hashCombineVec;
         const uint64_t hashCombineCount = 1ull + (vertexBufferVec.size() * 2ull);
@@ -414,7 +414,7 @@ namespace Rynex {
         hashCombineVec.emplace_back(indexBufferAddress);
         for (const VertexArray::VertexElements& vertexElements : vertexBufferVec)
         {
-            const Ref<VertexBuffer>& vertexBuffer = vertexElements.m_Buffer;
+            const Shared<VertexBuffer>& vertexBuffer = vertexElements.m_Buffer;
             if (nullptr == vertexBuffer)
                 continue;
 

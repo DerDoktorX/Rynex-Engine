@@ -86,7 +86,7 @@ namespace Rynex {
         WindowProps prop = SearchStartArgsForWindow(m_Specification);
 		m_Window = Window::Create(prop);
 		m_Window->SetEventCallback(BIND_EVENT_FN(OnEvent));
-		m_ImGuiLayer = CreateRef<ImGuiLayer>();
+		m_ImGuiLayer = CreateShared<ImGuiLayer>();
 		PushOverlay(m_ImGuiLayer);
 		RY_CORE_INFO("Application::Application Finished!");
 
@@ -99,13 +99,13 @@ namespace Rynex {
 		m_ThreadPool.~ThreadPool();
 		ExecuteAllMainThreedQueue();
 
-		for (Ref<Layer>& layer : m_LayerStack)
+		for (Shared<Layer>& layer : m_LayerStack)
 		{
 		    layer->OnDetach();
 		}
 
 		
-		for (Ref<ThreadContext>& layer : m_ThreadContextVec)
+		for (Shared<ThreadContext>& layer : m_ThreadContextVec)
 		{
 			RY_DESTROY_REF(layer);
 		}
@@ -125,7 +125,7 @@ namespace Rynex {
 		dispatcher.Dispatch<WindowCloseEvent>(BIND_EVENT_FN(OnWindowCloseEvent));
 		dispatcher.Dispatch<WindowResizeEvent>(BIND_EVENT_FN(OnWindowResize));
 
-		for ( std::vector<Ref<Layer>>::iterator it = m_LayerStack.end(); it != m_LayerStack.begin(); )
+		for ( std::vector<Shared<Layer>>::iterator it = m_LayerStack.end(); it != m_LayerStack.begin(); )
 		{
 			
 			if (e.Handled)
@@ -134,13 +134,13 @@ namespace Rynex {
 		}
 	}
 
-	void Application::PushLayer(Ref<Layer> layer)
+	void Application::PushLayer(Shared<Layer> layer)
 	{
 		m_LayerStack.PushLayer(layer);
 		layer->OnAttach();
 	}
 
-	void Application::PushOverlay(Ref<Layer> layer)
+	void Application::PushOverlay(Shared<Layer> layer)
 	{
 		m_LayerStack.PushOverlay(layer);
 		layer->OnAttach();
@@ -178,7 +178,7 @@ namespace Rynex {
 			{
 				RY_PROFILE_SCOPE("Update Render!");
 				RY_SCOPE_TIMER(m_LayerTimeFrame);
-				for (Ref<Layer>& layer : m_LayerStack)
+				for (Shared<Layer>& layer : m_LayerStack)
 					layer->OnUpdate(timestep);
 			}
 
@@ -189,7 +189,7 @@ namespace Rynex {
 				if(nullptr != m_ImGuiLayer)
 				{
 					m_ImGuiLayer->Begin();
-					for (Ref<Layer>& layer : m_LayerStack)
+					for (Shared<Layer>& layer : m_LayerStack)
 						layer->OnImGuiRender();
 					m_ImGuiLayer->End();
 				}

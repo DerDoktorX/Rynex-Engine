@@ -22,7 +22,7 @@ namespace Rynex {
 	        VertexBufferAttributeTextureCoord = 1,
 	        VertexBufferAttributeNormale = 2
 	    };
-	    using VertexBufferSlotArray = std::array<Ref<VertexBuffer>, s_MaxVertexBufferArraySlot>;
+	    using VertexBufferSlotArray = std::array<Shared<VertexBuffer>, s_MaxVertexBufferArraySlot>;
 
 	    struct VertexAttributeSlotSource
 	    {
@@ -144,22 +144,22 @@ namespace Rynex {
 
 		const std::vector<VertexBufferSlotArray>& GetVertexBufferVecConst() const { return m_VertexBufferAttributeVec; }
 
-		const std::vector<Ref<IndexBuffer>>& GetShadeIndexBufferVecConst() const { return m_ShadeIABVec; }
-		const std::vector<Ref<IndexBuffer>>& GetDepthIndexBufferVecConst() const { return m_DepthIABVec; }
+		const std::vector<Shared<IndexBuffer>>& GetShadeIndexBufferVecConst() const { return m_ShadeIABVec; }
+		const std::vector<Shared<IndexBuffer>>& GetDepthIndexBufferVecConst() const { return m_DepthIABVec; }
 
 
 		// ---
 
 		const std::vector<Mesh::PerDrawObject>& GetPerDrawObjectsVecConst() const { return m_ShadePerDrawObjectVec; }
-		const std::vector<Ref<MeshSingle>>& GetMeshSingleVecConst() const { return m_SingleMeshVec; }
-		const std::vector<Ref<Material>>& GetMaterialsVecConst() const { return m_MaterialsVec; }
+		const std::vector<Shared<MeshSingle>>& GetMeshSingleVecConst() const { return m_SingleMeshVec; }
+		const std::vector<Shared<Material>>& GetMaterialsVecConst() const { return m_MaterialsVec; }
 
 		const std::vector<Mesh::PerDrawObject>& GetPerDrawObjectsShadeVec() const { return GetPerDrawObjectsVecConst(); }
 
 
 		const std::vector<PerDrawObject>& GetPerDrawObjectsDepthVec() const { return m_DepthPerDrawObjectVec; }
-		const std::vector<Ref<MeshSingle>>& GetMeshSingleVec() const { return GetMeshSingleVecConst(); }
-		const std::vector<Ref<Material>>& GetMaterialsVec() const { return GetMaterialsVecConst(); }
+		const std::vector<Shared<MeshSingle>>& GetMeshSingleVec() const { return GetMeshSingleVecConst(); }
+		const std::vector<Shared<Material>>& GetMaterialsVec() const { return GetMaterialsVecConst(); }
 
 		const MeshSource::EntityNodes& GetNodes() const {return m_Nodes;}
 		const std::vector<MeshSource::SourceMesh>& GetMeshSourcesConst() const { return m_SourceMeshes; }
@@ -174,7 +174,7 @@ namespace Rynex {
 
 		 void GenerateMeshDataIndividuallyBuffer();
 		
-		 bool IsOneToOne(Ref<MeshStatic> meshStatic) const;
+		 bool IsOneToOne(Shared<MeshStatic> meshStatic) const;
 		 
 		 static bool CheckVertexArraysIdentical(const std::vector<MeshVertices>* aVec, const std::vector<MeshVertices>* bVec);
 		 static bool CheckVertexArraysIdentical(const std::vector<uint32_t>* aVec, const std::vector<uint32_t>* bVec);
@@ -182,24 +182,24 @@ namespace Rynex {
 		 static uint32_t GetIndexVertexArraysIdentical(const std::vector<MeshSource::SourceVertex>& list, const std::vector<MeshVertices>* verticesVec, const std::vector<uint32_t>* indiciesVec);
 	private:
 		VertexBufferSlotArray& GetVertexBuffer(const uint32_t index) { return m_VertexBufferAttributeVec.at(index); }
-		Ref<IndexBuffer>& GetShadeIndexBuffer(const uint32_t index) { return m_ShadeIABVec.at(index); }
-		Ref<IndexBuffer>& GetDepthIndexBuffer(const uint32_t index) { return m_DepthIABVec.at(index); }
+		Shared<IndexBuffer>& GetShadeIndexBuffer(const uint32_t index) { return m_ShadeIABVec.at(index); }
+		Shared<IndexBuffer>& GetDepthIndexBuffer(const uint32_t index) { return m_DepthIABVec.at(index); }
 
 
 		std::vector<VertexBufferSlotArray>& GetVertexBufferVec() { return m_VertexBufferAttributeVec; }
 
-		std::vector<Ref<IndexBuffer>>& GetShadeIndexBufferVec() { return m_ShadeIABVec; }
-		std::vector<Ref<IndexBuffer>>& GetDepthIndexBufferVec() { return m_DepthIABVec; }
+		std::vector<Shared<IndexBuffer>>& GetShadeIndexBufferVec() { return m_ShadeIABVec; }
+		std::vector<Shared<IndexBuffer>>& GetDepthIndexBufferVec() { return m_DepthIABVec; }
 
 
-		std::vector<Ref<Material>>& GetMaterialsVec() { return m_MaterialsVec; }
+		std::vector<Shared<Material>>& GetMaterialsVec() { return m_MaterialsVec; }
 		std::vector<PerDrawObject>& GetPerDrawObjectsShadeVec() { return m_ShadePerDrawObjectVec; }
 		std::vector<PerDrawObject>& GetPerDrawObjectsDepthVec() { return m_ShadePerDrawObjectVec; }
 
-		std::vector<Ref<MeshSingle>>& GetMeshSingleVec() { return m_SingleMeshVec; }
+		std::vector<Shared<MeshSingle>>& GetMeshSingleVec() { return m_SingleMeshVec; }
 
-		const Ref<MeshStatic>& GetStaticMesh() const { return m_MeshStatic; }
-		void SetStaticMesh(const Ref<MeshStatic>& staticMesh) { m_MeshStatic = staticMesh; }
+		const Shared<MeshStatic>& GetStaticMesh() const { return m_MeshStatic; }
+		void SetStaticMesh(const Shared<MeshStatic>& staticMesh) { m_MeshStatic = staticMesh; }
 	    std::vector<MeshSource::SourceMesh>& GetMeshSources() { return m_SourceMeshes; }
 		void OptimizeMeshes();
 
@@ -236,16 +236,16 @@ namespace Rynex {
 		std::vector<Mesh::PerDrawObject> m_DepthPerDrawObjectVec;
 	    std::vector<VertexBufferSlotArray> m_VertexBufferAttributeVec;
 
-		std::vector<Ref<IndexBuffer>> m_ShadeIABVec;
-		std::vector<Ref<IndexBuffer>> m_DepthIABVec;
+		std::vector<Shared<IndexBuffer>> m_ShadeIABVec;
+		std::vector<Shared<IndexBuffer>> m_DepthIABVec;
 
-	    std::vector<Ref<MeshSingle>> m_SingleMeshVec;
-		std::vector<Ref<Material>> m_MaterialsVec;
+	    std::vector<Shared<MeshSingle>> m_SingleMeshVec;
+		std::vector<Shared<Material>> m_MaterialsVec;
 
 		EntityNodes m_Nodes;
 
-		Ref<StorageBuffer> m_StorageBuffer;
-		Ref<MeshStatic> m_MeshStatic;
+		Shared<StorageBuffer> m_StorageBuffer;
+		Shared<MeshStatic> m_MeshStatic;
 
 	private:
 		friend Mesh;
