@@ -109,6 +109,11 @@ AssetRegistry:
     Type: Scene
     Name: 3DCube_Hi.rynexscene
     ChangeTime: 2026-11-07 13:41:13
+  - Handle: 7505641770770751363
+    FilePath-ProjectMarker: Engine#!#/Engine-Resources/Editor-Assets/Models/Cube2.rystmesh
+    Type: MeshStatic
+    Name: Cube2.rystmesh
+    ChangeTime: 2026-12-21 13:19:00
   - Handle: 8042500216507757376
     FilePath-ProjectMarker: Project#!#/Assets/shaders/Texture.glsl
     Type: Shader
@@ -246,6 +251,11 @@ AssetRegistry:
     ChangeTime: 2026-11-20 15:47:12
   - Handle: 17807275880744538623
     FilePath-ProjectMarker: Engine#!#/Engine-Resources/Editor-Assets/Models/Cube.gltf
+    Type: MeshSource
+    Name: Cube.gltf
+    ChangeTime: 2026-11-16 13:27:25
+  - Handle: 17807375880754538623
+    FilePath-ProjectMarker: Engine#!#/Engine-Resources/Editor-Assets/Models/Cube2.gltf
     Type: MeshSource
     Name: Cube.gltf
     ChangeTime: 2026-11-16 13:27:25

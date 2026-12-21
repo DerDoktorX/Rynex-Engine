@@ -17,7 +17,7 @@ void TestDrawListImpl::SetUp()
     m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(byteSize);
     m_Cache->SetFrame(0);
 
-    Rynex::FileSystem::Path pathMesh("Engine-Resources/Editor-Assets/Models/Cube.rystmesh");
+    Rynex::FileSystem::Path pathMesh("Engine-Resources/Editor-Assets/Models/Cube2.rystmesh");
     m_MeshStatic = Rynex::AssetManager::GetAsset<Rynex::MeshStatic>(pathMesh);
     m_DrawList = Rynex::CreateRef<DrawListType>();
 }
@@ -30,29 +30,36 @@ void TestDrawListImpl::TearDown()
     TestApplicationSystem::TearDown();
 }
 
-const Rynex::Ref<Rynex::MeshSingle>& TestDrawListImpl::GetMeshSingle() const
+Rynex::Ref<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingle(const uint32_t meshIndex) const
 {
-    const uint32_t count = m_MeshStatic->GetSingleMeshObjectCount();
-    EXPECT_EQ(1u, count);
-    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = m_MeshStatic->GetSingleObjectData(0);
+    return GetMeshSingleFromMeshStatic(m_MeshStatic, meshIndex);
+}
+
+Rynex::Ref<Rynex::Material> TestDrawListImpl::GetMaterialSingle(const uint32_t meshIndex) const
+{
+    return GetMaterialFromMeshStatic(m_MeshStatic, meshIndex);
+}
+
+Rynex::Ref<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingleFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
+{
+    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = meshStatic->GetSingleObjectData(indexMeshSingle);
     const Rynex::Ref<Rynex::MeshSingle>& meshSingle = singleObjectMeshData.m_MeshSingle;
     EXPECT_NE(nullptr, meshSingle);
     return meshSingle;
 }
 
-const Rynex::Ref<Rynex::Material>& TestDrawListImpl::GetMaterialSingle() const
+Rynex::Ref<Rynex::Material> TestDrawListImpl::GetMaterialFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
 {
-    const uint32_t count = m_MeshStatic->GetSingleMeshObjectCount();
-    EXPECT_EQ(1u, count);
-    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = m_MeshStatic->GetSingleObjectData(0);
+    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = meshStatic->GetSingleObjectData(indexMeshSingle);
     const Rynex::Ref<Rynex::Material>& materiel = singleObjectMeshData.m_Material;
     EXPECT_NE(nullptr, materiel);
     return materiel;
 }
 
-TestDrawListImpl::InstanceSourceType TestDrawListImpl::GetSourceInstance(int entityID)
+
+TestDrawListImpl::InstanceSourceType TestDrawListImpl::GetSourceInstance(const int entityID)
 {
-    InstanceSourceType source{
+    const InstanceSourceType source{
         glm::mat4{ 1.0f }, entityID, 0, 0, 0
     };
     return source;
@@ -191,9 +198,9 @@ void TestDrawListImpl::SetupMaterielNoAssert()
 
 void TestDrawListImpl::SetupGeometryNoAssert()
 {
-    Rynex::Ref<Rynex::MeshSingle> meshStatic = GetMeshSingle();
+    Rynex::Ref<Rynex::MeshSingle> meshSingle = GetMeshSingle();
     EXPECT_NO_ASSERT(
-        m_DrawList->SetGeometry(meshStatic);
+        m_DrawList->SetGeometry(meshSingle);
     );
 }
 

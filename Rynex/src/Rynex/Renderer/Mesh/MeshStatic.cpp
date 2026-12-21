@@ -310,6 +310,13 @@ namespace Rynex {
 	}
 
 
+    const MeshStatic::SingleObjectMeshData& MeshStatic::GetSingleObjectData(const uint32_t index) const
+    {
+	    const uint32_t count = m_SingleObjectDataVec.size();
+	    RY_CORE_ASSERT(index < count, "Buffer Overflow: index = {} / size = {}", index, count);
+	    return m_SingleObjectDataVec.at(index);
+    }
+
 	void MeshStatic::UpdateData(uint32_t offset, uint32_t size, uint32_t steps, std::vector<glm::mat4>& globleChildrenMat, const glm::mat4& loaleMat) const
 	{
 		uint32_t sizeChi = m_SingleObjectDataVec.size();

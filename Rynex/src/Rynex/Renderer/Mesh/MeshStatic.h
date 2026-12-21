@@ -79,12 +79,12 @@ namespace Rynex {
 		const Ref<BindlessTextureArray>& GetBindlesTexureArray() const { return m_BindlesAlbedoTextureArray; }
 
 		const std::vector<MeshStatic::SingleObjectMeshData>& GetSingleObjectMesDataVec() const { return m_SingleObjectDataVec; }
-		const MeshStatic::SingleObjectMeshData& GetSingleObjectData(uint32_t index) const { RY_CORE_ASSERT(index < m_SingleObjectDataVec.size(), "Buffer Overflow"); return m_SingleObjectDataVec.at(index); }
-		const Ref<MeshSingle>& GetMeshFromObject(uint32_t index) const { return GetSingleObjectData(index).m_MeshSingle; }
-		const Ref<Material>& GetMaterialFromObject(uint32_t index) const { return GetSingleObjectData(index).m_Material; }
-		const glm::mat4& GetChildrenMatriceFromObject(uint32_t index) const { return GetSingleObjectData(index).m_LocaleCildrenMatrix; }
-		const UUID& GetMeshesIDFromMeshObject(uint32_t index) const { return GetSingleObjectData(index).GetHandle(); }
-		const Mesh::PerDrawObject& GetPerDrawObjectFromMeshObject(uint32_t index) const { return GetSingleObjectData(index).GetShadePerDrawObjectIndrect(); }
+		const MeshStatic::SingleObjectMeshData& GetSingleObjectData(uint32_t index) const;
+		const Ref<MeshSingle>& GetMeshFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_MeshSingle; }
+		const Ref<Material>& GetMaterialFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_Material; }
+		const glm::mat4& GetChildrenMatriceFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_LocaleCildrenMatrix; }
+		const UUID& GetMeshesIDFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetHandle(); }
+		const Mesh::PerDrawObject& GetPerDrawObjectFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetShadePerDrawObjectIndrect(); }
 
 
 

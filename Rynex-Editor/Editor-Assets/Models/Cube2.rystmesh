@@ -1,5 +1,5 @@
 Source-Mesh:
-  Path-ProjectMarker: Project#!#/Assets/Models/Cube2.gltf
-  Handle: 18069937736857528430
+  Path-ProjectMarker: Engine#!#/Engine-Resources/Editor-Assets/Models/Cube2.gltf
+  Handle: 17807375880754538623
 MeshNodes:
   []

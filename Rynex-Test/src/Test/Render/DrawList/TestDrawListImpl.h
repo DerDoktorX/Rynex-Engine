@@ -22,10 +22,14 @@ protected:
     using DrawCommandSourceType     = DrawCommandControllerType::Source;
 
     using DrawListType = Rynex::DrawListImpl<InstanceControllerType, GeometryControllerType, MaterialControllerType, DrawCommandControllerType>;
-    [[nodiscard]] const Rynex::Ref<Rynex::MeshSingle>& GetMeshSingle() const;
-    [[nodiscard]] const Rynex::Ref<Rynex::Material>& GetMaterialSingle() const;
+
+
+    [[nodiscard]] Rynex::Ref<Rynex::MeshSingle> GetMeshSingle(uint32_t meshIndex = 0) const;
+    [[nodiscard]] Rynex::Ref<Rynex::Material> GetMaterialSingle(uint32_t meshIndex = 0) const;
+    static Rynex::Ref<Rynex::Material> GetMaterialFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, uint32_t indexMeshSingle);
+    static Rynex::Ref<Rynex::MeshSingle> GetMeshSingleFromMeshStatic(const Rynex::Ref<Rynex::MeshStatic>& meshStatic, uint32_t indexMeshSingle);
     static InstanceSourceType GetSourceInstance(int entityID) ;
-    static DrawCommandSourceType GetSourceDrawCommand() ;
+    static DrawCommandSourceType GetSourceDrawCommand();
     static Rynex::Ref<Rynex::VertexBuffer> GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource) ;
     static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource);
     static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, uint32_t instanceCount, const Rynex::Ref<Rynex::MeshSingle>& meshSingle, const Rynex::Ref<Rynex::Material>& material);
