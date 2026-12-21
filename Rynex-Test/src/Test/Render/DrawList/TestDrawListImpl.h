@@ -37,9 +37,9 @@ protected:
     void SetupGeometryNoAssert();
     void SetupCommandSourceNoAssert();
     void SetupAllNoAssert();
-    void SetupInstancesNoAssert(uint32_t count, int entityIdMultiply = 1);
-    void CheckDrawListSlotCountNoAssert(uint32_t slot);
-    void CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(uint32_t slot, uint32_t mostElementCount, uint32_t smallestElementCount);
+    void SetupInstancesNoAssert(uint32_t count, int entityIdMultiply = 1) const;
+    void CheckDrawListSlotCountNoAssert(uint32_t slot) const;
+    void CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(uint32_t slot, uint32_t mostElementCount, uint32_t smallestElementCount) const;
     void CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_t shaderDrawResourceCount) const;
     void SetUp() override;
     void TearDown() override;

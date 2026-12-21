@@ -228,7 +228,7 @@ void TestDrawListImpl::SetupAllNoAssert()
     );
 }
 
-void TestDrawListImpl::SetupInstancesNoAssert(const uint32_t count, const int entityIdMultiply)
+void TestDrawListImpl::SetupInstancesNoAssert(const uint32_t count, const int entityIdMultiply) const
 {
     for (int i = 0; i <  count;++i)
     {
@@ -243,14 +243,14 @@ void TestDrawListImpl::SetupInstancesNoAssert(const uint32_t count, const int en
     }
 }
 
-void TestDrawListImpl::CheckDrawListSlotCountNoAssert(const uint32_t slot)
+void TestDrawListImpl::CheckDrawListSlotCountNoAssert(const uint32_t slot) const
 {
     EXPECT_NO_ASSERT(
         EXPECT_EQ(slot, m_DrawList->GetSlotCount());
     );
 }
 
-void TestDrawListImpl::CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(const uint32_t slot, const uint32_t mostElementCount, const uint32_t smallestElementCount)
+void TestDrawListImpl::CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(const uint32_t slot, const uint32_t mostElementCount, const uint32_t smallestElementCount) const
 {
     CheckDrawListSlotCountNoAssert(slot);
     EXPECT_NO_ASSERT(
