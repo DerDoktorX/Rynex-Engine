@@ -261,7 +261,7 @@ void TestDrawListImpl::CheckDrawListSlotCountMostElementCountSmallestElementCoun
     );
 }
 
-void TestDrawListImpl::CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_t shaderDrawResourceCount)
+void TestDrawListImpl::CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_t shaderDrawResourceCount) const
 {
     constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
     std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
