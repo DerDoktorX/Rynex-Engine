@@ -12,6 +12,19 @@
 class TestDrawListImpl : public TestApplicationSystem
 {
 protected:
+    struct ExpectedRenderShaderDrawResource
+    {
+        Rynex::Shared<Rynex::MeshSingle> m_MeshSingle;
+        Rynex::Shared<Rynex::Material> m_Material;
+        uint32_t m_InstanceCount;
+
+        ExpectedRenderShaderDrawResource(const Rynex::Shared<Rynex::MeshSingle>& meshSingle, const Rynex::Shared<Rynex::Material>& material, const uint32_t instanceCount)
+            : m_MeshSingle(meshSingle)
+            , m_Material(material)
+            , m_InstanceCount(instanceCount)
+        {
+        }
+    };
     using InstanceControllerType    = Rynex::Controller::InstanceDefault::DefaultController;
     using InstanceSourceType        = InstanceControllerType::Source;
 
@@ -33,14 +46,16 @@ protected:
     static Rynex::Shared<Rynex::VertexBuffer> GetInstanceVertexBuffer(const Rynex::ShaderDrawResource& shaderDrawResource) ;
     static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource);
     static void CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, uint32_t instanceCount, const Rynex::Shared<Rynex::MeshSingle>& meshSingle, const Rynex::Shared<Rynex::Material>& material);
-    void SetupMaterielNoAssert();
-    void SetupGeometryNoAssert();
+    void SetupMaterielNoAssert(uint32_t meshIndex = 0);
+    void SetupGeometryNoAssert(uint32_t meshIndex = 0);
     void SetupCommandSourceNoAssert();
     void SetupAllNoAssert();
     void SetupInstancesNoAssert(uint32_t count, int entityIdMultiply = 1) const;
     void CheckDrawListSlotCountNoAssert(uint32_t slot) const;
     void CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(uint32_t slot, uint32_t mostElementCount, uint32_t smallestElementCount) const;
     void CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_t shaderDrawResourceCount) const;
+    std::vector<Rynex::ShaderDrawResource> GetShaderDrawResourceVecFromFlushCommand(uint32_t shaderDrawResourceCount) const;
+    void CheckFlushCommandShaderDrawResourceFilledNoAssert(std::initializer_list<ExpectedRenderShaderDrawResource> list) const;
     void SetUp() override;
     void TearDown() override;
 
