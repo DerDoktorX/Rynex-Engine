@@ -123,7 +123,7 @@ namespace Rynex {
 		void OnConectToRenderer();
 		void OnDisconnectToRenderer();
 
-		static Shared<Scene> GetRefInPlace(Scene* scenePtr);
+		static Shared<Scene> GetSharedInPlace(Scene* scenePtr);
 	private:
 		template<typename T>
 		void OnComponentAdded(Entity entity, T& component);

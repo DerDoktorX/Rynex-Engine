@@ -7,43 +7,43 @@
 namespace Rynex {
 
 
-	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlesTextureArray(uint32_t initCount)
+	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlessTextureArray(uint32_t initCount)
 	{
 		switch (Renderer::GetAPI())
 		{
-			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Curently not supportet"); return nullptr;
+			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Currently not supported"); return nullptr;
 			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLBindlessTextureArray>(initCount);
 				
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
-	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlesTextureArray(std::vector<Shared<Texture>>&& tex)
+	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlessTextureArray(std::vector<Shared<Texture>>&& texture)
 	{ 
 		switch (Renderer::GetAPI())
 		{
-			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Curently not supportet"); return nullptr;
-			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLBindlessTextureArray>(std::move(tex));
+			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Currently not supported"); return nullptr;
+			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLBindlessTextureArray>(std::move(texture));
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 	}
-	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlesTextureArray(std::initializer_list<Shared<Texture>> tex)
+	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlessTextureArray(std::initializer_list<Shared<Texture>> texture)
 	{
 		switch (Renderer::GetAPI())
 		{
-			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Curently not supportet"); return nullptr;
-			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLBindlessTextureArray>(tex);
+			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Currently not supported"); return nullptr;
+			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLBindlessTextureArray>(texture);
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");
 		return nullptr;
 
 	}
-	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlesTextureArray()
+	Shared<BindlessTextureArray> BindlessTextureArray::CreateBindlessTextureArray()
 	{
 		switch (Renderer::GetAPI())
 		{
-			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Curently not supportet"); return nullptr;
+			case RendererAPI::API::None:	RY_CORE_ASSERT(false, "RendererAPI::None is Currently not supported"); return nullptr;
 			case RendererAPI::API::OpenGL:	return CreateShared<OpenGLBindlessTextureArray>();
 		}
 		RY_CORE_ASSERT(false, "Unknown RenderAPI!");

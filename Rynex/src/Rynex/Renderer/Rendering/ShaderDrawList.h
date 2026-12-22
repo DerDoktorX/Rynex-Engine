@@ -52,7 +52,7 @@ namespace Rynex {
 			return !IsEqualSort(right);
 		}
 
-		bool IsEqualSort(const BindingShaderLayoutStatic& right) const;
+		bool IsEqualSort(const BindingShaderLayoutStatic& bindingShaderLayoutRight) const;
         bool IsEqualSort(const Shared<BindingShaderLayoutStatic>& right) const;
         bool IsEqualComplete(const Shared<BindingShaderLayoutStatic>& right) const;
 

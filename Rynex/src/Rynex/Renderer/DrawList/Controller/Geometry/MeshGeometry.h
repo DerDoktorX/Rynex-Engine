@@ -11,12 +11,12 @@ namespace Rynex::Controller {
 
     namespace GeometryDefault {
 
-        class Interface : public RefInterface<MeshSingle>
+        class Interface : public SharedInterface<MeshSingle>
         {
         public:
             using Indices = int;
             Interface()
-                : RefInterface<MeshSingle>()
+                : SharedInterface<MeshSingle>()
             {
             }
 

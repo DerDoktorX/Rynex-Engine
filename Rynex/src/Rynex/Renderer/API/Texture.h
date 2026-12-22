@@ -252,8 +252,8 @@ namespace Rynex {
 		virtual void UnBind(uint32_t slot = 0) const = 0;
 		virtual void UnBindImage(Access access, uint32_t slot = 0) const = 0;
 		
-		virtual void BindLessTex() = 0;
-		virtual void UnBindLessTex() = 0;
+		virtual void BindlessTexture() = 0;
+		virtual void UnBindlessTexture() = 0;
 		virtual uint64_t GetBindlessHandle() const = 0;// GetBindlessHandle
 
 		virtual void Resize1D(uint32_t width) = 0;

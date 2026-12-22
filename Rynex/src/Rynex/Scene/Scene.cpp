@@ -800,9 +800,9 @@ namespace Rynex {
 
 #pragma endregion
 
-	Shared<Scene> Scene::GetRefInPlace(Scene* scenePtr)
+	Shared<Scene> Scene::GetSharedInPlace(Scene* scenePtr)
 	{
-		Shared<Scene> sceneRef = Asset::GetRefInPlaceType<Scene>(scenePtr);
+		Shared<Scene> sceneRef = Asset::GetSharedInPlaceType<Scene>(scenePtr);
 		return sceneRef;
 	}
 

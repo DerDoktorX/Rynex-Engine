@@ -4,7 +4,7 @@
 #include <Rynex/Renderer/PiplineObjects/Piplines/PiplineBase.h>
 
 namespace Rynex{
-	PiplineRefBaseVec::PiplineRefBaseVec()
+	PiplineSharedBaseVec::PiplineSharedBaseVec()
 		: m_OutPutLayout()
 		, m_PiplineIndex(0u)
 		, m_PiplineVec()
@@ -12,7 +12,7 @@ namespace Rynex{
 	}
 
 
-	void PiplineRefBaseVec::ResetFramePipline()
+	void PiplineSharedBaseVec::ResetFramePipline()
 	{
 		const uint32_t count = m_PiplineVec.size();
 		RY_CORE_ASSERT(m_PiplineIndex <= count, "PiplineIndex should be not be greater then the stack at max only equal!");
@@ -25,7 +25,7 @@ namespace Rynex{
 		m_PiplineIndex = 0u;
 	}
 
-	void PiplineRefBaseVec::ResetExpectedIndex()
+	void PiplineSharedBaseVec::ResetExpectedIndex()
 	{
 		const uint32_t count = m_PiplineVec.size();
 		RY_CORE_ASSERT(m_PiplineIndex <= count, "PiplineIndex should be not be greater then the stack at max only equal but equal is also not expected!");
@@ -33,12 +33,12 @@ namespace Rynex{
 		m_PiplineIndex = 0u;
 	}
 
-	void PiplineRefBaseVec::SetValidOutPut(const BufferLayout& layout)
+	void PiplineSharedBaseVec::SetValidOutPut(const BufferLayout& layout)
 	{
 		m_OutPutLayout = layout;
 	}
 
-	const BufferLayout& PiplineRefBaseVec::GetValidOutPut() const
+	const BufferLayout& PiplineSharedBaseVec::GetValidOutPut() const
 	{
 		return m_OutPutLayout;
 	}

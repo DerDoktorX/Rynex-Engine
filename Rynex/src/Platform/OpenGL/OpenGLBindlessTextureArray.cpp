@@ -9,38 +9,37 @@ namespace Rynex {
 #pragma region OpenGLBindlesTextureArray
 
 	OpenGLBindlessTextureArray::OpenGLBindlessTextureArray()
-		: m_Buffer(s_Target, nullptr, 0u, s_BufferFlag)
-		, m_ByteSize(0u)
+		: m_TexturesMap()
+		, m_Buffer(s_Target, nullptr, 0u, s_BufferFlag)
 		, m_Count(0u)
-		, m_LastBindeSlot(-1)
-		, m_TexturesMap()
+		, m_ByteSize(0u)
+		, m_LastBindSlot(-1)
 	{
-		InvalideData();
+		InvalidData();
 	}
 
-	OpenGLBindlessTextureArray::OpenGLBindlessTextureArray(uint32_t initCount)
-		: m_Buffer(s_Target, nullptr, initCount * sizeof(uint64_t), s_BufferFlag)
-		, m_ByteSize(initCount * sizeof(uint64_t))
+	OpenGLBindlessTextureArray::OpenGLBindlessTextureArray(const uint32_t initCount)
+		: m_TexturesMap()
+		, m_Buffer(s_Target, nullptr, initCount * sizeof(uint64_t), s_BufferFlag)
 		, m_Count(initCount)
-		, m_LastBindeSlot(-1)
-		, m_TexturesMap()
+		, m_ByteSize(initCount * sizeof(uint64_t))
+		, m_LastBindSlot(-1)
 	{
-		
-		InvalideData();
+		InvalidData();
 	}
 
-	OpenGLBindlessTextureArray::OpenGLBindlessTextureArray(std::vector<Shared<Texture>>&& texVec)
-		: m_Buffer(s_Target, nullptr, texVec.size() * sizeof(uint64_t), s_BufferFlag)
-		, m_ByteSize(texVec.size() * sizeof(uint64_t))
-		, m_Count(texVec.size())
-		, m_LastBindeSlot(-1)
+	OpenGLBindlessTextureArray::OpenGLBindlessTextureArray(std::vector<Shared<Texture>>&& textureVecMove)
+		: m_Buffer(s_Target, nullptr, textureVecMove.size() * sizeof(uint64_t), s_BufferFlag)
+		, m_Count(textureVecMove.size())
+		, m_ByteSize(textureVecMove.size() * sizeof(uint64_t))
+		, m_LastBindSlot(-1)
 	{
-		std::vector<Shared<Texture>> texureVec = std::move(texVec);
-		for (const Shared<Texture>& texure : texureVec)
+		const std::vector<Shared<Texture>> textureVec = std::move(textureVecMove);
+		for (const Shared<Texture>& texture : textureVec)
 		{
-			SubmiteTextureVectorData(texure);
+			SubmitTextureVectorData(texture);
 		}
-		InvalideData();
+		InvalidData();
 	}
 
 	OpenGLBindlessTextureArray::~OpenGLBindlessTextureArray()
@@ -50,7 +49,7 @@ namespace Rynex {
 		DestroyID();
 	}
 
-    void OpenGLBindlessTextureArray::SetBufferFlag(BufferFlagGPU flag)
+    void OpenGLBindlessTextureArray::SetBufferFlag(const BufferFlagGPU flag)
     {
 	    m_Buffer.SetBufferFlag(s_Target, flag);
     }
@@ -67,24 +66,24 @@ namespace Rynex {
 
 	void OpenGLBindlessTextureArray::Bind(uint32_t slot)
 	{		
-		AktivateBindlesTextures();
+		ActivateBindlessTextures();
 		m_Buffer.BindSlot(s_Target, slot);
 	}
 
 	void OpenGLBindlessTextureArray::UnBind(uint32_t slot)
 	{
-		DeactivateBindlesTextures();
+		DeactivateBindlessTextures();
 		m_Buffer.UnBindSlot(s_Target, slot);
 	}
 
 	void OpenGLBindlessTextureArray::ActivateTextures()
 	{
-		AktivateBindlesTexturesSafe();
+		ActivateBindlessTexturesSafe();
 	}
 
 	void OpenGLBindlessTextureArray::DeactivateTextures()
 	{
-		DeactivateBindlesTexturesSafe();
+		DeactivateBindlessTexturesSafe();
 	}
 
 	
@@ -97,14 +96,14 @@ namespace Rynex {
 
 	int OpenGLBindlessTextureArray::SubmitTextures(const Shared<Texture>& texture)
 	{
-		int index = SubmiteTextureVectorData(texture);
+		int index = SubmitTextureVectorData(texture);
 
 		return index;
 	}
 
 	void OpenGLBindlessTextureArray::FlushTextures()
 	{
-		LoadeBindlesHandles();
+		LoadBindlessHandles();
 	}
 
 	void OpenGLBindlessTextureArray::ClearTextures()
@@ -118,23 +117,23 @@ namespace Rynex {
 	{
 		if (m_TexturesMap.HasObject(texture))
 		{
-			Shared<OpenGLTextureStorageModern> texRef = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
-			texRef->RemoveParent(this);
+			Shared<OpenGLTextureStorageModern> textureShared = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+			textureShared->RemoveParent(this);
 			m_TexturesMap.EraseFromObject(texture);
 
-			LoadeBindlesHandles();
+			LoadBindlessHandles();
 		}
 	}
 
-	void OpenGLBindlessTextureArray::SwapTexture(const Shared<Texture>& fromTexture, const Shared<Texture>& toTexture)
+	void OpenGLBindlessTextureArray::SwapTexture(const Shared<Texture>& srcTexture, const Shared<Texture>& dstTexture)
 	{
-		Shared<OpenGLTextureStorageModern> fromTexRef = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(fromTexture);
-		fromTexRef->RemoveParent(this);
+		Shared<OpenGLTextureStorageModern> srcTextureShared = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(srcTexture);
+		srcTextureShared->RemoveParent(this);
 
-		m_TexturesMap.ChangeKeyObject(fromTexture, toTexture);
+		m_TexturesMap.ChangeKeyObject(srcTexture, dstTexture);
 
-		Shared<OpenGLTextureStorageModern> toTexRef = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(toTexture);
-		toTexRef->AddParent(this);
+		Shared<OpenGLTextureStorageModern> dstTextureShared = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(dstTexture);
+		dstTextureShared->AddParent(this);
 	}
 
 	int OpenGLBindlessTextureArray::GetStoredTextureIndex(const Shared<Texture>& texture) const
@@ -160,24 +159,24 @@ namespace Rynex {
 		return false;
 	}
 
-	bool OpenGLBindlessTextureArray::HasTextureStoredOn(const Shared<Texture>& texture, int slot) const
+	bool OpenGLBindlessTextureArray::HasTextureStoredOn(const Shared<Texture>& texture, const int slot) const
 	{
-		if (slot >= m_TexturesMap.Size())
+		if (m_TexturesMap.Size() <= slot)
 			return false;
 
 
-		const Texture* texSearchPtr = texture.get();
+		const Texture* textureSearchPtr = texture.get();
 		
-		const Shared<Texture>& texElementRef = m_TexturesMap.GetDataFromIndex(slot);
-		const Texture* texElementPtr = texElementRef.get();
+		const Shared<Texture>& textureElementShared = m_TexturesMap.GetDataFromIndex(slot);
+		const Texture* textureElementPtr = textureElementShared.get();
 
-		return texSearchPtr == texElementPtr;
+		return textureSearchPtr == textureElementPtr;
 	}
 
-	const Shared<Texture>& OpenGLBindlessTextureArray::GetTexture(int slot) const
+	const Shared<Texture>& OpenGLBindlessTextureArray::GetTexture(const int slot) const
 	{
-		const Shared<Texture>& texElement = m_TexturesMap.GetDataFromIndex(slot);
-		return texElement;
+		const Shared<Texture>& textureElement = m_TexturesMap.GetDataFromIndex(slot);
+		return textureElement;
 	}
 
 
@@ -199,162 +198,154 @@ namespace Rynex {
 
 	void OpenGLBindlessTextureArray::DestroyID()
 	{
-		DeactivateBindlesTexturesSafe();
+		DeactivateBindlessTexturesSafe();
 
 		m_TexturesMap.Clear();
 	}
 
-	void OpenGLBindlessTextureArray::InvalideData()
+	void OpenGLBindlessTextureArray::InvalidData()
 	{
-		RY_EXE_ON_MAIN_THREAD_RESUME(OpenGLBindlessTextureArray::InvalideData);
+		RY_EXE_ON_MAIN_THREAD_RESUME(OpenGLBindlessTextureArray::InvalidData);
 
-		LoadeBindlesHandles();
+		LoadBindlessHandles();
 	}
 
 	int64_t OpenGLBindlessTextureArray::GetKey(const Shared<Texture>& texture) const
 	{
 		Texture* ptrTexture = texture.get();
-		int64_t key = (int64_t)ptrTexture;
+		const int64_t key = reinterpret_cast<int64_t>(ptrTexture);
 		return key;
 	}
 
 	int64_t OpenGLBindlessTextureArray::GetKey(OpenGLTextureStorageModern* ptrTexture) const
 	{
-		int64_t key = (int64_t)ptrTexture;
+		const int64_t key = reinterpret_cast<int64_t>(ptrTexture);
 		return key;
 	}
 
 	int OpenGLBindlessTextureArray::AddTextureVectorData(const Shared<Texture>& texture)
 	{
-		// int64_t key = GetKey(texture);
 		if(m_TexturesMap.HasObject(texture))
-		{
-			int index = m_TexturesMap.GetObjectIndex(texture);
-			return index;
-		}
-		else
-		{
-			int index = m_TexturesMap.AddObjectIndex( texture);			
-			Shared<OpenGLTextureStorageModern> texRef = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
-			texRef->AddParent(this);
-			LoadeBindlesHandles();
-			return index;
-		}
+		    return m_TexturesMap.GetObjectIndex(texture);
+
+		const int index = m_TexturesMap.AddObjectIndex( texture);
+		const Shared<OpenGLTextureStorageModern> textureShared = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+		textureShared->AddParent(this);
+		LoadBindlessHandles();
+		return index;
+
 	}
 
-	int OpenGLBindlessTextureArray::SubmiteTextureVectorData(const Shared<Texture>& texture)
+	int OpenGLBindlessTextureArray::SubmitTextureVectorData(const Shared<Texture>& texture)
 	{
 		if (m_TexturesMap.HasObject(texture))
 		{
-			int index = m_TexturesMap.GetObjectIndex(texture);
+			const int index = m_TexturesMap.GetObjectIndex(texture);
 			return index;
 		}
-		else
+
+		const int index = m_TexturesMap.AddObjectIndex(texture);
+
+		const Shared<OpenGLTextureStorageModern> textureShared = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
+		textureShared->AddParent(this);
+
+		return index;
+	}
+
+
+
+	void OpenGLBindlessTextureArray::ActivateBindlessTextures()
+	{
+		for (Shared<Texture>& texture : m_TexturesMap)
 		{
-			int index = m_TexturesMap.AddObjectIndex(texture);
-
-			Shared<OpenGLTextureStorageModern> texRef = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
-			texRef->AddParent(this);
-
-
-			return index;
+			texture->BindlessTexture();
 		}
 	}
 
-	void OpenGLBindlessTextureArray::AktivateBindlesTextures()
+	void OpenGLBindlessTextureArray::ActivateBindlessTexturesSafe()
 	{
-		for (Shared<Texture>& tex : m_TexturesMap)
+		for (Shared<Texture>& texture : m_TexturesMap)
 		{
-			tex->BindLessTex();
+			if (!texture->IsBindLessTexActiv())
+				texture->BindlessTexture();
 		}
 	}
 
-	void OpenGLBindlessTextureArray::AktivateBindlesTexturesSafe()
+	void OpenGLBindlessTextureArray::DeactivateBindlessTextures()
 	{
-		for (Shared<Texture>& tex : m_TexturesMap)
+		for (Shared<Texture>& texture : m_TexturesMap)
 		{
-			if (!tex->IsBindLessTexActiv())
-				tex->BindLessTex();
+			texture->UnBindlessTexture();
 		}
 	}
 
-	void OpenGLBindlessTextureArray::DeactivateBindlesTextures()
+	void OpenGLBindlessTextureArray::DeactivateBindlessTexturesSafe()
 	{
-		for (Shared<Texture>& tex : m_TexturesMap)
+		for (Shared<Texture>& texture : m_TexturesMap)
 		{
-			tex->UnBindLessTex();
+			if (texture->IsBindLessTexActiv())
+				texture->UnBindlessTexture();
 		}
 	}
 
-	void OpenGLBindlessTextureArray::DeactivateBindlesTexturesSafe()
+	void OpenGLBindlessTextureArray::LoadBindlessHandles()
 	{
-		for (Shared<Texture>& tex : m_TexturesMap)
-		{
-			if (tex->IsBindLessTexActiv())
-				tex->UnBindLessTex();
-		}
-	}
-
-	void OpenGLBindlessTextureArray::LoadeBindlesHandles()
-	{
-		uint32_t countTex = m_TexturesMap.Size();
-		uint32_t oldCount = m_Count;
+		const uint32_t countTextures = m_TexturesMap.Size();
+		const uint32_t oldCount = m_Count;
 		
 
 		m_Count = m_TexturesMap.Size();
 		m_ByteSize = m_Count * sizeof(uint64_t);
 		
-		std::vector<uint64_t> bindlesTextureHandleVec;
-		bindlesTextureHandleVec.reserve(m_Count);
+		std::vector<uint64_t> bindlessTextureHandleVec;
+		bindlessTextureHandleVec.reserve(m_Count);
 
-		for (const Shared<Texture>& tex : m_TexturesMap)
+		for (const Shared<Texture>& texture : m_TexturesMap)
 		{
-			uint64_t bindlesTexHandle = tex->GetBindlessHandle();
-			bindlesTextureHandleVec.emplace_back(bindlesTexHandle);
+			uint64_t bindlessTexHandle = texture->GetBindlessHandle();
+			bindlessTextureHandleVec.emplace_back(bindlessTexHandle);
 		}
-		const uint8_t* bindlesTexHandlesDataPtr = reinterpret_cast<const uint8_t*>(bindlesTextureHandleVec.data());
-		if (oldCount == countTex)
-			m_Buffer.SetData(s_Target, bindlesTexHandlesDataPtr, 0, m_ByteSize);
+		const uint8_t* bindlessTexHandlesDataPtr = reinterpret_cast<const uint8_t*>(bindlessTextureHandleVec.data());
+		if (oldCount == countTextures)
+			m_Buffer.SetData(s_Target, bindlessTexHandlesDataPtr, 0, m_ByteSize);
 		else
-			m_Buffer.ResizeData(s_Target, bindlesTexHandlesDataPtr, m_ByteSize, s_BufferFlag);
+			m_Buffer.ResizeData(s_Target, bindlessTexHandlesDataPtr, m_ByteSize, s_BufferFlag);
 		
 
 	}
 
-	
-
-	void OpenGLBindlessTextureArray::OnChildeSpecifcationChange(OpenGLTextureStorageModern* ptrTex)
+	void OpenGLBindlessTextureArray::OnChildSpecificationChange(OpenGLTextureStorageModern* ptrTexture)
 	{
-		int64_t key = GetKey(ptrTex);
-		if (m_TexturesMap.HasKey(key))
-		{
-			uint32_t index = m_TexturesMap.GetIndex(key);
-			uint32_t offsetBytes = index * sizeof(uint64_t);
-			uint32_t sizeBytes = sizeof(uint64_t);
+		const int64_t key = GetKey(ptrTexture);
+		if (!m_TexturesMap.HasKey(key))
+		    return;
+		const uint32_t index = m_TexturesMap.GetIndex(key);
+		const uint32_t offsetBytes = index * sizeof(uint64_t);
+        constexpr uint32_t sizeBytes = sizeof(uint64_t);
 
-			uint64_t bindlesTexHandle = ptrTex->GetBindlessHandle();
-			const uint64_t* bindlesTexHandlesDataPtr = &bindlesTexHandle;
+		const uint64_t bindlessTexHandle = ptrTexture->GetBindlessHandle();
+		const uint64_t* bindlessTexHandlesDataPtr = &bindlessTexHandle;
 
-			const uint8_t* bindlesTexHandlesByteDataPtr = reinterpret_cast<const uint8_t*>(bindlesTexHandlesDataPtr);
+		const uint8_t* bindlessTexHandlesByteDataPtr = reinterpret_cast<const uint8_t*>(bindlessTexHandlesDataPtr);
 
-			m_Buffer.SetData(s_Target, bindlesTexHandlesByteDataPtr, offsetBytes, sizeBytes);
-		}
+		m_Buffer.SetData(s_Target, bindlessTexHandlesByteDataPtr, offsetBytes, sizeBytes);
+
 	}
 
-	void OpenGLBindlessTextureArray::OnChildeDataChange(OpenGLTextureStorageModern* ptrTex)
+	void OpenGLBindlessTextureArray::OnChildDataChange(OpenGLTextureStorageModern* ptrTexture)
 	{
 		// don't care
 	}
 
 	
 
-	void OpenGLBindlessTextureArray::OnChildeDestroy(OpenGLTextureStorageModern* ptrTex)
+	void OpenGLBindlessTextureArray::OnChildDestroy(OpenGLTextureStorageModern* ptrTexture)
 	{
-		int64_t key = GetKey(ptrTex);
+		const int64_t key = GetKey(ptrTexture);
 		if (m_TexturesMap.HasKey(key))
 		{
 			m_TexturesMap.EraseFromKey(key);
-			LoadeBindlesHandles();
+			LoadBindlessHandles();
 		}
 
 	}

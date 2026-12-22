@@ -11,8 +11,8 @@ namespace Rynex {
 	public:
 		template<typename T>
 		OpenGLArrayBuffer(uint32_t target, std::vector<T>&& data, uint32_t usage)
-			: m_Usage(usage)
-			, m_RendererID(0u)
+			: m_RendererID(0u)
+			, m_Usage(usage)
 		{
 			std::vector<T> dataCopy = std::move(data);
 			ConvertVector<T, uint8_t>(dataCopy, m_Data);
@@ -113,7 +113,7 @@ namespace Rynex {
 	private:
 		static constexpr const uint32_t s_OpenGLDefaultBuffer = 0u;
 	private:
-		OpenGLFence m_FanceObject;
+		OpenGLFence m_FancObject;
 		std::vector<uint8_t> m_Data;
 
 		uint32_t m_RendererID;

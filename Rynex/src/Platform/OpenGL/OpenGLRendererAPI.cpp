@@ -447,7 +447,7 @@ namespace Rynex {
 	{
 		uint32_t stride = sizeof(DrawElementsIndirectCommandOpenGL) - indirectStrideSize;
 		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
-		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
+		GLenum mode = vertexArrayGL->GetPrimitiveOpenGLMode();
 
 		glMultiDrawElementsIndirect(mode, GL_UNSIGNED_INT, indrictDraw, drawCount, stride);
 	}
@@ -457,7 +457,7 @@ namespace Rynex {
 		uint32_t stride = sizeof(DrawElementsIndirectCommandOpenGL) - indirectStrideSize;
 		vertexArray->Bind();
 		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
-		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
+		GLenum mode = vertexArrayGL->GetPrimitiveOpenGLMode();
 
 
 		glMultiDrawElementsIndirect(mode, GL_UNSIGNED_INT,nullptr, drawCount, stride);
@@ -471,7 +471,7 @@ namespace Rynex {
 
 
 		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
-		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
+		GLenum mode = vertexArrayGL->GetPrimitiveOpenGLMode();
 
 		uint32_t indexCount = drawObject.m_IndexCount;
 		uint32_t indexfirst = drawObject.m_FirstIndex;
@@ -503,7 +503,7 @@ namespace Rynex {
 		
 	
 		Shared<OpenGLVertexArray> vertexArrayGL = std::static_pointer_cast<OpenGLVertexArray>(vertexArray);
-		GLenum mode = vertexArrayGL->GetPrimitvOpenGLMode();
+		GLenum mode = vertexArrayGL->GetPrimitiveOpenGLMode();
 		uint32_t count = indriectBuffer->GetCount();
 		glMultiDrawElementsIndirect(mode, GL_UNSIGNED_INT, nullptr, count, stride);
 		GL_CHECK_LOOP();

@@ -39,48 +39,6 @@ namespace Rynex {
 		}
 
 
-
-
-
-
-		// This Funktion Add A Butte and You Can Drag and Drop Items From your AssetManger in there, and Add A Dealte For Removing The Asset
-		// The Second Arge is the not Ref<...> only ...
-		// This Funktion Works only Withe UUID Assets
-#if RY_SCENE_HIERACHY_PANNEL_DRAG_AND_DROP
-		template<typename T>
-		static bool DragDropButtenForAsset(Ref<T> *compontenItem, const char* buttenName, AssetType assetType)
-		{
-			bool result = false;
-			ImGui::Button(buttenName, ImVec2(100.0f, 0.0f));
-			if (ImGui::BeginDragDropTarget())
-			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(Asset::GetAssetTypeDragAndDropName(assetType).c_str() ))
-				{
-
-
-#if RY_EDITOR_ASSETMANGER_THREADE
-					AssetManager::GetAssetAsync<T>(*(AssetHandle*)payload->Data, compontenItem);
-					result = true;
-#else
-					*compontenItem = AssetManager::GetAsset<T>(*(AssetHandle*)payload->Data);
-#endif
-				}
-				ImGui::EndDragDropTarget();
-
-			}
-			if (*compontenItem != nullptr)
-			{
-				ImGui::SameLine();
-				if (ImGui::Button("Dealte", ImVec2(100.0f, 0.0f)))
-				{
-					*compontenItem = nullptr;
-					result = true;
-				}
-			}
-			return result;
-		}
-#else
-
 		template<typename Comp>
 		static bool DragDropButtenForAssetMeshStatic(Entity entity, Shared<MeshStatic>& componentItem, const char* buttenName, AssetType assetType)
 		{
@@ -92,19 +50,16 @@ namespace Rynex {
 				{
 					const AssetHandle* handlePtr = static_cast<const AssetHandle*>(payload->Data);
 					AssetHandle handle = *handlePtr;
-#if 1
+
 					const Scene* scenePtrConst = entity.GetScenePtr();
 					Scene* scenePtr = const_cast<Scene*>(scenePtrConst);
 
 					int entityID = entity.GetEntityHandle();
-					Shared<Scene> sceneRef = Scene::GetRefInPlace(scenePtr);
+					Shared<Scene> sceneRef = Scene::GetSharedInPlace(scenePtr);
 					std::function<void(Shared<MeshStatic>, Shared<Scene>, int)> func = Entity::OnAssetLoded<Comp, MeshStatic>;
 
 					const Shared<LodePromisType<MeshStatic, Scene, int>> promis = CreateShared<LodePromisType<MeshStatic, Scene, int>>(sceneRef, func, entityID);
 					AssetManager::GetAssetAsyncPromis<MeshStatic, Scene, int>(handle, promis);
-#else
-					componentItem = AssetManager::GetAsset<MeshStatic>(handle);
-#endif
 				}
 				ImGui::EndDragDropTarget();
 
@@ -145,7 +100,7 @@ namespace Rynex {
 					Scene* scenePtr = const_cast<Scene*>(scenePtrConst);
 
 					int entityID = entity.GetEntityHandle();
-					Shared<Scene> sceneRef = Scene::GetRefInPlace(scenePtr);
+					Shared<Scene> sceneRef = Scene::GetSharedInPlace(scenePtr);
 					std::function<void(Shared<T>, Shared<Scene>, int)> func = Entity::OnAssetLoded<N, T>;
 
 					Shared<LodePromisType<T, Scene, int>> promis = CreateShared<LodePromisType<T, Scene, int>>(sceneRef, func, entityID);
@@ -168,83 +123,13 @@ namespace Rynex {
 			return result;
 		}
 
-#endif
-#if RY_SCENE_HIERACHY_PANNEL_DRAG_AND_DROP
-		template<typename T>
-		static bool DragDropButtenForAsset(Weak<T>* compontenItem, const char* buttenName, AssetType assetType)
-		{
-			bool result = false;
-			ImGui::Button(buttenName, ImVec2(100.0f, 0.0f));
-			if (ImGui::BeginDragDropTarget())
-			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(Asset::GetAssetTypeDragAndDropName(assetType).c_str()))
-				{
-#if RY_EDITOR_ASSETMANGER_THREADE
-					AssetManager::GetAssetAsync<T>(*(AssetHandle*)payload->Data, compontenItem);
-#else
-					* compontenItem = AssetManager::GetAsset<T>(*(AssetHandle*)payload->Data);
-#endif
-					result = true;
-				}
-				ImGui::EndDragDropTarget();
 
-			}
-
-
-			if (compontenItem != nullptr)
-			{
-				Ref<T> item = compontenItem->lock();
-				if(item != nullptr)
-				{
-					ImGui::SameLine();
-					if (ImGui::Button("Dealte", ImVec2(100.0f, 0.0f)))
-					{
-						item = nullptr;
-						compontenItem->reset();
-						result = true;
-					}
-				}
-			}
-			return result;
-
-		}
-
-		static bool DargDropTextureButten(Ref<Texture>* compontenItem)
-		{
-			DragDropButtenForAsset<Texture>(compontenItem, "Texture", AssetType::Texture2D);
-		}
-
-
-		static bool DargDropTextureButten(Weak<Texture>* compontenItem)
-		{
-			return DragDropButtenForAsset<Texture>(compontenItem, "Texture", AssetType::Texture2D);
-		}
-
-		static void DargDropShaderButten(Ref<Shader>* compontenItem)
-		{
-			DragDropButtenForAsset<Shader>(compontenItem, "Shader", AssetType::Shader);
-		}
-
-
-		static void DargDropShaderButten(Ref<MeshStatic>* compontenItem)
-		{
-
-			Ref<MeshSource>* meshSource = nullptr;
-			DragDropButtenForAsset<MeshSource>(meshSource, "MeshStatic", AssetType::MeshSource);
-
-
-			if (nullptr == compontenItem)
-			{
-
-			}
-		}
-#else
 		template<typename Comp>
-		static bool DargDropTextureButten(Entity e, Weak<Texture>& tex)
+		static bool DargDropTextureButten(Entity entity, Weak<Texture>& texture)
 		{
-			return DragDropButtenForAsset<Texture, Comp>(e, tex, "Texture", AssetType::Texture2D);
+			return DragDropButtenForAsset<Texture, Comp>(entity, texture, "Texture", AssetType::Texture2D);
 		}
-#endif
+
 		static void DargDropFontButten(TextComponent& text)
 		{
 			bool pressed = ImGui::Button("Font", ImVec2(100.0f, 0.0f));

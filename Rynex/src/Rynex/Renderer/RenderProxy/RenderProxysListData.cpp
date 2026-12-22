@@ -19,7 +19,7 @@ namespace Rynex {
             const glm::mat4& model = funcArgs.m_Model;
             proxy.Check();
 
-            uint32_t proxyIndex = m_ProxyRef.AddProxy(proxy, model);
+            const uint32_t proxyIndex = m_ProxyRef.AddProxy(proxy, model);
 
        
             RY_CORE_ASSERT(!Application::Get().IsMainThread(), "Expected not Main Thread!");
@@ -39,7 +39,7 @@ namespace Rynex {
 
             const RenderProxyConectionEntity::IndexSubMesh& indexSubMesh = m_ProxyRef.m_RenderProxyMapEntity.GetIndexSubMeshFromMap(funcArgs.m_Entity, funcArgs.m_SubMesh);
 
-            RY_CORE_ASSERT(!Application::Get().IsMainThread(), "Expexted not Main Thread!");
+            RY_CORE_ASSERT(!Application::Get().IsMainThread(), "Expected not Main Thread!");
 
 
             uint32_t indexProxy = indexSubMesh.proxyIndex;

@@ -35,8 +35,8 @@ namespace Rynex {
 
 		virtual uint32_t GetRenderID() const override { return m_RendererIDTex; }
 
-		virtual void BindLessTex() override;
-		virtual void UnBindLessTex() override;
+		virtual void BindlessTexture() override;
+		virtual void UnBindlessTexture() override;
 		virtual uint64_t GetBindlessHandle()const override  { return m_BindlesHandle; }
 		virtual bool IsBindLessTexActiv() const override { return m_BindlesActive; }
 
@@ -84,9 +84,9 @@ namespace Rynex {
 		void RemoveParent(OpenGLFramebuffer* openGlFramebufferPtr);
 
 		void ChangedDataFromParent(OpenGLFramebuffer* openGlFramebufferPtr);
-		void ChangedSpecifcationFromParent(OpenGLFramebuffer* openGlFramebufferPtr);
+		void ChangedSpecificationFromParent(OpenGLFramebuffer* openGlFramebufferPtr);
 
-		void OnSpecifcationChangeCall();
+		void OnSpecificationChangeCall();
 		void OnDataChangeCall();
 		void OnDestroyCall();
 
@@ -177,9 +177,9 @@ namespace Rynex {
 			return m_RendererIDTex == ((OpenGLLinkedTextureArray&)other).m_RendererIDTex;
 		};
 
-		void OnChildeSpecifcationChange(OpenGLTextureStorageModern* ptrTex);
-		void OnChildeDataChange(OpenGLTextureStorageModern* ptrTex);
-		void OnChildeDestroy(OpenGLTextureStorageModern* ptrTex);
+		void OnChildSpecificationChange(const OpenGLTextureStorageModern* ptrTexture);
+		void OnChildDataChange(OpenGLTextureStorageModern* ptrTexture);
+		void OnChildDestroy(OpenGLTextureStorageModern* ptrTexture);
 
 		uint32_t GetOpenGLTextureTarget() const;
 		uint32_t GetOpenGLTextureDataFormate() const;

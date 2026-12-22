@@ -494,6 +494,7 @@ namespace Rynex {
 		virtual void SetData(const void* data, uint32_t byteSize) = 0;
 		virtual void SetData(const void* data, uint32_t offset, uint32_t byteSize) = 0;
 
+
 		virtual void ResizeBuffer(uint32_t byteSize) = 0;
 		virtual void ResizeBuffer(const void* data, uint32_t byteSize) = 0;
 		
@@ -578,6 +579,7 @@ namespace Rynex {
 
 
 		virtual void SetData(const void* data, uint32_t byteSize) = 0;
+
 		virtual void ResizeBuffer(uint32_t byteSize) = 0;
 		virtual void ResizeBuffer(const void* data, uint32_t byteSize) = 0;
 		virtual uint32_t GetStrideSize() = 0;
@@ -608,6 +610,9 @@ namespace Rynex {
 
 		virtual void SetData(const void* data, uint32_t byteSize) = 0;
 		virtual void SetData(const void* data, uint32_t offset, uint32_t byteSize) = 0;
+
+	    virtual void SetData(const Span<const Byte> dataBlock) = 0;
+	    virtual void SetData(const Span<const Byte> dataBlock, uint32_t offset) = 0;
 
 		virtual uint32_t GetByteSize() const = 0;
 		virtual uint32_t GetRenderID() const = 0;

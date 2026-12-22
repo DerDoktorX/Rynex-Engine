@@ -11,12 +11,12 @@ namespace Rynex::Controller  {
     
     namespace MaterielDefault {
 
-        class Interface : public RefInterface<Material>
+        class Interface : public SharedInterface<Material>
         {
         public:
             using Indices = int;
             Interface()
-                : RefInterface<Material>()
+                : SharedInterface<Material>()
             {
             }
 

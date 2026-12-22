@@ -61,11 +61,8 @@ namespace Rynex {
 			default: return 0u;
 			}
 		}
-#if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		static uint32_t VertexCount(const std::vector<Ref<VertexBuffer>>& vertexElements, const Ref<IndexBuffer>& index, const VertexArray::Primitv& primitv)
-#else
+
 		static uint32_t VertexCount(const std::vector<OpenGLVertexArray::VertexElements>& vertexElements, const Shared<IndexBuffer>& index, const VertexArray::Primitive& primitv)
-#endif
 		{
 			if (!vertexElements.empty() && index)
 			{
@@ -74,9 +71,9 @@ namespace Rynex {
 			return 0;
 		}
 
-		static GLenum PrimtivGL(VertexArray::Primitive primtiv)
+		static GLenum PrimitiveGL(VertexArray::Primitive primitive)
 		{
-			switch (primtiv)
+			switch (primitive)
 			{
 				RY_INTERNLE_GET_OPENGL_MACRO_CASE(VertexArray::Primitive::Triangle, GL_TRIANGLES);
 				RY_INTERNLE_GET_OPENGL_MACRO_CASE(VertexArray::Primitive::TriangleStrips, GL_TRIANGLE_STRIP);
@@ -94,52 +91,25 @@ namespace Rynex {
 	uint32_t OpenGLVertexArray::s_LastBindVAO = 0u;
 
 	OpenGLVertexArray::OpenGLVertexArray()
-		: m_Primitv(VertexArray::Primitive::Triangle)
-		, m_PrimitvGL(GL_TRIANGLES)
+		: m_Primitive(VertexArray::Primitive::Triangle)
+		, m_PrimitiveGL(GL_TRIANGLES)
 	{
 		RY_PROFILE_FUNCTION();
-#if 0
-		if (!OpenGLThreadContext::IsActive())
-		{
-			std::function<void()> func = std::bind(&OpenGLVertexArray::InitAsync, this);
-#if RY_GRAFIC_SUBMIT_TO_MAIN_THREAD_WITHE_OUT_WAIT
-			Application::Get().SubmiteToMainThreedQueue(func);
-#else
-			Application::Get().SubmiteToMainThreedQueueWait(func);
-#endif			
-			return;
-		}
-#endif
 		RY_EXE_ON_MAIN_THREAD_FUNCTION(OpenGLVertexArray::CreateID);
-		
 
 	}
 
 	OpenGLVertexArray::~OpenGLVertexArray()
 	{
 		RY_CORE_ASSERT(OpenGLThreadContext::IsActive());
-
-
-
 		DestroyID();
 
-#if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		for (auto& vertexBuffer : m_VertexBuffers)
-		{
-			vertexBuffer.reset();
-			vertexBuffer = nullptr;
-		}
-#else
 		for (VertexElements& vertexElements : m_VertexElements)
 		{
 			RY_DESTROY_REF(vertexElements.m_Buffer);
 		}
-#endif
 		m_VertexElements.clear();
-
 		RY_DESTROY_REF(m_IndexBuffer);
-
-		
 	}
 
 
@@ -147,114 +117,55 @@ namespace Rynex {
 	void OpenGLVertexArray::Bind() const
 	{
 		RY_CORE_ASSERT(0u != m_RendererID);
-#if RY_OPENGL_BIND_RENDER_COMAND
 		OpenGLRenderCommand::BindVertexArray(m_RendererID);
-#else
-		if(s_LastBindVAO != m_RendererID)
-		{
-			glBindVertexArray(m_RendererID);
-			s_LastBindVAO = m_RendererID;
-		}
-#endif
-
-		// m_IndexBuffer->Bind();
-		// for (auto& indexBuffer : m_IndexBuffers)
-		// 	indexBuffer->UnBind();
-		// 
-		// for (auto& vertexBuffer : m_VertexBuffers)
-		// 	vertexBuffer->Bind();
 	}
 
 	void OpenGLVertexArray::UnBind() const
 	{
 		RY_CORE_ASSERT(0u != m_RendererID);
-#if RY_OPENGL_BIND_RENDER_COMAND
-		OpenGLRenderCommand::BindVertexArray(0);	
-#else
-		if (s_LastBindVAO != 0)
-		{
-			glBindVertexArray(0);
-			s_LastBindVAO = m_RendererID;
-		}
-#endif
+		OpenGLRenderCommand::BindVertexArray(0);
 	}
 
-	void OpenGLVertexArray::SetPrimitive(Primitive primitv)
+	void OpenGLVertexArray::SetPrimitive(Primitive primitive)
 	{
-		m_Primitv = primitv;
-		m_PrimitvGL = Utils::PrimtivGL(m_Primitv);
+		m_Primitive = primitive;
+		m_PrimitiveGL = Utils::PrimitiveGL(m_Primitive);
 	}
 
 	VertexArray::Primitive OpenGLVertexArray::GetPrimitive()
 	{
-		return m_Primitv;
+		return m_Primitive;
 	}
 
 	void OpenGLVertexArray::ClearVertexBuffers()
 	{
-#if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		glBindVertexArray(m_RendererID);
-		uint32_t index = 0;
-		for (const auto& vertexBuffer : m_VertexBuffers)
-		{
-			vertexBuffer->Bind();
-			uint32_t size = vertexBuffer->GetLayout().GetLength();
-			for (uint32_t i = 0; i < size; i++)
-			{
-				glDisableVertexAttribArray(index);
-				index++;
-			}
-			vertexBuffer->UnBind();
-			
-		}
-		glBindVertexArray(0);
-		m_VertexBuffers.clear();
-#else
-		uint32_t index = 0;
-#if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		for (auto& vertexBuffer : m_VertexBuffers)
-		{
-			uint32_t size = vertexBuffer->GetLayout().GetLength();
-			for (uint32_t i = 0; i < size; i++)
-			{
-				glDisableVertexArrayAttrib(m_RendererID, index);
-				index++;
-			}
-		}
-#else
-		uint32_t i = 0;
-		for (VertexElements& vertexElements : m_VertexElements)
-		{
-			uint32_t size = vertexElements.m_UseLayout.GetLength();
-			glDisableVertexArrayAttrib(m_RendererID, i);
-			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElements.m_Buffer);
-			vertexBufferOpenGL->RemoveParent(this);
-			RY_DESTROY_REF(vertexElements.m_Buffer);
-			i++;
-		}
-#endif
+	    uint32_t i = 0;
+	    for (VertexElements& vertexElements : m_VertexElements)
+	    {
+	        uint32_t size = vertexElements.m_UseLayout.GetLength();
+	        glDisableVertexArrayAttrib(m_RendererID, i);
+	        Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElements.m_Buffer);
+	        vertexBufferOpenGL->RemoveParent(this);
+	        RY_DESTROY_REF(vertexElements.m_Buffer);
+	        i++;
+	    }
 
-
-#if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		m_VertexBuffers.clear();
-#endif 
-		m_VertexElements.clear();
-#endif
+	    m_VertexElements.clear();
 	}
 
 	
 
 	void OpenGLVertexArray::AddVertexBuffer(const Shared<VertexBuffer>& vertexBuffer)
 	{
-		Shared<VertexBuffer> vb = vertexBuffer;
-		BufferLayout layout(vb->GetLayout());
+		Shared<VertexBuffer> vertexBufferCopy = vertexBuffer;
+		BufferLayout layout = vertexBufferCopy->GetLayout();
 
-		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLVertexArray::AddVertexBufferToList, vb, layout);
+		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLVertexArray::AddVertexBufferToList, vertexBufferCopy, layout);
 
 		
 		RY_CORE_ASSERT(0u != m_RendererID);
 		
-		AddVertexBufferToList(vb, layout);
+		AddVertexBufferToList(vertexBufferCopy, layout);
 
 		
 	}
@@ -309,9 +220,9 @@ namespace Rynex {
 		}
 		m_IndexBuffer = indexBuffer;
 #if RY_OPENGL_VAO_ABSTRACTION_DISABLE
-		m_RenderResterRiezer = Utils::VertexCount(m_VertexBuffers, m_DepthIAB, m_Primitv);
+		m_RenderPrimitivCount = Utils::VertexCount(m_VertexBuffers, m_DepthIAB, m_Primitive);
 #else
-		m_RenderResterRiezer = Utils::VertexCount(m_VertexElements, m_IndexBuffer, m_Primitv);
+		m_RenderPrimitivCount = Utils::VertexCount(m_VertexElements, m_IndexBuffer, m_Primitive);
 
 #endif
 
@@ -363,18 +274,18 @@ namespace Rynex {
 			if (vertexBuffer == vab)
 			{
 				Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
-				if (!SetupVertexBuffersToVAO(bindIndex, layout, vertexBufferOpenGL))
+				if (!SetupVertexBuffersToVertexAttributeObject(bindIndex, layout, vertexBufferOpenGL))
 				{
 					bindIndex++;
 					continue;
 				}
-				if(IsLayouteEqual(layout, vertexBufferOpenGL))
+				if(IsLayoutEqual(layout, vertexBufferOpenGL))
 				{
 					bindIndex++;
 					continue;
 				}
 
-				SetupVertexBuffersToLayoutVAO(bindIndex, elementsCount, layout, vertexBufferOpenGL);
+				SetupVertexBuffersToLayoutVertexAttributeObject(bindIndex, elementsCount, layout, vertexBufferOpenGL);
 				return;
 			}
 		    elementsCount += layout.GetLength();
@@ -396,7 +307,7 @@ namespace Rynex {
 
 	
 
-	void OpenGLVertexArray::SetBoxAABB(BufferElement postionElement)
+	void OpenGLVertexArray::SetBoxAABB(BufferElement positionElement)
 	{		
 		
 #ifdef RY_OPENGL_MAIN_THREADE
@@ -406,19 +317,19 @@ namespace Rynex {
 			return;
 		}
 #else
-		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLVertexArray::SetBoxAABB, postionElement);
+		RY_EXE_ON_MAIN_THREAD_RESUME_ARGS(OpenGLVertexArray::SetBoxAABB, positionElement);
 #endif
 		RY_CORE_ASSERT(0u != m_RendererID);
 
 #if RY_OPENGL_VAO_ABSTRACTION_DISABLE
 		for (auto& buffer : m_VertexBuffers)
 		{
-			m_Box.SetBoxAABB(buffer, postionElement);
+			m_Box.SetBoxAABB(buffer, positionElement);
 		}
 #else
 		for (VertexElements& bufferEllements : m_VertexElements)
 		{
-			m_Box.SetBoxAABB(bufferEllements.m_Buffer, m_IndexBuffer, postionElement);
+			m_Box.SetBoxAABB(bufferEllements.m_Buffer, m_IndexBuffer, positionElement);
 		}
 #endif
 	}
@@ -428,15 +339,15 @@ namespace Rynex {
 
 	uint32_t OpenGLVertexArray::GetTringleCount() const
 	{
-		return m_RenderResterRiezer;
+		return m_RenderPrimitivCount;
 	}
 
 	const char* OpenGLVertexArray::GetPrimitiveChar() const
 	{
-		switch (m_Primitv)
+		switch (m_Primitive)
 		{
-			case VertexArray::Primitive::Triangle:		return {"Traingle"};
-			case VertexArray::Primitive::TriangleStrips:	return {"TraingleStrips"};
+			case VertexArray::Primitive::Triangle: return {"Traingle"};
+			case VertexArray::Primitive::TriangleStrips: return {"TraingleStrips"};
 			case VertexArray::Primitive::TriangleFan:		return {"TraingleFan"};
 			case VertexArray::Primitive::Line:			return {"Line"};
 			case VertexArray::Primitive::LineLoop:		return {"LineLoop"};
@@ -445,19 +356,19 @@ namespace Rynex {
 			default:
 				break;
 		}
-		RY_CORE_ASSERT(false, "Not known Type! OpenGLVertexArray::GetPrimitvChar()");
+		RY_CORE_ASSERT(false, "Not known Type! OpenGLVertexArray::GetPrimitiveChar()");
 
 		return nullptr;
 	}
 
-	
 
-	void OpenGLVertexArray::OnChildeSpecifcationChange(OpenGLVertexBuffer* vertexBufferPtr)
+
+	void OpenGLVertexArray::OnChildSpecificationChange(OpenGLVertexBuffer* vertexBufferPtr)
 	{
-		for (const VertexElements& vElemt : m_VertexElements)
+		for (const VertexElements& vertexElements : m_VertexElements)
 		{
-			Shared<VertexBuffer> vab = vElemt.m_Buffer;
-			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
+			Shared<VertexBuffer> vertexAttributeBuffer = vertexElements.m_Buffer;
+			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vertexAttributeBuffer);
 
 			if (vertexBufferOpenGL.get() == vertexBufferPtr)
 			{
@@ -469,33 +380,19 @@ namespace Rynex {
 
 	}
 
-	void OpenGLVertexArray::OnChildeDataChange(OpenGLVertexBuffer* vertexBufferPtr)
+	void OpenGLVertexArray::OnChildDataChange(OpenGLVertexBuffer* vertexBufferPtr)
 	{
-#if 0
-		for (const VertexElements& vElemt : m_VertexElements)
-		{
-			Shared<VertexBuffer> vab = vElemt.m_Buffer;
-			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
-
-			if (vertexBufferOpenGL.get() == vertexBufferPtr)
-			{
-				Invalidate();
-				return;
-			}
-		}
-		RY_CORE_ASSERT(false, "VertexBuffer Not found!");
-#endif
-		// we are oly interested in specifcation change, like resizing.
+		// we are oly interested in specification change, like resizing.
 	}
 
-	void OpenGLVertexArray::OnChildeDestroy(OpenGLVertexBuffer* vertexBufferPtr)
+	void OpenGLVertexArray::OnChildDestroy(OpenGLVertexBuffer* vertexBufferPtr)
 	{
-		RY_CORE_ASSERT("This funktion in this class shound never be to able get called!");
+		RY_CORE_ASSERT("This funktion in this class should never be to able get called!");
 	}
 
 
 
-	void OpenGLVertexArray::OnChildeSpecifcationChange(OpenGLIndexBuffer* indexBufferPtr)
+	void OpenGLVertexArray::OnChildSpecificationChange(OpenGLIndexBuffer* indexBufferPtr)
 	{
 		Shared<OpenGLIndexBuffer> indexBufferOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
 
@@ -508,7 +405,7 @@ namespace Rynex {
 
 	}
 
-	void OpenGLVertexArray::OnChildeDataChange(OpenGLIndexBuffer* indexBufferPtr)
+	void OpenGLVertexArray::OnChildDataChange(OpenGLIndexBuffer* indexBufferPtr)
 	{
 		Shared<OpenGLIndexBuffer> indexBufferOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
 
@@ -521,9 +418,9 @@ namespace Rynex {
 
 	}
 
-	void OpenGLVertexArray::OnChildeDestroy(OpenGLIndexBuffer* vertexBufferPtr)
+	void OpenGLVertexArray::OnChildDestroy(OpenGLIndexBuffer* vertexBufferPtr)
 	{
-		RY_CORE_ASSERT("This funktion in this class shound never be to able get called!");
+		RY_CORE_ASSERT(false, "This funktion in this class should never be to able get called!");
 	}
 
 	void OpenGLVertexArray::AddVertexBufferToList(const Shared<VertexBuffer>& vb, const BufferLayout& layout)
@@ -531,10 +428,10 @@ namespace Rynex {
 #if RY_OPENGL_VAO_ABSTRACTION_DISABLE
 		m_VertexBuffers.emplace_back(vb);
 #endif
-		VertexElements& vertexElemelts = m_VertexElements.emplace_back<VertexElements>(VertexElements{ layout, vb });
-		Shared<OpenGLVertexBuffer> openGLbuffer = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElemelts.m_Buffer);
-		openGLbuffer->AddParent(this);
-		m_RenderResterRiezer = Utils::VertexCount(m_VertexElements, m_IndexBuffer, m_Primitv);
+		VertexElements& vertexElements = m_VertexElements.emplace_back<VertexElements>(VertexElements{ layout, vb });
+		Shared<OpenGLVertexBuffer> openGlBuffer = std::static_pointer_cast<OpenGLVertexBuffer>(vertexElements.m_Buffer);
+		openGlBuffer->AddParent(this);
+		m_RenderPrimitivCount = Utils::VertexCount(m_VertexElements, m_IndexBuffer, m_Primitive);
 		
 		Invalidate();
 	}
@@ -546,11 +443,7 @@ namespace Rynex {
 		RY_CORE_ASSERT(0u == m_RendererID);
 		RY_OPENGL_VERTEX_ARRAY_ID_SCOPE_LOCK();
 
-#if RY_OPENGL_VERTEX_OLD
-		glGenVertexArrays(1, &m_RendererID);
-#else
 		glCreateVertexArrays(1, &m_RendererID);
-#endif
 	
 	}
 
@@ -565,9 +458,8 @@ namespace Rynex {
 
 	void OpenGLVertexArray::Invalidate()
 	{
-#ifndef RY_OPENGL_MAIN_THREADE
 		RY_EXE_ON_MAIN_THREAD_RESUME(OpenGLVertexArray::Invalidate);
-#endif
+
 		if (0u == m_RendererID)
 		{
 			CreateID();
@@ -577,250 +469,245 @@ namespace Rynex {
 		uint32_t elementIndex = 0;
 		
 		
-		for (VertexElements& vElemt : m_VertexElements)
+		for (VertexElements& vertexElements : m_VertexElements)
 		{
-			BufferLayout& layout = vElemt.m_UseLayout;
-			Shared<VertexBuffer> vab = vElemt.m_Buffer;
+			BufferLayout& layout = vertexElements.m_UseLayout;
+			Shared<VertexBuffer> vab = vertexElements.m_Buffer;
 
 			RY_CORE_ASSERT(nullptr != vab);
 			Shared<OpenGLVertexBuffer> vertexBufferOpenGL = std::static_pointer_cast<OpenGLVertexBuffer>(vab);
 			
-			if (!SetupVertexBuffersToVAO(bindIndex, layout, vertexBufferOpenGL))
+			if (!SetupVertexBuffersToVertexAttributeObject(bindIndex, layout, vertexBufferOpenGL))
 			{			
 				bindIndex++;
 				continue;
 			}
 
-			SetupVertexBuffersToLayoutVAO(bindIndex, elementIndex, layout, vertexBufferOpenGL);
+			SetupVertexBuffersToLayoutVertexAttributeObject(bindIndex, elementIndex, layout, vertexBufferOpenGL);
 			bindIndex++;
 		}
 
 		if(nullptr != m_IndexBuffer)
 		{
-			Shared<OpenGLIndexBuffer> indexBufferOpengGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
-			uint32_t indexBufferRenderID = indexBufferOpengGL->GetRenderID();
+			Shared<OpenGLIndexBuffer> indexBufferOpenGL = std::static_pointer_cast<OpenGLIndexBuffer>(m_IndexBuffer);
+			uint32_t indexBufferRenderID = indexBufferOpenGL->GetRenderID();
 			glVertexArrayElementBuffer(m_RendererID, indexBufferRenderID);
 		}
 
 	}
 
-	uint32_t OpenGLVertexArray::AddFloatBufferEllementToVAO(uint32_t& indexElemment, uint32_t bindIndex, const BufferElement& element, uint32_t ellementReserverdComponts)
+	uint32_t OpenGLVertexArray::AddFloatBufferElementToVertexAttributeObject(uint32_t& indexElement, const uint32_t bindIndex, const BufferElement& element, uint32_t renderPrimitivCount)
 	{
-		constexpr GLuint bytesPerCompent = sizeof(float);
+	    //bytesPerCompent
+		constexpr GLuint bytesPerComponent = sizeof(float);
 		constexpr GLint maxCompontsCount = 4;
 		const GLenum glType = Utils::ShaderDaterTyToOpenGLBaseType(element.m_Type);
-		const GLint elmenCount = element.GetCompontsCount() + ellementReserverdComponts;
+		const GLint elementCount = element.GetCompontsCount() + renderPrimitivCount;
 		const GLboolean normalize = element.m_Normalized ? GL_TRUE : GL_FALSE;
-		const GLuint ellementReserverdCompontsBytes = ellementReserverdComponts * bytesPerCompent;
-		const GLuint realtivOffset = element.offset - ellementReserverdCompontsBytes;
-		const GLuint expextedOffsetPos = element.m_Size + element.offset;
+		const GLuint elementReserveComponentsBytes = renderPrimitivCount * bytesPerComponent;
+		const GLuint relativeOffset = element.offset - elementReserveComponentsBytes;
+		const GLuint expectedOffsetPos = element.m_Size + element.offset;
 
 		GLint usedElementCount = 0;
-		GLint notSetElementCount = elmenCount;
+		GLint notSetElementCount = elementCount;
 
-		GLuint curentRealtivElementOffset = realtivOffset;
-		uint32_t indexElemmentCount = 0u;
-		GLint unUsedComponetCount = 0;
+		GLuint currentRelativeElementOffset = relativeOffset;
+		uint32_t indexElementCount = 0u;
+		GLint unUsedComponentCount = 0;
 #if 1
 		while (0 < notSetElementCount)
 		{
-			GLint setElementCount = maxCompontsCount < notSetElementCount ? maxCompontsCount : notSetElementCount;
-			GLuint ofsetBytesCount = setElementCount * bytesPerCompent;
+			const GLint setElementCount = maxCompontsCount < notSetElementCount ? maxCompontsCount : notSetElementCount;
+			const GLuint offsetBytesCount = setElementCount * bytesPerComponent;
 
-			glEnableVertexArrayAttrib(m_RendererID, indexElemment);
-			glVertexArrayAttribFormat(m_RendererID, indexElemment, setElementCount, glType, normalize, curentRealtivElementOffset);
-			glVertexArrayAttribBinding(m_RendererID, indexElemment, bindIndex);
+			glEnableVertexArrayAttrib(m_RendererID, indexElement);
+			glVertexArrayAttribFormat(m_RendererID, indexElement, setElementCount, glType, normalize, currentRelativeElementOffset);
+			glVertexArrayAttribBinding(m_RendererID, indexElement, bindIndex);
 
 			notSetElementCount -= setElementCount;
 			usedElementCount += setElementCount;
-			curentRealtivElementOffset += ofsetBytesCount;
-			indexElemmentCount++;
+			currentRelativeElementOffset += offsetBytesCount;
+			indexElementCount++;
 
-			GLint elmentCountUseAndUnusedAdded = notSetElementCount + usedElementCount;
-			unUsedComponetCount = maxCompontsCount - setElementCount;
-			RY_CORE_ASSERT(elmentCountUseAndUnusedAdded == elmenCount);
-			indexElemment++;
+			const GLint elementCountUseAndUnusedAdded = notSetElementCount + usedElementCount;
+			unUsedComponentCount = maxCompontsCount - setElementCount;
+			RY_CORE_ASSERT(elementCountUseAndUnusedAdded == elementCount);
+			indexElement++;
 		}
-		curentRealtivElementOffset += ellementReserverdCompontsBytes;
+		currentRelativeElementOffset += elementReserveComponentsBytes;
 
-		RY_CORE_ASSERT(curentRealtivElementOffset == expextedOffsetPos);
+		RY_CORE_ASSERT(currentRelativeElementOffset == expectedOffsetPos);
 		RY_CORE_ASSERT(0 == notSetElementCount);
-		RY_CORE_ASSERT(usedElementCount == elmenCount);
-		RY_CORE_ASSERT(0u != indexElemmentCount);
+		RY_CORE_ASSERT(usedElementCount == elementCount);
+		RY_CORE_ASSERT(0u != indexElementCount);
 #else
-		glEnableVertexArrayAttrib(m_RendererID, indexElemment);
-		glVertexArrayAttribFormat(m_RendererID, indexElemment, elmenCount, glType, normalize, realtivOffset);
-		glVertexArrayAttribBinding(m_RendererID, indexElemment, bindIndex);
-		indexElemment++;
+		glEnableVertexArrayAttrib(m_RendererID, indexElement);
+		glVertexArrayAttribFormat(m_RendererID, indexElement, elementCount, glType, normalize, relativeOffset);
+		glVertexArrayAttribBinding(m_RendererID, indexElement, bindIndex);
+		indexElement++;
 #endif
 
-		return unUsedComponetCount;
+		return unUsedComponentCount;
 
 
 	}
 
-	uint32_t OpenGLVertexArray::AddIntBufferEllementToVAO(uint32_t& indexElemment, uint32_t bindIndex, const BufferElement& element, uint32_t ellementReserverdComponts)
+	uint32_t OpenGLVertexArray::AddIntBufferElementToVertexAttributeObject(uint32_t& indexElement, const uint32_t bindIndex, const BufferElement& element, const uint32_t elementReservedComponents)
 	{
-		constexpr GLuint bytesPerCompent = sizeof(int);
-		constexpr GLint maxCompontsCount = 4;
+		constexpr GLuint bytesPerComponent = sizeof(int);
+		constexpr GLint maxComponentsCount = 4;
 		const GLenum glType = Utils::ShaderDaterTyToOpenGLBaseType(element.m_Type);
-		const GLint elmenCount = element.GetCompontsCount() + ((maxCompontsCount - ellementReserverdComponts) % maxCompontsCount);
+		const GLint bufferElementCount = element.GetCompontsCount() + ((maxComponentsCount - elementReservedComponents) % maxComponentsCount);
 		const GLboolean normalize = element.m_Normalized ? GL_TRUE : GL_FALSE;
-		const GLuint ellementReserverdCompontsBytes = ((maxCompontsCount - ellementReserverdComponts) % maxCompontsCount ) * bytesPerCompent;
-		const GLuint realtivOffset = element.offset - ellementReserverdCompontsBytes;
-		const GLuint expextedOffsetPos = element.m_Size + element.offset;
+		const GLuint elementReserveComponentBytes = ((maxComponentsCount - elementReservedComponents) % maxComponentsCount ) * bytesPerComponent;
+		const GLuint relativeOffset = element.offset - elementReserveComponentBytes;
+		const GLuint expectedOffsetPos = element.m_Size + element.offset;
 
 		GLint usedElementCount = 0;
-		GLint notSetElementCount = elmenCount;
+		GLint notSetElementCount = bufferElementCount;
 
-		GLuint curentRealtivElementOffset = realtivOffset;
-		uint32_t indexElemmentCount = 0u;
-		GLint unUsedComponetCount = 0;
+		GLuint currentRelativeElementOffset = relativeOffset;
+		uint32_t indexElementCount = 0u;
+		GLint unUsedComponentCount = 0;
 #if 1
 		while (0 < notSetElementCount)
 		{
-			GLint setElementCount = maxCompontsCount < notSetElementCount ? maxCompontsCount : notSetElementCount;
-			GLuint ofsetBytesCount = setElementCount * bytesPerCompent;
-			glEnableVertexArrayAttrib(m_RendererID, indexElemment);
-			glVertexArrayAttribIFormat(m_RendererID, indexElemment, setElementCount, glType, curentRealtivElementOffset);
-			glVertexArrayAttribBinding(m_RendererID, indexElemment, bindIndex);
+			const GLint setElementCount = maxComponentsCount < notSetElementCount ? maxComponentsCount : notSetElementCount;
+			const GLuint offsetBytesCount = setElementCount * bytesPerComponent;
+			glEnableVertexArrayAttrib(m_RendererID, indexElement);
+			glVertexArrayAttribIFormat(m_RendererID, indexElement, setElementCount, glType, currentRelativeElementOffset);
+			glVertexArrayAttribBinding(m_RendererID, indexElement, bindIndex);
 
 			notSetElementCount -= setElementCount;
 			usedElementCount += setElementCount;
-			curentRealtivElementOffset += ofsetBytesCount;
-			indexElemmentCount++;
+			currentRelativeElementOffset += offsetBytesCount;
+			indexElementCount++;
 
-			GLint elmentCount = notSetElementCount + usedElementCount;
-			unUsedComponetCount = maxCompontsCount - setElementCount;
+			const GLint elementCount = notSetElementCount + usedElementCount;
+			unUsedComponentCount = maxComponentsCount - setElementCount;
 
-			RY_CORE_ASSERT(elmentCount == elmenCount);
-			indexElemment++;
+			RY_CORE_ASSERT(elementCount == bufferElementCount);
+			indexElement++;
 
 		}
-		RY_CORE_ASSERT(curentRealtivElementOffset == expextedOffsetPos);
+		RY_CORE_ASSERT(currentRelativeElementOffset == expectedOffsetPos);
 		RY_CORE_ASSERT(0 == notSetElementCount);
-		RY_CORE_ASSERT(usedElementCount == elmenCount);
-		RY_CORE_ASSERT(0u != indexElemmentCount);
+		RY_CORE_ASSERT(usedElementCount == bufferElementCount);
+		RY_CORE_ASSERT(0u != indexElementCount);
 #else
-		glEnableVertexArrayAttrib(m_RendererID, indexElemment);
-		glVertexArrayAttribIFormat(m_RendererID, indexElemment, elmenCount, glType, realtivOffset);
-		glVertexArrayAttribBinding(m_RendererID, indexElemment, bindIndex);
-		indexElemment++;
+		glEnableVertexArrayAttrib(m_RendererID, indexElement);
+		glVertexArrayAttribIFormat(m_RendererID, indexElement, bufferElementCount, glType, relativeOffset);
+		glVertexArrayAttribBinding(m_RendererID, indexElement, bindIndex);
+		indexElement++;
 #endif
-		return unUsedComponetCount;
+		return unUsedComponentCount;
 	}
 
-	uint32_t OpenGLVertexArray::AddUintBufferEllementToVAO(uint32_t& indexElemment, uint32_t bindIndex, const BufferElement& element, uint32_t ellementReserverdComponts)
+	uint32_t OpenGLVertexArray::AddUintBufferElementToVertexAttributeObject(uint32_t& indexElement, const uint32_t bindIndex, const BufferElement& element, uint32_t renderPrimitivCount)
 	{
-		constexpr GLuint bytesPerCompent = sizeof(uint32_t);
-		constexpr GLint maxCompontsCount = 4;
+		constexpr GLuint bytesPerComponent = sizeof(uint32_t);
+		constexpr GLint maxComponentsCount = 4;
 		const GLenum glType = Utils::ShaderDaterTyToOpenGLBaseType(element.m_Type);
-		const GLint elmenCount = element.GetCompontsCount();
+		const GLint bufferElementCount = element.GetCompontsCount();
 		const GLboolean normalize = element.m_Normalized ? GL_TRUE : GL_FALSE;
-		const GLuint ellementReserverdCompontsBytes = ellementReserverdComponts * bytesPerCompent;
-		const GLuint realtivOffset = element.offset - ellementReserverdCompontsBytes;
-		const GLuint expextedOffsetPos = element.m_Size + element.offset;
+		const GLuint elementReservedComponentsBytes = renderPrimitivCount * bytesPerComponent;
+		const GLuint relativeOffset = element.offset - elementReservedComponentsBytes;
+
+		const GLuint expectedOffsetPos = element.m_Size + element.offset;
 
 		GLint usedElementCount = 0;
-		GLint notSetElementCount = elmenCount;
+		GLint notSetElementCount = bufferElementCount;
 
-		GLuint curentRealtivElementOffset = realtivOffset;
-		uint32_t indexElemmentCount = 0u;
-		GLint unUsedComponetCount = 0;
+		GLuint currentRelativeElementOffset = relativeOffset;
+		uint32_t indexElementCount = 0u;
+		GLint unUsedComponentCount = 0;
 #if 1
 
 		while (0 < notSetElementCount)
 		{
-			GLint setElementCount = maxCompontsCount < notSetElementCount ? maxCompontsCount : notSetElementCount;
-			GLuint ofsetBytesCount = setElementCount * bytesPerCompent;
+			const GLint setElementCount = maxComponentsCount < notSetElementCount ? maxComponentsCount : notSetElementCount;
+			const GLuint offsetBytesCount = setElementCount * bytesPerComponent;
 			
 
-			glEnableVertexArrayAttrib(m_RendererID, indexElemment);
-			glVertexArrayAttribLFormat(m_RendererID, indexElemment, setElementCount, glType, curentRealtivElementOffset);
-			glVertexArrayAttribBinding(m_RendererID, indexElemment, bindIndex);
+			glEnableVertexArrayAttrib(m_RendererID, indexElement);
+			glVertexArrayAttribLFormat(m_RendererID, indexElement, setElementCount, glType, currentRelativeElementOffset);
+			glVertexArrayAttribBinding(m_RendererID, indexElement, bindIndex);
 
 			notSetElementCount -= setElementCount;
 			usedElementCount += setElementCount;
-			curentRealtivElementOffset += ofsetBytesCount;
-			indexElemmentCount++;
+			currentRelativeElementOffset += offsetBytesCount;
+			indexElementCount++;
 
-			GLint elmentCount = notSetElementCount + usedElementCount;
-			unUsedComponetCount = maxCompontsCount - setElementCount;
+			const GLint elementCount = notSetElementCount + usedElementCount;
+			unUsedComponentCount = maxComponentsCount - setElementCount;
 
-			RY_CORE_ASSERT(elmentCount == elmenCount);
-			indexElemment++;
+			RY_CORE_ASSERT(elementCount == bufferElementCount);
+			indexElement++;
 		}
-		curentRealtivElementOffset += ellementReserverdCompontsBytes;
+		currentRelativeElementOffset += elementReservedComponentsBytes;
 
-		RY_CORE_ASSERT(curentRealtivElementOffset == expextedOffsetPos);
+		RY_CORE_ASSERT(currentRelativeElementOffset == expectedOffsetPos);
 		RY_CORE_ASSERT(0 == notSetElementCount);
-		RY_CORE_ASSERT(usedElementCount == elmenCount);
-		RY_CORE_ASSERT(0u != indexElemmentCount);
+		RY_CORE_ASSERT(usedElementCount == bufferElementCount);
+		RY_CORE_ASSERT(0u != indexElementCount);
 #else
 		glEnableVertexArrayAttrib(m_RendererID, indexElemment);
-		glVertexArrayAttribLFormat(m_RendererID, indexElemment, elmenCount, glType, realtivOffset);
+		glVertexArrayAttribLFormat(m_RendererID, indexElemment, bufferElementCount, glType, relativeOffset);
 		glVertexArrayAttribBinding(m_RendererID, indexElemment, bindIndex);
 		indexElemment++;
 #endif
 
-		return unUsedComponetCount;
+		return unUsedComponentCount;
 
 
 	}
 
 
-	bool OpenGLVertexArray::IsLayouteEqual(const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
+	bool OpenGLVertexArray::IsLayoutEqual(const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
 	{
 		const BufferLayout& layoutVertexBuffer = vertexBufferOpenGL->GetLayout();
-		bool result = layoutVertexBuffer == layout;
+		const bool result = layoutVertexBuffer == layout;
 		return result;
 	}
 
-	bool OpenGLVertexArray::SetupVertexBuffersToVAO(uint32_t bindIndex, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
+	bool OpenGLVertexArray::SetupVertexBuffersToVertexAttributeObject(const uint32_t bindIndex, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
 	{
-		uint32_t vertexBufferRenderID = vertexBufferOpenGL->GetRenderID();
+		const uint32_t vertexBufferRenderID = vertexBufferOpenGL->GetRenderID();
 
 		if (vertexBufferRenderID == 0)
 		{
 			RY_CORE_ASSERT(false, "not valid RenderID");
 			return false;
 		}
-		uint32_t strideSize = layout.GetStride();
-		uint32_t offestPtr = 0;
+		const uint32_t strideSize = layout.GetStride();
+		const uint32_t offestPtr = 0;
 		glVertexArrayVertexBuffer(m_RendererID, bindIndex, vertexBufferRenderID, offestPtr, strideSize);
 		return true;
 	}
 
-	void OpenGLVertexArray::SetupVertexBuffersToLayoutVAO(uint32_t bindIndex, uint32_t& offsetEllment, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
+	void OpenGLVertexArray::SetupVertexBuffersToLayoutVertexAttributeObject(const uint32_t bindIndex, uint32_t& offsetElement, const BufferLayout& layout, const Shared<OpenGLVertexBuffer>& vertexBufferOpenGL)
 	{
-		
-
-		uint32_t layoutIndex = 0u;
-#ifdef RY_CHNAGE_OF_ORGNISE_LAYOUTE_INSTANC_INCREASE
-		uint32_t divisor = 0u;
-#else
-		uint32_t divisor = layout.GetInstastancIncreas();
-#endif
-		uint32_t unUsedElementsPalces = 0u;
+		const uint32_t divisor = layout.GetInstastancIncreas();
+		uint32_t unUsedElementsPlaces = 0u;
 		ShaderDataType lastShaderDataType = ShaderDataType::None;
 		const bool compress = layout.AutoCompress();
 		for (const BufferElement& elements : layout)
 		{
 			if (!elements.m_Active)
 			{
-				offsetEllment++;
+				offsetElement++;
 				continue;
 			}
 
-			if (compress && 0u != unUsedElementsPalces 
+			if (compress && 0u != unUsedElementsPlaces
 				&& Utils::ShaderDaterTypeSameType(elements.m_Type, lastShaderDataType)
-				&& elements.GetCompontsCount() <= unUsedElementsPalces)
+				&& elements.GetCompontsCount() <= unUsedElementsPlaces)
 			{
-				offsetEllment--;
+				offsetElement--;
 			}
 			else
 			{
-				unUsedElementsPalces = 0;
+				unUsedElementsPlaces = 0;
 			}
 
 			switch (elements.m_Type)
@@ -831,7 +718,7 @@ namespace Rynex {
 			case ShaderDataType::Float4:
 			case ShaderDataType::Float3x3:
 			case ShaderDataType::Float4x4:
-				unUsedElementsPalces = AddFloatBufferEllementToVAO(offsetEllment, bindIndex, elements, unUsedElementsPalces);
+				unUsedElementsPlaces = AddFloatBufferElementToVertexAttributeObject(offsetElement, bindIndex, elements, unUsedElementsPlaces);
 				break;
 			case ShaderDataType::Int:
 			case ShaderDataType::Int2:
@@ -839,7 +726,7 @@ namespace Rynex {
 			case ShaderDataType::Int4:
 			case ShaderDataType::Int3x3:
 			case ShaderDataType::Int4x4:
-				unUsedElementsPalces = AddIntBufferEllementToVAO(offsetEllment, bindIndex, elements, unUsedElementsPalces);
+				unUsedElementsPlaces = AddIntBufferElementToVertexAttributeObject(offsetElement, bindIndex, elements, unUsedElementsPlaces);
 				break;
 			case ShaderDataType::Uint:
 			case ShaderDataType::Uint2:
@@ -847,17 +734,13 @@ namespace Rynex {
 			case ShaderDataType::Uint4:
 			case ShaderDataType::Uint3x3:
 			case ShaderDataType::Uint4x4:
-				unUsedElementsPalces = AddUintBufferEllementToVAO(offsetEllment, bindIndex, elements, unUsedElementsPalces);
+				unUsedElementsPlaces = AddUintBufferElementToVertexAttributeObject(offsetElement, bindIndex, elements, unUsedElementsPlaces);
 				break;
 			default:
 				RY_CORE_ASSERT(false);
 				break;
 			}
 			lastShaderDataType = elements.m_Type;
-
-#ifdef RY_CHNAGE_OF_ORGNISE_LAYOUTE_INSTANC_INCREASE
-			divisor = elements.instanceIncreas;
-#endif
 		}
 		glVertexArrayBindingDivisor(m_RendererID, bindIndex, divisor);
 	}

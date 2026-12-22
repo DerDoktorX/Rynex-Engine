@@ -66,7 +66,7 @@ namespace Rynex {
 		}
 
 		template<typename T>
-		static Shared<T> GetRefInPlaceType(T* resourcePtr)
+		static Shared<T> GetSharedInPlaceType(T* resourcePtr)
 		{
 			Asset* assetPtr = reinterpret_cast<Asset*>(resourcePtr);
 			const Shared<Asset> assetRef = Asset::GetRefInPlace(assetPtr);
@@ -75,9 +75,9 @@ namespace Rynex {
 		}
 
 		template<typename T, typename N>
-		static Shared<N> GetRefInPlaceType(T* assetPtr)
+		static Shared<N> GetSharedInPlaceType(T* assetPtr)
 		{
-			Shared<T> resourceRefT = Asset::GetRefInPlaceType<T>(assetPtr);
+			Shared<T> resourceRefT = Asset::GetSharedInPlaceType<T>(assetPtr);
 			Shared<N> resourceRefN = Ref<N>(resourceRefT);
 			RY_CORE_ASSERT(nullptr != resourceRefN);
 			return resourceRefN;

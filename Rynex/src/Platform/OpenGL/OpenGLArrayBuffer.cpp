@@ -10,7 +10,7 @@ namespace Rynex {
 		: m_RendererID(0u)
 		, m_Usage(usage)
 		, m_ByteSize(byteSize)
-		, m_FanceObject()
+		, m_FancObject()
 	{
 		CopyMemoryData(data, byteSize);
 		InvalidData(target);
@@ -20,7 +20,7 @@ namespace Rynex {
 		: m_RendererID(0u)
 		, m_Usage(usage)
 		, m_ByteSize(byteSize)
-		, m_FanceObject()
+		, m_FancObject()
 	{
 		CopyMemoryData(nullptr, byteSize);
 		InvalidData(target);
@@ -30,7 +30,7 @@ namespace Rynex {
 		: m_RendererID(0u)
 		, m_Usage(usage)
 		, m_Data(std::move(data))
-		, m_FanceObject()
+		, m_FancObject()
 	{
 		m_ByteSize = m_Data.size();
 		RY_CORE_ASSERT(0u != m_ByteSize, "Size not Set!");
@@ -42,7 +42,7 @@ namespace Rynex {
 		, m_Usage(buffer.m_Usage)
 		, m_Data(buffer.m_Data)
 		, m_ByteSize(buffer.m_ByteSize)
-		, m_FanceObject()
+		, m_FancObject()
 	{
 		RY_CORE_ASSERT(0u != m_ByteSize, "Size not Set!");
 		InvalidData(target);
@@ -111,7 +111,7 @@ namespace Rynex {
 		glNamedBufferSubData(m_RendererID, offset, byteSize, m_Data.data());
 		GL_CHECK_LOOP();
 #ifdef RY_USE_GRAFIC_API_FANCE
-		m_FanceObject.SetupFence();
+		m_FancObject.SetupFence();
 #endif
 	}
 
@@ -149,7 +149,7 @@ namespace Rynex {
 
 		GL_CHECK();
 #ifdef RY_USE_GRAFIC_API_FANCE
-		m_FanceObject.SetupFence();
+		m_FancObject.SetupFence();
 #endif
 		SetupFence();
 	}
@@ -220,7 +220,7 @@ namespace Rynex {
 
 	bool OpenGLArrayBuffer::IsTransferred()
 	{
-		return m_FanceObject.IsTransferred();
+		return m_FancObject.IsTransferred();
 	}
 
 	void OpenGLArrayBuffer::SetupFence()
@@ -228,11 +228,11 @@ namespace Rynex {
 		if (Application::Get().IsMainThread())
 			return;
 
-		m_FanceObject.SetupFence();
+		m_FancObject.SetupFence();
 		uint32_t byteSize = m_Data.size();
-		int64_t pastTime = m_FanceObject.StoppThreadUntlieLoded();
+		int64_t pastTime = m_FancObject.StoppThreadUntlieLoded();
 		RY_CORE_INFO("Data OpenGLArrayBuffer transferred! off {} bytes Complete. Time waiting {} nano sec", byteSize, pastTime);
-		m_FanceObject.DestroyID();
+		m_FancObject.DestroyID();
 		ClearLocaleDataStore();
 	}
 

@@ -483,7 +483,7 @@ namespace Rynex{
 		return m_Object.GetDimension().depth;
 	}
 
-	void OpenGLTextureStorageModern::BindLessTex()
+	void OpenGLTextureStorageModern::BindlessTexture()
 	{
 		RY_CORE_ASSERT(m_BindlesActive, "Bindles Handle Is alrdy Aktve");
 		RY_CORE_ASSERT(0u != m_RendererIDTex);
@@ -491,7 +491,7 @@ namespace Rynex{
 		m_BindlesActive = true;
 	}
 
-	void OpenGLTextureStorageModern::UnBindLessTex()
+	void OpenGLTextureStorageModern::UnBindlessTexture()
 	{
 		RY_CORE_ASSERT(m_BindlesActive, "Bindles Handle Is was not befor Aktve!");
 		RY_CORE_ASSERT(0u != m_RendererIDTex);
@@ -938,7 +938,7 @@ namespace Rynex{
 		RY_CORE_ASSERT(OpenGLThreadContext::IsActive());
 
 		if (m_BindlesActive)
-			UnBindLessTex();
+			UnBindlessTexture();
 
 		RY_OPENGL_TEXTURE_ID_SCOPE_LOCK();
 	
@@ -990,7 +990,7 @@ namespace Rynex{
 
 
 
-		OnSpecifcationChangeCall();
+		OnSpecificationChangeCall();
 		m_BindlesActive = false;
 
 	}
@@ -1075,28 +1075,26 @@ namespace Rynex{
 		if(m_ParentVec.Has(openGlFramebufferPtr))
 			OnDataChangeCall();
 		else
-		RY_CORE_ERROR("OpenGLTextureStorageModern dident find his parent!");
+		RY_CORE_ERROR("OpenGLTextureStorageModern did not find his parent!");
 	}
 
-	void OpenGLTextureStorageModern::ChangedSpecifcationFromParent(OpenGLFramebuffer* openGlFramebufferPtr)
+	void OpenGLTextureStorageModern::ChangedSpecificationFromParent(OpenGLFramebuffer* openGlFramebufferPtr)
 	{
 		if (m_ParentVec.Has(openGlFramebufferPtr))
-			OnSpecifcationChangeCall();
+			OnSpecificationChangeCall();
 		else
-			RY_CORE_ERROR("OpenGLTextureStorageModern dident find his parent!");
+			RY_CORE_ERROR("OpenGLTextureStorageModern did not find his parent!");
 
 	}
 
-	void OpenGLTextureStorageModern::OnSpecifcationChangeCall()
+	void OpenGLTextureStorageModern::OnSpecificationChangeCall()
 	{
-
-
-		m_ParentVec.ForEche([this](auto& openGLTextureParentWeek) {
-				if (auto openGLTextureParentRef = openGLTextureParentWeek.lock())
+		m_ParentVec.ForEche([this](auto& openGLTextureParentWeek)-> void {
+				if (auto openGLTextureParentShared = openGLTextureParentWeek.lock())
 				{
 					if constexpr (!std::is_same_v<std::decay_t<decltype(openGLTextureParentWeek)>, Weak<OpenGLFramebuffer>>)
 					{
-						openGLTextureParentRef->OnChildeSpecifcationChange(this);
+						openGLTextureParentShared->OnChildSpecificationChange(this);
 					}
 				}
 		});
@@ -1106,14 +1104,13 @@ namespace Rynex{
 	void OpenGLTextureStorageModern::OnDataChangeCall()
 	{
 
-
-		m_ParentVec.ForEche([this](auto& openGLTextureParentWeek) {
-			if (auto openGLTextureParentRef = openGLTextureParentWeek.lock())
+		m_ParentVec.ForEche([this](auto& openGLTextureParentWeek)-> void {
+			if (auto openGLTextureParentShared = openGLTextureParentWeek.lock())
 			{
 				if constexpr (std::is_same_v<std::decay_t<decltype(openGLTextureParentWeek)>, Weak<OpenGLLinkedTextureArray>>)
 				{
 					if (Shared<OpenGLLinkedTextureArray> openGLLinkedTextureArray = openGLTextureParentWeek.lock())
-						openGLLinkedTextureArray->OnChildeDataChange(this);
+						openGLLinkedTextureArray->OnChildDataChange(this);
 				}
 			}
 		});
@@ -1122,11 +1119,11 @@ namespace Rynex{
 	void OpenGLTextureStorageModern::OnDestroyCall()
 	{
 
-		m_ParentVec.ForEche([this](auto& openGLTextureParentWeek) {
+		m_ParentVec.ForEche([this](auto& openGLTextureParentWeek) -> void {
 			if constexpr (std::is_same_v<std::decay_t<decltype(openGLTextureParentWeek)>, Weak<OpenGLLinkedTextureArray>>)
 			{
-				if (Shared<OpenGLLinkedTextureArray> openGLLinkedTextureArray = openGLTextureParentWeek.lock())
-					openGLLinkedTextureArray->OnChildeDestroy(this);
+				if (Shared<OpenGLLinkedTextureArray> openGlLinkedTextureArray = openGLTextureParentWeek.lock())
+					openGlLinkedTextureArray->OnChildDestroy(this);
 			}
 		});
 		m_ParentVec.Clear();
@@ -1149,8 +1146,8 @@ namespace Rynex{
 
 		, m_Specification(spec)
 		, m_TextureIndexDimension(5u)
-		, m_RendererIDSam(0u)
 		, m_RendererIDTex(0u)
+		, m_RendererIDSam(0u)
 		, m_DataUpdatedGPU(true)
 	{
 		SetupeSpecficationVaribels();
@@ -1214,7 +1211,7 @@ namespace Rynex{
 	}
 
 
-	void OpenGLLinkedTextureArray::OnChildeSpecifcationChange(OpenGLTextureStorageModern* ptrTex)
+	void OpenGLLinkedTextureArray::OnChildSpecificationChange(const OpenGLTextureStorageModern* ptrTexture)
 	{
 
 		m_DataUpdatedGPU = false;
@@ -1225,7 +1222,7 @@ namespace Rynex{
 			if (Shared<Texture> texture = textureWeak.lock())
 			{
 				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
-				if (texutureStorage.get() == ptrTex)
+				if (texutureStorage.get() == ptrTexture)
 				{
 					ChangeTextureIndex(index);
 					count++;
@@ -1240,7 +1237,7 @@ namespace Rynex{
 		RY_CORE_WARN("This Texture is maby no longer vaild");
 	}
 
-	void OpenGLLinkedTextureArray::OnChildeDataChange(OpenGLTextureStorageModern* ptrTex)
+	void OpenGLLinkedTextureArray::OnChildDataChange(OpenGLTextureStorageModern* ptrTexture)
 	{
 		int index = 0;
 		int count = 0;
@@ -1249,7 +1246,7 @@ namespace Rynex{
 			if (Shared<Texture> texture = textureWeak.lock())
 			{
 				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
-				if(texutureStorage.get() == ptrTex)
+				if(texutureStorage.get() == ptrTexture)
 				{
 					ChangeTextureIndex(index);
 					count++;
@@ -1262,7 +1259,7 @@ namespace Rynex{
 			RY_CORE_ERROR("OpenGLLinkedTextureArray dident find his children!");
 	}
 
-	void OpenGLLinkedTextureArray::OnChildeDestroy(OpenGLTextureStorageModern* ptrTex)
+	void OpenGLLinkedTextureArray::OnChildDestroy(OpenGLTextureStorageModern* ptrTexture)
 	{
 		int index = 0;
 		int count = 0;
@@ -1272,7 +1269,7 @@ namespace Rynex{
 			if (Shared<Texture> texture = textureWeak.lock())
 			{
 				Shared<OpenGLTextureStorageModern> texutureStorage = std::static_pointer_cast<OpenGLTextureStorageModern, Texture>(texture);
-				if (texutureStorage.get() == ptrTex)
+				if (texutureStorage.get() == ptrTexture)
 				{
 					RemovedTextureIndexFromChangeVec(index);
 					count++;
@@ -1316,7 +1313,7 @@ namespace Rynex{
 	}
 	
 
-	void OpenGLLinkedTextureArray::ChangeTextureIndex(int index)
+	void OpenGLLinkedTextureArray::ChangeTextureIndex(const int index)
 	{
 		using It = std::vector<int>::iterator;
 		It end = m_ChangedTextureInidicesVec.end();
@@ -1327,7 +1324,7 @@ namespace Rynex{
 		m_DataUpdatedGPU = false;
 	}
 
-	void OpenGLLinkedTextureArray::RemovedTextureIndexFromChangeVec(int index)
+	void OpenGLLinkedTextureArray::RemovedTextureIndexFromChangeVec(const int index)
 	{
 		using It = std::vector<int>::iterator;
 		It end = m_ChangedTextureInidicesVec.end();
@@ -1349,14 +1346,14 @@ namespace Rynex{
 		OpenGLRenderCommand::BindTextureSlot(slot, m_RendererIDTex);
 	}
 
-	void OpenGLLinkedTextureArray::BindImage(Access access, uint32_t slot) const
+	void OpenGLLinkedTextureArray::BindImage(const Access acces, const uint32_t slot) const
 	{
 		RY_CORE_ASSERT(0u != m_RendererIDTex);
 		const auto& objectType = m_Object.GetObjectType();
 		constexpr GLint texLevel = 0;
 		constexpr GLboolean layered = GL_FALSE;
 		constexpr GLint texLayered = 0;
-		const GLenum accessGL = Utils::GetAccesType(access);
+		const GLenum accessGL = Utils::GetAccesType(acces);
 		const GLenum interalFomrat = objectType.interleFormat;
 		glBindImageTexture(slot, m_RendererIDTex, texLevel, layered, texLayered, accessGL, interalFomrat);
 

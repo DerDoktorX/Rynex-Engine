@@ -10,7 +10,7 @@
 
 
 namespace Rynex {
-	class PiplineRefBaseVec;
+	class PiplineSharedBaseVec;
 	class PiplineRenderBase;
 
 

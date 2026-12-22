@@ -119,7 +119,7 @@ namespace Rynex {
 			uint32_t bindingIndex = static_cast<uint32_t>(range.First);
 			for (Shared<Texture>& texture : textureVec)
 			{
-				RY_CORE_ASSERT(texture != nullptr, "not expexted nullptr Ref!");
+				RY_CORE_ASSERT(texture != nullptr, "not expexted nullptr Shared!");
 				RY_CORE_ASSERT(range.Last != bindingIndex, "out side defined binding Range!");
 
 				texture->Bind(bindingIndex);
@@ -134,7 +134,7 @@ namespace Rynex {
 			uint32_t bindingIndex = static_cast<uint32_t>(range.First);
 			for (Shared<Texture>& texture : textureVec)
 			{
-				RY_CORE_ASSERT(texture != nullptr, "not expexted nullptr Ref!");
+				RY_CORE_ASSERT(texture != nullptr, "not expexted nullptr Shared!");
 				RY_CORE_ASSERT(range.Last != bindingIndex, "out side defined binding Range!");
 
 				texture->UnBind(bindingIndex);
@@ -239,7 +239,7 @@ namespace Rynex {
 		int index = -1;
 		if (bindlesTextureArray == nullptr)
 		{
-			bindlesTextureArray = BindlessTextureArray::CreateBindlesTextureArray({ texture });
+			bindlesTextureArray = BindlessTextureArray::CreateBindlessTextureArray({ texture });
 			index = bindlesTextureArray->GetStoredTextureIndex(texture);
 		}
 		else

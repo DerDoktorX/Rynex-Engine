@@ -255,7 +255,7 @@ namespace Rynex {
 		glm::ivec4 m_ImageSize;
 		glm::mat4 m_DebugMatrix;
 		std::array<Plane, 6> m_BoundingArray;
-		PiplineRefBaseVec m_PiplineRefBaseVec;
+		PiplineSharedBaseVec m_PiplineRefBaseVec;
 		std::vector<ShaderDrawResource> m_ShaderDrawVec;
 
 		Shared<RenderTarget> m_Target;
@@ -493,7 +493,7 @@ namespace Rynex {
 		static Shared<UniformBuffer>& GetPositionUniformMain();
 		static Shared<UniformBuffer>& GetImageSizeUniformMain();
 		static Shared<UniformBuffer>& GetViewUniformMain();
-		static PiplineRefBaseVec& GetRenderPiplineMain();
+		static PiplineSharedBaseVec& GetRenderPiplineMain();
 		static std::vector<ShaderDrawResource>& GetShaderDrawResourceMain();
 		static std::array<Plane, 6>& GetCameraFrustumMain();
 		static Shared<RenderTarget>& GetRenderTargetMain();
@@ -536,7 +536,7 @@ namespace Rynex {
 		static Shared<UniformBuffer>& GetImageSizeUniformCurrent();
 		static Shared<RenderTarget>& GetRenderTargetCurrent();
 		static Shared<Framebuffer> GetFramebufferCurrent();
-		static PiplineRefBaseVec& GetRenderPiplineCurrent();
+		static PiplineSharedBaseVec& GetRenderPiplineCurrent();
 		static std::vector<ShaderDrawResource>& GetShaderDrawResourceCurrent();
 
 		static std::array<Plane, 6>& GetCameraFrustumCurrent();
@@ -621,7 +621,7 @@ namespace Rynex {
 		inline static void RenderingPassFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, const int mode);
 		inline static void ClearPiplineFromRenderPass(RenderPass& renderPass);
 		inline static void ResetFromRenderPassRenderPassPipline(RenderPass& renderPass);
-		inline static PiplineRefBaseVec& GetRenderPiplineFromRenderPass(RenderPass& renderPass);
+		inline static PiplineSharedBaseVec& GetRenderPiplineFromRenderPass(RenderPass& renderPass);
 		inline static std::vector<ShaderDrawResource>& GetShaderDrawResourceFromRenderPass(RenderPass& renderPass);
 
 		inline static void RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass);

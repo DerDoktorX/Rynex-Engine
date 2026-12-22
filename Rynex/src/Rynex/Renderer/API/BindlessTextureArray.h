@@ -46,10 +46,10 @@ namespace Rynex {
 		static AssetType GetStaticTypeBindlesTextureArray() { return AssetType::BindlesArray; }
 		AssetType GetType() const override { return GetStaticTypeBindlesTextureArray(); }
 
-		static Shared<BindlessTextureArray> CreateBindlesTextureArray();
-		static Shared<BindlessTextureArray> CreateBindlesTextureArray(uint32_t initCount);
-		static Shared<BindlessTextureArray> CreateBindlesTextureArray(std::vector<Shared<Texture>>&& tex);
-		static Shared<BindlessTextureArray> CreateBindlesTextureArray(std::initializer_list<Shared<Texture>> tex);
+		static Shared<BindlessTextureArray> CreateBindlessTextureArray();
+		static Shared<BindlessTextureArray> CreateBindlessTextureArray(uint32_t initCount);
+		static Shared<BindlessTextureArray> CreateBindlessTextureArray(std::vector<Shared<Texture>>&& texture);
+		static Shared<BindlessTextureArray> CreateBindlessTextureArray(std::initializer_list<Shared<Texture>> texture);
 	};
 }
 

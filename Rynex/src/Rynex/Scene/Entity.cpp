@@ -39,7 +39,7 @@ namespace Rynex {
         , m_Scene()
 	{
 		if (nullptr != scene)
-			m_Scene = Scene::GetRefInPlace(scene);
+			m_Scene = Scene::GetSharedInPlace(scene);
 	    RY_CORE_WARN_IF(nullptr == scene, "Entity::Entity created withe Scene nullptr!!! (Error on methode execute call Scene)");
 
 	}

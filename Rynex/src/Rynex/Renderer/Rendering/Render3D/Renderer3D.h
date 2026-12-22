@@ -5,7 +5,7 @@
 
 namespace Rynex {
 	struct ShaderDrawEntityList;
-	class PiplineRefBaseVec;
+	class PiplineSharedBaseVec;
 
     enum LightSourceEnum {
 		LightSource_None = 0,

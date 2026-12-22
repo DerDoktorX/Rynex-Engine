@@ -72,8 +72,8 @@ namespace Rynex {
 
 
 
-		PiplineRefBaseVec m_SinglePiplineBaseVec;
-		PiplineRefBaseVec m_InstencPiplineBaseVec;
+		PiplineSharedBaseVec m_SinglePiplineBaseVec;
+		PiplineSharedBaseVec m_InstencPiplineBaseVec;
 
 		Shared<Shader> m_SingleShaderShade;
 		Shared<Shader> m_SingleShaderDepth;
@@ -767,7 +767,7 @@ namespace Rynex {
 
 
 
-		PiplineRefBaseVec& piplineBaseVec = Renderer::GetRenderPiplineMain();
+		PiplineSharedBaseVec& piplineBaseVec = Renderer::GetRenderPiplineMain();
 
 
 		uint32_t& piplineIndex = objectRendere.m_PiplineIndex;
@@ -810,7 +810,7 @@ namespace Rynex {
 	Shared<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetCurrent(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer)
 	{
 		Shared<PiplineRenderBase> pipline = nullptr;
-		PiplineRefBaseVec& piplineBaseVec = Renderer::GetRenderPiplineCurrent();
+		PiplineSharedBaseVec& piplineBaseVec = Renderer::GetRenderPiplineCurrent();
 
 
 		PiplineResultState result = PiplineResultState::Result_None;
@@ -859,7 +859,7 @@ namespace Rynex {
 	{
 		Shared<PiplineRenderBase> pipline = nullptr;
 		Shared<RenderTarget>& target = Renderer::GetRenderTargetCurrent();
-		PiplineRefBaseVec& piplineBaseVec = s_Storage3D->m_InstencPiplineBaseVec;
+		PiplineSharedBaseVec& piplineBaseVec = s_Storage3D->m_InstencPiplineBaseVec;
 
 		PiplineResultState result = PiplineResultState::Result_None;
 		int checkResult = (result & PiplineResultState::Result_Success);

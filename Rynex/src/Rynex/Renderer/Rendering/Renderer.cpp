@@ -242,7 +242,7 @@ namespace Rynex {
 		return GetViewUniformFromRenderPass(pass);
 	}
 
-	PiplineRefBaseVec& Renderer::GetRenderPiplineMain()
+	PiplineSharedBaseVec& Renderer::GetRenderPiplineMain()
 	{
 		RenderPass& pass = s_Storage->MainRenderPassStorage;
 		return GetRenderPiplineFromRenderPass(pass);
@@ -459,7 +459,7 @@ namespace Rynex {
 		return GetFramebufferFromRenderPass(pass);
 	}
 
-	PiplineRefBaseVec& Renderer::GetRenderPiplineCurrent()
+	PiplineSharedBaseVec& Renderer::GetRenderPiplineCurrent()
 	{
 		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
 		return GetRenderPiplineFromRenderPass(pass);
@@ -823,7 +823,7 @@ namespace Rynex {
 		ShutdownFromRenderPassDisplayUB(renderPass);
 		ShutdownFromRenderPassCameraUB(renderPass);
 		RY_DESTROY_REF(renderPass.m_Target);
-		PiplineRefBaseVec& vec = renderPass.m_PiplineRefBaseVec;
+		PiplineSharedBaseVec& vec = renderPass.m_PiplineRefBaseVec;
 		vec.Destroy();
 		renderPass.m_Name.clear();
 	}
@@ -1125,12 +1125,12 @@ namespace Rynex {
 
 	inline void Renderer::ResetFromRenderPassRenderPassPipline(RenderPass& renderPass)
 	{
-		PiplineRefBaseVec& vec = renderPass.m_PiplineRefBaseVec;
+		PiplineSharedBaseVec& vec = renderPass.m_PiplineRefBaseVec;
 		vec.ResetFramePipline();
 		renderPass.m_ShaderDrawVec.clear();
 	}
 
-	inline PiplineRefBaseVec& Renderer::GetRenderPiplineFromRenderPass(RenderPass& renderPass)
+	inline PiplineSharedBaseVec& Renderer::GetRenderPiplineFromRenderPass(RenderPass& renderPass)
 	{
 		return renderPass.m_PiplineRefBaseVec;
 	}

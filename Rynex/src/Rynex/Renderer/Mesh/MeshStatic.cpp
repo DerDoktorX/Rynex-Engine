@@ -187,19 +187,7 @@ namespace Rynex {
 		const void* dataPtr = vecOffsetObject.data();
 
 	}
-#if 0
-	void MeshStatic::SetubeDefaultMaterialPackage(MapVector<UUID, MaterielShaderData>& defaultMaterielMap)
-	{
-		std::vector<MaterielShaderData>& vecDefaultMateriel = defaultMaterielMap.GetVector();
 
-		uint32_t count = vecDefaultMateriel.size();
-		uint32_t byteSize = count * sizeof(MaterielShaderData);
-		const void* dataPtr = vecDefaultMateriel.data();
-
-		Ref<StorageBuffer> materielBuffer = StorageBuffer::Create(dataPtr, byteSize, BufferFlag::None);
-		m_DefaultMaterialPackage = CreateRef<DefaultMaterial::PackageArrayDynamic>(materielBuffer, vecDefaultMateriel);
-	}
-#endif
 	void MeshStatic::SetubePerDrawObjectPackage(MapVector<UUID, Mesh::PerDrawObject>& drawObjectMap)
 	{
 		std::vector<Mesh::PerDrawObject>& vecDrawObjectMap = drawObjectMap.GetVector();
@@ -213,9 +201,6 @@ namespace Rynex {
 	void MeshStatic::DestroyPackeges()
 	{
 		RY_DESTROY_REF(m_BindlesAlbedoTextureArray);
-#if 0
-		RY_DESTROY_REF(m_DefaultMaterialPackage);
-#endif
 	}
 
 	void MeshStatic::Create(const Shared<MeshSource>& source, const std::vector<SingleObjectMeshData>& singleMeshDatas)

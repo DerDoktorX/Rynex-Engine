@@ -60,7 +60,7 @@ namespace Rynex {
 		void RemoveParent(OpenGLStorageBuffer* storageBufferPtr);
 		void RemoveParent(OpenGLVertexArray* vertexArrayPtr);
 
-		void OnSpecifcationChangeCall();
+		void OnSpecificationChangeCall();
 		void OnDataChangeCall();
 		void OnDestroyCall();
 	private:
@@ -156,16 +156,20 @@ namespace Rynex {
 
 		virtual void SetData(const void* data, uint32_t byteSize) override;
 		virtual void SetData(const void* data, uint32_t offset, uint32_t byteSize) override;
+
+
+
+
 		virtual void ResizeBuffer(uint32_t byteSize)override;
 		virtual void ResizeBuffer(const void* data, uint32_t byteSize) override;
 
-		void OnChildeSpecifcationChange(OpenGLUniformBuffer* uniformBufferPtr);
-		void OnChildeDataChange(OpenGLUniformBuffer* uniformBufferPtr);
-		void OnChildeDestroy(OpenGLUniformBuffer* uniformBufferPtr);
+		void OnChildSpecificationChange(OpenGLUniformBuffer* uniformBufferPtr);
+		void OnChildDataChange(OpenGLUniformBuffer* uniformBufferPtr);
+		void OnChildDestroy(OpenGLUniformBuffer* uniformBufferPtr);
 
-		void OnChildeSpecifcationChange(OpenGLVertexBuffer* vertexBufferPtr);
-		void OnChildeDataChange(OpenGLVertexBuffer* vertexBufferPtr);
-		void OnChildeDestroy(OpenGLVertexBuffer* vertexBufferPtr);
+		void OnChildSpecificationChange(OpenGLVertexBuffer* vertexBufferPtr);
+		void OnChildDataChange(OpenGLVertexBuffer* vertexBufferPtr);
+		void OnChildDestroy(OpenGLVertexBuffer* vertexBufferPtr);
 
 	private:
 		OpenGLShaderStorageBuffer m_Buffer;
@@ -186,7 +190,7 @@ namespace Rynex {
 		OpenGLUniformBuffer(std::vector<unsigned char>&& data, const BufferLayout& layout, BufferFlagGPU flag);
 #endif
 
-		OpenGLUniformBuffer(uint32_t byteSize);
+        explicit OpenGLUniformBuffer(uint32_t byteSize);
 		OpenGLUniformBuffer(const void* data, uint32_t byteSize);
 		OpenGLUniformBuffer(const void* data, uint32_t byteSize, const BufferLayout& layout);
 #ifdef RY_OPENGL_OLD_UNIFORM
@@ -207,6 +211,9 @@ namespace Rynex {
 
 		virtual void SetData(const void* data, uint32_t byteSize) override;
 		virtual void SetData(const void* data, uint32_t offset, uint32_t byteSize) override;
+
+	    virtual void SetData(const Span<const Byte> dataBlock) override;
+	    virtual void SetData(const Span<const Byte> dataBlock, uint32_t offset) override;
 
 		virtual uint32_t GetByteSize() const override { return m_Buffer.GetByteSize(); }
 		virtual uint32_t GetRenderID() const override { return m_Buffer.GetRenderID(); }
@@ -248,6 +255,7 @@ namespace Rynex {
 
 #endif
 	};
+
 	class OpenGLIndirectBuffer : public IndirectBuffer
 	{
 	public:

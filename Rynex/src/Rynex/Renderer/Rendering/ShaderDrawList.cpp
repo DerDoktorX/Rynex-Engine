@@ -6,78 +6,79 @@
 
 namespace Rynex {
 
-    namespace {//SortVariantValidRef
-       struct SortVariantValidRef
+    namespace {
+
+       struct SortVariantValidShared
        {
 
            template<typename T>
-           static bool IsRefValidType(const Shared<T>& ref)
+           static bool IsSharedValidType(const Shared<T>& ref)
            {
                return nullptr == ref;
            }
 
-           bool operator()(const Shared<StorageBuffer>& ref) const {  return IsRefValidType(ref); }
-           bool operator()(const Shared<BindlessTextureArray>& ref) const {  return IsRefValidType(ref);  }
-           bool operator()(const Shared<Texture>& ref) const { return IsRefValidType(ref); }
+           bool operator()(const Shared<StorageBuffer>& shared) const {  return IsSharedValidType(shared); }
+           bool operator()(const Shared<BindlessTextureArray>& shared) const {  return IsSharedValidType(shared);  }
+           bool operator()(const Shared<Texture>& shared) const { return IsSharedValidType(shared); }
 
-           bool operator()(const Shared<LinkedTextureArray>& ref) const { return IsRefValidType(ref);  }
-           bool operator()(const Shared<UniformBuffer>& ref) const { return IsRefValidType(ref); }
+           bool operator()(const Shared<LinkedTextureArray>& shared) const { return IsSharedValidType(shared);  }
+           bool operator()(const Shared<UniformBuffer>& shared) const { return IsSharedValidType(shared); }
        };
 
        struct GetVariantPtrNumber
        {
            template<typename T>
-           static uint64_t GetPtrNumber(const Shared<T>& ref)
+           static uint64_t GetPtrNumber(const Shared<T>& shared)
            {
-               T* ptr = ref.get();
+               T* ptr = shared.get();
                const int64_t ptrValue = reinterpret_cast<int64_t>(ptr);
                return ptrValue;
            }
 
-           uint64_t operator()(const Shared<StorageBuffer>& ref) const {  return GetPtrNumber(ref); }
-           uint64_t operator()(const Shared<BindlessTextureArray>& ref) const {  return GetPtrNumber(ref);  }
-           uint64_t operator()(const Shared<Texture>& ref) const { return GetPtrNumber(ref); }
+           uint64_t operator()(const Shared<StorageBuffer>& shared) const {  return GetPtrNumber(shared); }
+           uint64_t operator()(const Shared<BindlessTextureArray>& shared) const {  return GetPtrNumber(shared);  }
+           uint64_t operator()(const Shared<Texture>& shared) const { return GetPtrNumber(shared); }
 
-           uint64_t operator()(const Shared<LinkedTextureArray>& ref) const { return GetPtrNumber(ref);  }
-           uint64_t operator()(const Shared<UniformBuffer>& ref) const { return GetPtrNumber(ref); }
+           uint64_t operator()(const Shared<LinkedTextureArray>& shared) const { return GetPtrNumber(shared);  }
+           uint64_t operator()(const Shared<UniformBuffer>& shared) const { return GetPtrNumber(shared); }
        };
 
         struct SortTexture
        {
-           Shared<Texture>& m_ValueA;
+            Shared<Texture>& m_ValueA;
 
-           explicit SortTexture(Shared<Texture>& valueA)
+            explicit SortTexture(Shared<Texture>& valueA)
                 : m_ValueA(valueA)
-           {
-           }
+            {
+            }
 
-           bool operator()(Shared<Texture>& refB) const {  return nullptr != refB && nullptr == m_ValueA; }
-           bool operator()(Shared<LinkedTextureArray>& refB) const {  return false; }
+            bool operator() (const Shared<Texture>& sharedB) const {  return nullptr != sharedB && nullptr == m_ValueA; }
+            bool operator()(const Shared<LinkedTextureArray>& sharedB) const {  return false; }
        };
         struct SortLinkedTextureArray
-       {
-           Shared<LinkedTextureArray>& m_ValueA;
+        {
+            Shared<LinkedTextureArray>& m_ValueA;
 
-           explicit SortLinkedTextureArray(Shared<LinkedTextureArray>& valueA)
-                : m_ValueA(valueA)
-           {
-           }
+            explicit SortLinkedTextureArray(Shared<LinkedTextureArray>& valueA)
+                 : m_ValueA(valueA)
+            {
+            }
 
-           bool operator()(Shared<Texture>& refB) const {  return false; }
-           bool operator()(Shared<LinkedTextureArray>& refB) const { return nullptr != refB && nullptr == m_ValueA; }
-       };
+            bool operator()(const Shared<Texture>& sharedRight) const {  return false; }
+            bool operator()(const Shared<LinkedTextureArray>& sharedRight) const { return nullptr != sharedRight && nullptr == m_ValueA; }
+        };
         struct SortVariantTexture
-       {
-           TextureVariants& m_VariantB;
+        {
+            TextureVariants& m_VariantB;
 
-           explicit SortVariantTexture(TextureVariants& variantB)
+            explicit SortVariantTexture(TextureVariants& variantB)
                 : m_VariantB(variantB)
-           { }
+            { }
 
-           bool operator()(Shared<Texture>& ref) const {  return std::visit(SortTexture{ ref }, m_VariantB); }
-           bool operator()(Shared<LinkedTextureArray>& ref) const {  return std::visit(SortLinkedTextureArray{ ref }, m_VariantB); }
+            bool operator()(Shared<Texture>& sharedRight) const {  return std::visit(SortTexture{ sharedRight }, m_VariantB); }
+            bool operator()(Shared<LinkedTextureArray>& sharedRight) const {  return std::visit(SortLinkedTextureArray{ sharedRight }, m_VariantB); }
 
-       };
+        };
 
 
         struct SortStorageBuffer
@@ -90,8 +91,8 @@ namespace Rynex {
             }
 
 
-            bool operator()(Shared<StorageBuffer>& refB) const {  return nullptr != refB && nullptr == m_ValueA; }
-            bool operator()(Shared<BindlessTextureArray>& refB) const {  return false; }
+            bool operator()(const Shared<StorageBuffer>& sharedRight) const {  return nullptr != sharedRight && nullptr == m_ValueA; }
+            bool operator()(const Shared<BindlessTextureArray>& sharedRight) const {  return false; }
         };
 
         struct SortBindlessTextureArray
@@ -102,8 +103,8 @@ namespace Rynex {
                  : m_ValueA(valueA)
             {
             }
-            bool operator()(Shared<StorageBuffer>& refB) const {  return false; }
-            bool operator()(Shared<BindlessTextureArray>& refB) const {  return nullptr != refB && nullptr == m_ValueA; }
+            bool operator()(const Shared<StorageBuffer>& sharedRight) const {  return false; }
+            bool operator()(const Shared<BindlessTextureArray>& sharedRight) const {  return nullptr != sharedRight && nullptr == m_ValueA; }
 
         };
         struct SortVariantStorageBuffer
@@ -114,25 +115,25 @@ namespace Rynex {
                  : m_VariantB(variantB)
             { }
 
-            bool operator()(Shared<StorageBuffer>& ref) const {  return std::visit(SortStorageBuffer{ ref }, m_VariantB); }
-            bool operator()(Shared<BindlessTextureArray>& ref) const {  return std::visit(SortBindlessTextureArray{ ref }, m_VariantB); }
+            bool operator()(Shared<StorageBuffer>& sharedRight) const {  return std::visit(SortStorageBuffer{ sharedRight }, m_VariantB); }
+            bool operator()(Shared<BindlessTextureArray>& sharedRight) const {  return std::visit(SortBindlessTextureArray{ sharedRight }, m_VariantB); }
 
         };
    }
 
     namespace Utils {
-        static bool SortTexture(TextureVariants& aVariant, TextureVariants& bVariant)
+        static bool SortTexture(TextureVariants& variantLeft, TextureVariants& variantRight)
         {
-            return std::visit(SortVariantTexture{bVariant }, aVariant);
+            return std::visit(SortVariantTexture{variantRight }, variantLeft);
         }
 
-        static  bool SortStorageBuffer(StorageBufferVarints& aVariant, StorageBufferVarints& bVariant)
+        static  bool SortStorageBuffer(StorageBufferVarints& variantLeft, StorageBufferVarints& variantRight)
         {
-            return std::visit(SortVariantStorageBuffer{ bVariant }, aVariant);
+            return std::visit(SortVariantStorageBuffer{ variantRight }, variantLeft);
         }
     }
 
-    bool BindingShaderLayoutStatic::IsEqualSort(const BindingShaderLayoutStatic& right) const
+    bool BindingShaderLayoutStatic::IsEqualSort(const BindingShaderLayoutStatic& bindingShaderLayoutRight) const
     {
         constexpr size_t sTextureMultyplyer = 1;
         constexpr size_t sUniformMultyplyer = 1;
@@ -142,21 +143,21 @@ namespace Rynex {
         for (int i = 0; i < m_BindTextures.size(); i++)
         {
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
-            const bool isThisValidSSBO = std::visit(SortVariantValidRef{}, this->m_BindStorage[i]);
+            const bool isThisValidSSBO = std::visit(SortVariantValidShared{}, this->m_BindStorage[i]);
             // bool isThisValidSSBO = std::visit([](const auto& refThis) { return nullptr == refThis; }, this->m_BindStorage[i]);
-            const bool isRightValidSSBO = std::visit(SortVariantValidRef{}, right.m_BindStorage[i]);
+            const bool isRightValidSSBO = std::visit(SortVariantValidShared{}, bindingShaderLayoutRight.m_BindStorage[i]);
 
             if (isThisValidSSBO && isRightValidSSBO)
                 continue;
 #else
-            if (this->m_BindStorage[i] && right->m_BindStorage[i])
+            if (this->m_BindStorage[i] && bindingShaderLayoutRight->m_BindStorage[i])
                 continue;
 #endif
 
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
-            if (this->m_BindTextures[i] == right.m_BindTextures[i])
+            if (this->m_BindTextures[i] == bindingShaderLayoutRight.m_BindTextures[i])
 #else
-            if (this->m_BindTextures[i] == right->m_BindTextures[i])
+            if (this->m_BindTextures[i] == bindingShaderLayoutRight->m_BindTextures[i])
 #endif
                 eqaul += sTextureMultyplyer;
             else
@@ -167,17 +168,17 @@ namespace Rynex {
         {
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
 
-            const bool isThisValidShaderStoagBufferObject = std::visit(SortVariantValidRef{}, this->m_BindStorage[i]);
-            const bool isRightValidShaderStoagBufferObject = std::visit(SortVariantValidRef{}, right.m_BindStorage[i]);
+            const bool isThisValidShaderStoagBufferObject = std::visit(SortVariantValidShared{}, this->m_BindStorage[i]);
+            const bool isRightValidShaderStoagBufferObject = std::visit(SortVariantValidShared{}, bindingShaderLayoutRight.m_BindStorage[i]);
 
             if (isThisValidShaderStoagBufferObject && isRightValidShaderStoagBufferObject)
                 continue;
 #else
-            if (this->m_BindStorage[i] && right->m_BindStorage[i])
+            if (this->m_BindStorage[i] && bindingShaderLayoutRight->m_BindStorage[i])
                 continue;
 #endif
 
-            if (this->m_BindUniform[i] == right.m_BindUniform[i])
+            if (this->m_BindUniform[i] == bindingShaderLayoutRight.m_BindUniform[i])
                 eqaul += sUniformMultyplyer;
             else
                 notEqual += sUniformMultyplyer;
@@ -187,7 +188,7 @@ namespace Rynex {
         {
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
             const int64_t thisPtrShaderStorageBufferObject = std::visit(GetVariantPtrNumber{}, this->m_BindStorage[i]);
-            const int64_t rightPtrShaderStorageBufferObject = std::visit(GetVariantPtrNumber{}, right.m_BindStorage[i]);
+            const int64_t rightPtrShaderStorageBufferObject = std::visit(GetVariantPtrNumber{}, bindingShaderLayoutRight.m_BindStorage[i]);
 
             if (0ull != thisPtrShaderStorageBufferObject && 0ull != rightPtrShaderStorageBufferObject)
                 continue;
@@ -217,8 +218,8 @@ namespace Rynex {
         for (int i = 0; i < m_BindTextures.size(); i++)
         {
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
-            bool isthisVaildSSBO = std::visit(SortVariantValidRef{}, this->m_BindStorage[i]);
-            bool isRigthVaildSSBO = std::visit(SortVariantValidRef{}, right->m_BindStorage[i]);
+            bool isthisVaildSSBO = std::visit(SortVariantValidShared{}, this->m_BindStorage[i]);
+            bool isRigthVaildSSBO = std::visit(SortVariantValidShared{}, right->m_BindStorage[i]);
 
             if (isthisVaildSSBO && isRigthVaildSSBO)
                 continue;
@@ -241,8 +242,8 @@ namespace Rynex {
         {
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
 
-            const bool isThisValidSSBO = std::visit(SortVariantValidRef{}, this->m_BindStorage[i]);
-            const bool isRightValidSSBO = std::visit(SortVariantValidRef{}, right->m_BindStorage[i]);
+            const bool isThisValidSSBO = std::visit(SortVariantValidShared{}, this->m_BindStorage[i]);
+            const bool isRightValidSSBO = std::visit(SortVariantValidShared{}, right->m_BindStorage[i]);
 
             if (isThisValidSSBO && isRightValidSSBO)
                 continue;

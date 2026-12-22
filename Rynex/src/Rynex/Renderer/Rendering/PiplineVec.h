@@ -8,7 +8,7 @@ namespace Rynex {
 	class RenderTarget;
 	class PiplineRenderBase;
 
-	class PiplineRefBaseVec
+	class PiplineSharedBaseVec
 	{
 	public:
 		using Iterator = std::vector<Shared<PiplineRenderBase>>::iterator;
@@ -47,11 +47,11 @@ namespace Rynex {
 			return pipline;
 		}
 #else
-		PiplineRefBaseVec();
+		PiplineSharedBaseVec();
 
-		virtual ~PiplineRefBaseVec()
+		virtual ~PiplineSharedBaseVec()
 		{
-            PiplineRefBaseVec::Destroy();
+            PiplineSharedBaseVec::Destroy();
 		};
 
 
@@ -133,7 +133,7 @@ namespace Rynex {
 			if (i < m_PiplineIndex)
 			{
 				index = i;
-				pipline = PiplineRefBaseVec::GetPiplineAtType<T>(index);
+				pipline = PiplineSharedBaseVec::GetPiplineAtType<T>(index);
 			}
 			else
 			{
@@ -141,7 +141,7 @@ namespace Rynex {
 				index = m_PiplineIndex;
 				m_PiplineIndex++;
 
-				pipline = PiplineRefBaseVec::GetPiplineAtType<T>(index);
+				pipline = PiplineSharedBaseVec::GetPiplineAtType<T>(index);
 				target->AddPipline(pipline);
 			}
 
@@ -153,7 +153,7 @@ namespace Rynex {
 		template<typename T>
 		Shared<PiplineRenderBase>& GetPiplineTypeRef(uint32_t& i)
 		{
-			Shared<PiplineRenderBase>& pipline = PiplineRefBaseVec::GetPiplineAtRef(i);
+			Shared<PiplineRenderBase>& pipline = PiplineSharedBaseVec::GetPiplineAtRef(i);
 			if(pipline == nullptr)
 				pipline = CreateShared<T>();
 			return pipline;
@@ -168,7 +168,7 @@ namespace Rynex {
 				m_PiplineIndex++;
 			}
 			RY_CORE_ASSERT(i < m_PiplineIndex, "expect Index to by smaller then index");
-			Shared<PiplineRenderBase>& pipline = PiplineRefBaseVec::GetPiplineAtRef(i);
+			Shared<PiplineRenderBase>& pipline = PiplineSharedBaseVec::GetPiplineAtRef(i);
 			return pipline;
 		}
 #endif
@@ -177,7 +177,7 @@ namespace Rynex {
 		Shared<PiplineRenderBase> GetNextPiplineType()
 		{
 			uint32_t index = m_PiplineIndex;
-			Shared<PiplineRenderBase> pipline = PiplineRefBaseVec::GetPiplineAtType<T>(index);
+			Shared<PiplineRenderBase> pipline = PiplineSharedBaseVec::GetPiplineAtType<T>(index);
 			m_PiplineIndex++;
 
 			return pipline;
@@ -251,11 +251,11 @@ namespace Rynex {
 	};
 
 	template<typename T>
-	class PiplineRefVec : public PiplineRefBaseVec
+	class PiplineRefVec : public PiplineSharedBaseVec
 	{
 	public:
 		PiplineRefVec()
-			: PiplineRefBaseVec()
+			: PiplineSharedBaseVec()
 		{
 		}
 
