@@ -4,6 +4,7 @@
 #include <Rynex/Renderer/API/Buffer.h>
 #include <Rynex/Renderer/DrawList/DrawListTypes.h>
 #include <Rynex/Renderer/DrawList/ControlSlot.h>
+#include <Rynex/Renderer/DrawList/Controller/Geometry/MeshGeometry.h>
 
 #include <Rynex/Renderer/Rendering/ShaderDrawList.h>
 
@@ -223,16 +224,35 @@ namespace Rynex {
             {
                 if(SetInterfaceIndex(i))
                     return;
+
                 ShaderDrawResource drawResource;
-                UploadDrawList(drawResource, bufferRegister);
-                out.emplace_back(std::move(drawResource));
+                if(UploadDrawList(drawResource, bufferRegister))
+                    out.emplace_back(std::move(drawResource));
             }
         }
 
     private:
+        struct BuildSlotsRef
+        {
+            BuildInstance& m_Instance;
+            BuildGeometry& m_Geometry;
+            BuildMateriel& m_Materiel;
+            BuildCommand& m_Command;
+            BuildSlotsRef() = delete;
+            BuildSlotsRef(const BuildSlotsRef&) = delete;
+            BuildSlotsRef(BuildSlotsRef&&) = default;
+
+            BuildSlotsRef(BuildInstance& instance, BuildGeometry& geometry, BuildMateriel& materiel, BuildCommand& command)
+                : m_Instance(instance)
+                , m_Geometry(geometry)
+                , m_Materiel(materiel)
+                , m_Command(command)
+            {
+            }
+        };
 
 
-    // --- private member method ---------------------------------------------------------------------------------------
+    // --- private member method ----------------------------------------------------------------------------------------------
         void StateChang(DrawSplit drawSplit)
         {
             switch (drawSplit)
@@ -319,30 +339,32 @@ namespace Rynex {
             return isAnyEmpty;
         }
 
-        void UploadDrawList(ShaderDrawResource& drawResource, CachedBufferRegister& bufferRegister)
+        bool UploadDrawList(ShaderDrawResource& drawResource, CachedBufferRegister& bufferRegister)
         {
             BuildCommand buildCommand = m_CommandSlot.CreateBuild(drawResource,bufferRegister);
             BuildGeometry buildGeometry = m_GeometrySlot.CreateBuild(drawResource,bufferRegister);
             BuildMateriel buildMateriel = m_MaterielSlot.CreateBuild(drawResource,bufferRegister);
             BuildInstance buildInstance = m_InstanceSlot.CreateBuild(drawResource,bufferRegister);
+            BuildSlotsRef buildSlotsRef(buildInstance, buildGeometry,buildMateriel, buildCommand);
 
             if constexpr (0u < s_VertexBindingCount)
-                drawResource.m_VAO = CollectVertexBuffer(buildCommand, buildGeometry, buildMateriel, buildInstance, bufferRegister);
+            {
+                const Shared<VertexArray> vertexAttributeObject = CollectVertexBuffer(buildSlotsRef, bufferRegister);
+                if (nullptr == vertexAttributeObject)
+                    return false;
+                drawResource.m_VAO = vertexAttributeObject;
+            }
 
-            CommandSlot::BindCommand(buildCommand);
-            GeometrySlot::BindCommand(buildGeometry);
-            MaterielSlot::BindCommand(buildMateriel);
-            InstanceSlot::BindCommand(buildInstance);
+            return BindCommandFromEachSlot(buildSlotsRef);
         }
 
-        Shared<VertexArray> CollectVertexBuffer(BuildCommand& command, BuildGeometry& geometry, BuildMateriel& material, BuildInstance& instance, CachedBufferRegister& bufferRegister)
+        Shared<VertexArray> CollectVertexBuffer(BuildSlotsRef& buildSlotsRef, CachedBufferRegister& bufferRegister)
         {
             VertexElementArray vertexElementArray;
             Span<VertexArray::VertexElements> vertexElementSpan(vertexElementArray.data(), vertexElementArray.size());
-            CommandSlot::CollectVertexBuffer(command, vertexElementSpan);
-            GeometrySlot::CollectVertexBuffer(geometry, vertexElementSpan);
-            MaterielSlot::CollectVertexBuffer(material, vertexElementSpan);
-            InstanceSlot::CollectVertexBuffer(instance, vertexElementSpan);
+            if(!CollectVertexBufferFromEachSlot(buildSlotsRef, vertexElementSpan))
+                return nullptr;
+
             Shared<IndexBuffer> emptyBuffer{ nullptr};
             Shared<IndexBuffer>* emptyBufferPtr = &emptyBuffer;
             Span<Shared<IndexBuffer>> indexBufferSpan(emptyBufferPtr, 1);
@@ -350,14 +372,14 @@ namespace Rynex {
             {
                 std::array<Shared<IndexBuffer>, s_IndexBindingCount> indexBufferArray;
                 indexBufferSpan = Span<Shared<IndexBuffer>>(indexBufferArray.data(), indexBufferArray.size());
-                CommandSlot::CollectIndexBuffer(command, indexBufferSpan);
-                GeometrySlot::CollectIndexBuffer(geometry, indexBufferSpan);
-                MaterielSlot::CollectIndexBuffer(material, indexBufferSpan);
-                InstanceSlot::CollectIndexBuffer(instance, indexBufferSpan);
+                if(!CollectIndexBufferFromEachSlot(buildSlotsRef, indexBufferSpan))
+                    return nullptr;
             }
 
             return AcquireVertexArray(vertexElementArray, indexBufferSpan, bufferRegister);
         }
+
+
 
         // Only place that builds the VAO. VAO hash with per frame instance buffers.
         Shared<VertexArray> AcquireVertexArray(const VertexElementArray& elements, const Span<Shared<IndexBuffer>>& indexBufferSpan, CachedBufferRegister& bufferRegister)
@@ -369,6 +391,89 @@ namespace Rynex {
             return vertexArray;
         }
 
+
+        static bool CollectVertexBufferFromEachSlot(BuildSlotsRef& buildSlotsRef, Span<VertexArray::VertexElements> vertexElementSpan)
+        {
+            return CollectVertexBufferFromSlot<CommandSlot>(buildSlotsRef.m_Command, vertexElementSpan)
+            && CollectVertexBufferFromSlot<GeometrySlot>(buildSlotsRef.m_Geometry, vertexElementSpan)
+            && CollectVertexBufferFromSlot<MaterielSlot>(buildSlotsRef.m_Materiel, vertexElementSpan)
+            && CollectVertexBufferFromSlot<InstanceSlot>(buildSlotsRef.m_Instance, vertexElementSpan);
+        }
+
+        static bool CollectIndexBufferFromEachSlot(BuildSlotsRef& buildSlotsRef, Span<Shared<IndexBuffer>> indexBufferSpan)
+        {
+            return CollectIndexBufferFromSlot<CommandSlot>(buildSlotsRef.m_Command, indexBufferSpan)
+            && CollectIndexBufferFromSlot<GeometrySlot>(buildSlotsRef.m_Geometry, indexBufferSpan)
+            && CollectIndexBufferFromSlot<MaterielSlot>(buildSlotsRef.m_Materiel, indexBufferSpan)
+            && CollectIndexBufferFromSlot<InstanceSlot>(buildSlotsRef.m_Instance, indexBufferSpan);
+        }
+
+        static bool BindCommandFromEachSlot(BuildSlotsRef& buildSlotsRef)
+        {
+            return BindCommandFromSlot<CommandSlot>(buildSlotsRef.m_Command)
+            && BindCommandFromSlot<GeometrySlot>(buildSlotsRef.m_Geometry)
+            && BindCommandFromSlot<MaterielSlot>(buildSlotsRef.m_Materiel)
+            && BindCommandFromSlot<InstanceSlot>(buildSlotsRef.m_Instance);
+        }
+
+        template<typename Slot, typename Build>
+        static bool CollectVertexBufferFromSlot(Build& build, Span<VertexArray::VertexElements> vertexElementSpan)
+        {
+            Slot::CollectVertexBuffer(build, vertexElementSpan);
+            return StoppUploadDate(build);
+        }
+
+        template<typename Slot, typename Build>
+        static bool CollectIndexBufferFromSlot(Build& build, Span<Shared<IndexBuffer>> indexBufferSpan)
+        {
+            Slot::CollectIndexBuffer(build, indexBufferSpan);
+            return StoppUploadDate(build);
+        }
+
+        template<typename Slot, typename Build>
+        static bool BindCommandFromSlot(Build& build)
+        {
+            Slot::BindCommand(build);
+            return StoppUploadDate(build);
+        }
+
+        template<typename Slot, typename Build>
+        static bool CollectVertexBuffer(Build& build, Span<VertexArray::VertexElements> vertexElementSpan)
+        {
+            Slot::CollectIndexBuffer(build, vertexElementSpan);
+            return StoppUploadDate(build);
+        }
+
+        template<typename Build>
+        static bool StoppUploadDate(const Build& build)
+        {
+            const RenderResource renderResource = build.GetRenderResourceState();
+            return IsRenderResourceSuccess(renderResource);
+        }
+
+        static bool IsRenderResourceSuccess(const RenderResource renderResource)
+        {
+            switch (renderResource)
+            {
+            case RenderResource::SuccessAcquire:
+            {
+                return true;
+            }
+            case RenderResource::FailureAcquire:
+            case RenderResource::FailureAccessData:
+            {
+                return false;
+            }
+            case RenderResource::None:
+                RY_CORE_ASSERT(false, "No -> RenderResource::None!");
+                return false;
+            default:
+                RY_CORE_ASSERT(false, "No -> Default!");
+                return false;
+            }
+
+
+        }
 
     // --- private member variables ------------------------------------------------------------------------------------
         InstanceSlot m_InstanceSlot;

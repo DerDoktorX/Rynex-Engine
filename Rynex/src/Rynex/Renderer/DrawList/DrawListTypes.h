@@ -27,6 +27,20 @@ namespace Rynex {
         NewDraw         // new draw call command
     };
 
+    /**
+     * @None is state for none state (not expected to use).
+     * @SuccessAcquire everything is fine all buffer set.
+     * @FailureAcquire failed to acquire a buffer from @CachedBufferRegister.
+     * @FailureAccessData failed to access valid data from @Interface. Could be access the buffer from Interface or a valid data buffer.
+     */
+    enum class RenderResource : uint8_t
+    {
+        None = 0u,
+        SuccessAcquire,
+        FailureAcquire,
+        FailureAccessData
+    };
+
     enum class SectionFill : uint8_t
     {
         HasRoom = 0u,   // element stored, next Add() fits into the same section

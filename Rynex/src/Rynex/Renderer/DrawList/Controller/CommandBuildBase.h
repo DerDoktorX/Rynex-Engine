@@ -2,12 +2,12 @@
 // CommandBuildBase created in Project Rynex-Rendering on 01/11/2026.
 #include <rypch.h>
 #include <Rynex/Renderer/CachedRegister/CachedBufferRegister.h>
+#include <Rynex/Renderer/DrawList/DrawListTypes.h>
 #include <Rynex/Renderer/Rendering/ShaderDrawList.h>
 
 
 namespace Rynex {
     class CachedBufferRegister;
-
 
     struct BuildContext
     {
@@ -31,7 +31,6 @@ namespace Rynex {
         UniqueNoCache,
         AcquireBuffer,
     };
-
 
     namespace Utils {
 
@@ -172,11 +171,13 @@ namespace Rynex {
         static constexpr BufferFlagGPU s_GpuFlag = GpuFlag;
 
         template<typename Interface, typename Element>
-        static void Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
+        static RenderResource Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
         {
             Shared<Buffer> buffer = Utils::template AcquireBufferSource<Buffer, Mode, Index, s_GpuFlag, Interface>(source, context);
-            Element& bufferSlot = elementSpan[Slot];
+            if (nullptr == buffer)
+                return RenderResource::FailureAcquire;
 
+            Element& bufferSlot = elementSpan[Slot];
             if constexpr (BindingKind::Vertex == s_Kind && CacheBufferMode::AcquireBuffer == Mode)
             {
                 RY_CORE_ASSERT(!bufferSlot, "buffer slot is already in use!");
@@ -188,15 +189,14 @@ namespace Rynex {
                 RY_CORE_ASSERT(!bufferSlot, "buffer slot is already in use!");
                 bufferSlot = Element{ buffer };
             }
-
-
-
+            return RenderResource::SuccessAcquire;
         }
 
         template<typename Interface>
-        static void Apply(Interface& source, BuildContext& context)
+        static RenderResource Apply(Interface& source, BuildContext& context)
         {
             static_assert(false, "Empty Apply from BindingGenericBufferCollect struct!");
+            return RenderResource::None;
         }
     };
 
@@ -209,19 +209,25 @@ namespace Rynex {
 
         using Element = Shared<Buffer>;
         template<typename Interface>
-        static void Apply(Interface& source, BuildContext& context)
+        static RenderResource Apply(Interface& source, BuildContext& context)
         {
             Shared<Buffer> buffer = Utils::AcquireBufferSource<Buffer, Mode, Index, GpuFlag, Interface>(source, context);
+            if (nullptr == buffer)
+                return RenderResource::FailureAcquire;
+
             if constexpr (std::is_same_v<Buffer, StorageBuffer> || std::is_same_v<Buffer, BindlessTextureArray> )
                 context.m_Draw.GetBindStorageAt(Slot) = buffer;
             if constexpr (std::is_same_v<Buffer, UniformBuffer>)
                 context.m_Draw.GetBindUniformAt(Slot) = buffer;
+
+            return RenderResource::SuccessAcquire;
         }
 
         template<typename Interface>
-        static void Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
+        static RenderResource Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
         {
             static_assert(false, "Empty Collect from BindingGenericBufferApply struct!");
+            return RenderResource::None;
         }
     };
 
@@ -246,29 +252,42 @@ namespace Rynex {
         using Element = Shared<Texture>;
 
         template<typename Interface>
-        static void Apply(Interface& source, BuildContext& context)
+        static RenderResource Apply(Interface& source, BuildContext& context)
         {
             Shared<Texture> texture = nullptr;
             if constexpr (CacheBufferMode::None == Mode)
             {
                 texture = source.template GetTexture<Index>();
+                if (nullptr == texture)
+                    return RenderResource::FailureAccessData;
             }
             else if constexpr (CacheBufferMode::AcquireBuffer == Mode)
             {
                 const TextureSpecification& spec = source.template GetSpecification<Index>();
-                texture = context.m_Cache.AcquireTexture(spec);
+                const Span<const Byte>& data = source.template GetData<Index>();
+                if (data.empty())
+                    return RenderResource::FailureAccessData;
+
+                texture = context.m_Cache.AcquireTexture(spec, data);
+                if (nullptr == texture)
+                    return RenderResource::FailureAcquire;
             }
             else
             {
                 static_assert(false, "Unknown CacheBufferMode");
+                return RenderResource::None;
             }
             context.m_Draw.GetBindTexture()[Slot] = texture;
+
+
+            return RenderResource::SuccessAcquire;
         }
 
         template<typename Interface>
-        static void Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
+        static RenderResource Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
         {
             static_assert(false, "Empty Collect from BindingTexture struct!");
+            return RenderResource::None;
         }
     };
 
@@ -281,16 +300,21 @@ namespace Rynex {
         using Element = Shared<Shader>;
 
         template<typename Interface>
-        static void Apply(Interface& source, BuildContext& context)
+        static RenderResource Apply(Interface& source, BuildContext& context)
         {
             const Shared<Shader> shader = source.template GetShader<Index>();
+            if (nullptr == shader)
+                return RenderResource::FailureAccessData;
+
             context.m_Draw.m_ShaderProgram = shader;
+            return RenderResource::SuccessAcquire;
         }
 
         template<typename Interface>
-        static void Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
+        static RenderResource Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
         {
             static_assert(false, "Empty Collect from BindingShader struct!");
+            return RenderResource::None;
         }
     };
 
@@ -303,16 +327,18 @@ namespace Rynex {
         using Element = int;
 
         template<typename Interface>
-        static void Apply(Interface& source, BuildContext& context)
+        static RenderResource Apply(Interface& source, BuildContext& context)
         {
-            int mode = source.template GetRenderMode<Index>();
+            const int mode = source.template GetRenderMode<Index>();
             context.m_Draw.m_RenderMode = mode;
+            return RenderResource::SuccessAcquire;
         }
 
         template<typename Interface>
-        static void Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
+        static RenderResource Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
         {
             static_assert(false, "Empty Collect from BindingRenderMode struct!");
+            return RenderResource::None;
         }
     };
 
@@ -325,11 +351,22 @@ namespace Rynex {
         using Element = DrawElementsIndirectCommand;
 
         template<typename Interface>
-        static void Apply(Interface& source, BuildContext& context)
+        static RenderResource Apply(Interface& source, BuildContext& context)
         {
             const DrawElementsIndirectCommand& command = source.GetCommand();
+            if (0u == command.m_InstancesCount)
+                return RenderResource::FailureAccessData;
+
             context.m_Draw.m_DrawElement = command;
             context.m_Draw.m_IndicesCount = command.m_InstancesCount;
+            return RenderResource::SuccessAcquire;
+        }
+
+        template<typename Interface>
+        static RenderResource Collect(Interface& source, BuildContext& context, Span<Element>& elementSpan)
+        {
+            static_assert(false, "Empty Collect from BindingSingleCommand struct!");
+            return RenderResource::None;
         }
     };
 
@@ -382,10 +419,11 @@ namespace Rynex {
         DeclaredBuild(const DeclaredBuild&) = delete;
         explicit DeclaredBuild(CachedBufferRegister& cache, Interface& interfaceType, ShaderDrawResource& drawResource)
             : m_Interface(interfaceType)
-            , m_Context{ cache, drawResource }
+            , m_Context{ cache, drawResource}
+            , m_RenderResource(RenderResource::SuccessAcquire)
         {
         }
-        
+
         ~DeclaredBuild()
         {
         }
@@ -394,7 +432,6 @@ namespace Rynex {
         void CollectVertexBuffer(Span<VertexArray::VertexElements>& elements)
         {
             (CollectOne<Bindings, Span<VertexArray::VertexElements>, BindingKind::Vertex>(elements), ...);
-
         }
 
         void CollectIndexBuffer(Span<Shared<IndexBuffer>>& elements)
@@ -406,17 +443,26 @@ namespace Rynex {
         {
             (BindOne<Bindings>(), ...);
         }
+
+        RenderResource GetRenderResourceState() const
+        {
+            return m_RenderResource;
+        }
     protected:
         template<typename Binding, typename ElementSpan, BindingKind Kind>
         void CollectOne(ElementSpan& elements)
         {
             if constexpr (Kind == Binding::s_Kind)
             {
+                if (RenderResource::SuccessAcquire != m_RenderResource)
+                    return;
+
                 const uint32_t count = elements.size() - 1;
                 const uint64_t highestBit = BIT(count);
                 constexpr uint64_t bit = Binding::s_Bit;
                 RY_CORE_ASSERT(bit <= highestBit, "not enough space!");
-                Binding::template Collect<Interface>(m_Interface, m_Context, elements);
+                m_RenderResource = Binding::template Collect<Interface>(m_Interface, m_Context, elements);
+                RY_CORE_WARN_IF(RenderResource::SuccessAcquire != m_RenderResource, "Somthing in process failed, Stop execution DeclaredBuild<{}, ...>::CollectOne<{}> {}", typeid(InterfaceType).name(), typeid(Binding).name(), Kind);
             }
         }
 
@@ -425,11 +471,18 @@ namespace Rynex {
         {
             constexpr BindingKind kind = Binding::s_Kind;
             if constexpr (BindingKind::Vertex != kind && BindingKind::Index != kind)
-                Binding::template Apply<Interface>(m_Interface, m_Context);
+            {
+                if (RenderResource::SuccessAcquire != m_RenderResource)
+                    return;
+
+                m_RenderResource = Binding::template Apply<Interface>(m_Interface, m_Context);
+                RY_CORE_WARN_IF(RenderResource::SuccessAcquire != m_RenderResource, "Somthing in process failed, Stop execution DeclaredBuild<{}, ...>::BindOne<{}> {}", typeid(InterfaceType).name(), typeid(Binding).name(), kind);
+            }
         }
     // --- private member variables ------------------------------------------------------------------------------------
         Interface& m_Interface;
         BuildContext m_Context;
+        RenderResource m_RenderResource;
     };
 
     template<typename InterfaceType, typename BuildType>

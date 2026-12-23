@@ -27,8 +27,8 @@ namespace Rynex::Controller {
 
             DrawElementsIndirectCommand GetGeometryInfo()
             {
-                Shared<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, 0>();
-                Shared<IndexBuffer> indexBuffer = GetBuffer<IndexBuffer, 0>();
+                const Shared<VertexBuffer> vertexBuffer = GetBuffer<VertexBuffer, 0>();
+                const Shared<IndexBuffer> indexBuffer = GetBuffer<IndexBuffer, 0>();
                 constexpr uint32_t firstIndex = 0u;
                 constexpr uint32_t instancesCount = 0u;
                 constexpr uint32_t baseVertex = 0u;
