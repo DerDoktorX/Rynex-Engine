@@ -133,13 +133,11 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
     EXPECT_NE(nullptr, shaderDrawResource.GetBindUniformAt(2));
 }
 
-
-
 void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawResource& shaderDrawResource, const uint32_t instanceCount, const Rynex::Shared<Rynex::MeshSingle>& meshSingle, const Rynex::Shared<Rynex::Material>& material)
 {
     EXPECT_FALSE(shaderDrawResource.IsEmpty());
     EXPECT_FALSE(shaderDrawResource.m_DrawElement.IsEmpty());
-    EXPECT_EQ(instanceCount, shaderDrawResource.m_DrawElement.m_InstancesCount);
+
     EXPECT_NE(0, shaderDrawResource.m_RenderMode);
     EXPECT_NE(nullptr, shaderDrawResource.m_VAO);
 
@@ -151,7 +149,6 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
         const Rynex::Shared<Rynex::VertexBuffer>& vertexBufferGeometryShaderDrawResource = vertexElementVec.at(i).m_Buffer;
         EXPECT_EQ(vertexBufferGeometryShaderDrawResource, vertexBufferGeometryMeshSingle);
     }
-
 
     EXPECT_EQ(0, shaderDrawResource.m_DrawElement.m_BaseVertex);
 
@@ -165,12 +162,14 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
     const Rynex::VertexArray::VertexElements& vertexElementsInstanceShaderDrawResource = vertexElementVec.at(3);
     const Rynex::BufferLayout& layoutInstanceShaderDrawResource = vertexElementsInstanceShaderDrawResource.m_UseLayout;
     const Rynex::Shared<Rynex::VertexBuffer>& vertexBufferInstanceShaderDrawResource = vertexElementsInstanceShaderDrawResource.m_Buffer;
-    const uint32_t stride = layoutInstanceShaderDrawResource.GetStride();
+    EXPECT_NE(nullptr, vertexBufferInstanceShaderDrawResource);
+    const uint32_t vertexBufferStride = layoutInstanceShaderDrawResource.GetStride();
     const uint32_t vertexBufferInstanceByteSize = vertexBufferInstanceShaderDrawResource->GetByteSize();
-    const uint32_t vertexBufferInstanceCount = vertexBufferInstanceByteSize /  stride;
-    EXPECT_EQ(vertexBufferInstanceCount, shaderDrawResource.m_DrawElement.m_InstancesCount);
-    EXPECT_EQ(0, shaderDrawResource.m_DrawElement.m_BaseInstance);
+    const uint32_t vertexBufferInstanceCount = vertexBufferInstanceByteSize / vertexBufferStride;
 
+    EXPECT_EQ(instanceCount, vertexBufferInstanceCount);
+    EXPECT_EQ(instanceCount, shaderDrawResource.m_DrawElement.m_InstancesCount);
+    EXPECT_EQ(0, shaderDrawResource.m_DrawElement.m_BaseInstance);
 
     EXPECT_NE(nullptr, shaderDrawResource.m_ShaderProgram);
     EXPECT_EQ(nullptr, shaderDrawResource.m_DrawBuffer);
@@ -180,10 +179,7 @@ void TestDrawListImpl::CheckShaderDrawResourceFilledNoAssert(Rynex::ShaderDrawRe
     const Rynex::Shared<Rynex::Texture>& textureMateriel = material->GetAlbedoTextures();
     EXPECT_EQ(textureMateriel, shaderDrawResource.GetBindTextureAtAs<Rynex::Texture>(0));
     EXPECT_EQ(uniformBufferMateriel, shaderDrawResource.GetBindUniformAt(2));
-
 }
-
-
 
 void TestDrawListImpl::SetupMaterielNoAssert(const uint32_t meshIndex)
 {
@@ -291,7 +287,6 @@ void TestDrawListImpl::CheckFlushCommandShaderDrawResourceFilledNoAssert(uint32_
 
 std::vector<Rynex::ShaderDrawResource> TestDrawListImpl::GetShaderDrawResourceVecFromFlushCommand(uint32_t shaderDrawResourceCount) const
 {
-    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
     std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec;
     Rynex::CachedBufferRegister& cachedBufferRegister = *m_Cache;
 
@@ -307,9 +302,9 @@ std::vector<Rynex::ShaderDrawResource> TestDrawListImpl::GetShaderDrawResourceVe
     EXPECT_NO_ASSERT(
         EXPECT_FALSE(m_DrawList->IsEmpty());
     );
-    const bool empty = 0 == shaderDrawResourceCount;
+
     EXPECT_NO_ASSERT(
-        EXPECT_EQ(empty, shaderDrawResourceVec.empty());
+        EXPECT_EQ(0 == shaderDrawResourceCount, shaderDrawResourceVec.empty());
     );
     EXPECT_NO_ASSERT(
         EXPECT_EQ(shaderDrawResourceCount, shaderDrawResourceVec.size());
@@ -321,6 +316,7 @@ void TestDrawListImpl::CheckFlushCommandShaderDrawResourceFilledNoAssert(const s
 {
     const uint32_t count = list.size();
     std::vector<Rynex::ShaderDrawResource> shaderDrawResourceVec = GetShaderDrawResourceVecFromFlushCommand(count);
+
     if (shaderDrawResourceVec.size() != count)
         return;
 
@@ -345,7 +341,6 @@ TEST_F(TestDrawListImpl, AddToListOne)
 
     CheckFlushCommandShaderDrawResourceFilledNoAssert(1u);
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,1,1);
-
 }
 
 TEST_F(TestDrawListImpl, AddToListMultyInstances)
@@ -847,5 +842,75 @@ TEST_F(TestDrawListImpl, AddToListOneDrawChangeGeometry)
     });
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
 
+}
+
+TEST_F(TestDrawListImpl, CacheOverFlowByOnlyOneByte_SecoundDrawCall)
+{
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    constexpr uint32_t countInstancesA = maxInstances / 2;
+    constexpr uint32_t countInstancesB = countInstancesA / 2;
+    using InstanceElementType = Rynex::Controller::InstanceDefault::Policy::Element;
+    constexpr uint32_t expectedInstanceBufferSizeB = sizeof(InstanceElementType) * (countInstancesB + countInstancesA) - 1u;
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(expectedInstanceBufferSizeB);
+    SetupAllNoAssert();
+
+    SetupInstancesNoAssert(countInstancesA, 3);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+    SetupGeometryNoAssert(1);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
+
+    SetupInstancesNoAssert(countInstancesB, 2);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,0);
+
+    CheckFlushCommandShaderDrawResourceFilledNoAssert({
+        ExpectedRenderShaderDrawResource{
+            GetMeshSingle(0),
+            GetMaterialSingle(0),
+            countInstancesA
+        }
+    });
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
+
+}
+
+TEST_F(TestDrawListImpl, CacheOverFlowByOnlyOneByte_FirstDrawCall)
+{
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    constexpr uint32_t countInstancesA = maxInstances / 2;
+    constexpr uint32_t countInstancesB = countInstancesA / 2;
+    using InstanceElementType = Rynex::Controller::InstanceDefault::Policy::Element;
+    constexpr uint32_t expectedInstanceBufferSizeA = sizeof(InstanceElementType) * countInstancesA - 1;
+    m_Cache->ReservedRegisterGpuMaxGpuMemoryUsage(expectedInstanceBufferSizeA);
+    SetupAllNoAssert();
+
+    SetupInstancesNoAssert(countInstancesA, 3);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+    SetupGeometryNoAssert(1);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
+
+    SetupInstancesNoAssert(countInstancesB, 2);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,0);
+
+    CheckFlushCommandShaderDrawResourceFilledNoAssert({
+        ExpectedRenderShaderDrawResource{
+            GetMeshSingle(1),
+            GetMaterialSingle(0),
+            countInstancesB
+        }
+        
+    });
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
 
 }

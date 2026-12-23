@@ -11,7 +11,6 @@ TestCacheBufferRegister::TestCacheBufferRegister()
 {
 }
 
-
 void TestCacheBufferRegister::SetUp()
 {
     TestApplicationSystem::SetUp();
@@ -30,10 +29,6 @@ Rynex::Span<const Rynex::Byte> TestCacheBufferRegister::GetByteData()
     const Rynex::Span<const int> m_ValueSpan{ m_Value.data(), m_Value.size() };
     return Rynex::AsBytes(m_ValueSpan);
 }
-
-
-
-
 
 TEST_F(TestCacheBufferRegister, TestClearEmptyCache)
 {
@@ -60,7 +55,6 @@ TEST_F(TestCacheBufferRegister, TestUniqeVertexArrayFromEqualVertexSet)
     const std::array<uint32_t, 3> indexData{
         0u, 0u, 0u
     };
-
     const Rynex::Shared<Rynex::IndexBuffer> indexBuffer = Rynex::IndexBuffer::Create(indexData.data(), indexData.size() * sizeof(uint32_t));
 
     Rynex::VertexArray::VertexElements vertexElementsBuffer0{buffer0};
