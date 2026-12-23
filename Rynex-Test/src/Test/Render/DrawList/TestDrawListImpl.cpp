@@ -41,12 +41,18 @@ Rynex::Shared<Rynex::Material> TestDrawListImpl::GetMaterialSingle(uint32_t mesh
     switch (meshIndex)
     {
     case 0:
+    {
         meshStatic = m_MeshStatic;
         break;
+    }
     case 1:
+    {
         Rynex::FileSystem::Path pathMesh("Engine-Resources/Editor-Assets/Models/Cube.rystmesh");
         meshStatic = Rynex::AssetManager::GetAsset<Rynex::MeshStatic>(pathMesh);
         meshIndex = 0;
+        break;
+    }
+    default:
         break;
     }
     return GetMaterialFromMeshStatic(meshStatic, meshIndex);
@@ -1036,5 +1042,3 @@ TEST_F(TestDrawListImpl, AddToListOneDrawChangeGeomtryAndMaterielWithOutSectionH
     });
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstances,1);
 }
-
-
