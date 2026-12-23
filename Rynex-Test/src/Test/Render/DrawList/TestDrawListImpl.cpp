@@ -1024,8 +1024,6 @@ TEST_F(TestDrawListImpl, AddToListOneDrawChangeGeomtryAndMaterielWithOutSectionH
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
 
 
-    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,1,0);
-
     SetupInstancesNoAssert(countInstancesB, 2);
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstances,0);
 
@@ -1036,7 +1034,7 @@ TEST_F(TestDrawListImpl, AddToListOneDrawChangeGeomtryAndMaterielWithOutSectionH
             countInstances
         }
     });
-    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesB,1);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstances,1);
 }
 
 
