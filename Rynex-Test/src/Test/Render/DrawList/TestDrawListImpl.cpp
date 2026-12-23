@@ -35,9 +35,21 @@ Rynex::Shared<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingle(const uint32_t 
     return GetMeshSingleFromMeshStatic(m_MeshStatic, meshIndex);
 }
 
-Rynex::Shared<Rynex::Material> TestDrawListImpl::GetMaterialSingle(const uint32_t meshIndex) const
+Rynex::Shared<Rynex::Material> TestDrawListImpl::GetMaterialSingle(uint32_t meshIndex) const
 {
-    return GetMaterialFromMeshStatic(m_MeshStatic, meshIndex);
+    Rynex::Shared<Rynex::MeshStatic> meshStatic;
+    switch (meshIndex)
+    {
+    case 0:
+        meshStatic = m_MeshStatic;
+        break;
+    case 1:
+        Rynex::FileSystem::Path pathMesh("Engine-Resources/Editor-Assets/Models/Cube.rystmesh");
+        meshStatic = Rynex::AssetManager::GetAsset<Rynex::MeshStatic>(pathMesh);
+        meshIndex = 0;
+        break;
+    }
+    return GetMaterialFromMeshStatic(meshStatic, meshIndex);
 }
 
 Rynex::Shared<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingleFromMeshStatic(const Rynex::Shared<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
@@ -841,7 +853,6 @@ TEST_F(TestDrawListImpl, AddToListOneDrawChangeGeometry)
         }
     });
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
-
 }
 
 TEST_F(TestDrawListImpl, CacheOverFlowByOnlyOneByte_SecoundDrawCall)
@@ -876,7 +887,6 @@ TEST_F(TestDrawListImpl, CacheOverFlowByOnlyOneByte_SecoundDrawCall)
         }
     });
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
-
 }
 
 TEST_F(TestDrawListImpl, CacheOverFlowByOnlyOneByte_FirstDrawCall)
@@ -909,8 +919,124 @@ TEST_F(TestDrawListImpl, CacheOverFlowByOnlyOneByte_FirstDrawCall)
             GetMaterialSingle(0),
             countInstancesB
         }
-        
     });
     CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
-
 }
+
+
+
+
+TEST_F(TestDrawListImpl, AddToListOneDrawChangeMateriel)
+{
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    constexpr uint32_t countInstancesA = maxInstances / 2;
+    constexpr uint32_t countInstancesB = countInstancesA / 2;
+    SetupAllNoAssert();
+
+
+    SetupInstancesNoAssert(countInstancesA, 3);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+
+
+    SetupMaterielNoAssert(1);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
+
+    SetupInstancesNoAssert(countInstancesB, 2);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,0);
+
+    CheckFlushCommandShaderDrawResourceFilledNoAssert({
+        ExpectedRenderShaderDrawResource{
+            GetMeshSingle(0),
+            GetMaterialSingle(0),
+            countInstancesA
+        }
+        , ExpectedRenderShaderDrawResource{
+            GetMeshSingle(0),
+            GetMaterialSingle(1),
+            countInstancesB
+        }
+    });
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
+}
+
+TEST_F(TestDrawListImpl, AddToListOneDrawChangeGeomtryAndMateriel)
+{
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    constexpr uint32_t countInstancesA = maxInstances / 2;
+    constexpr uint32_t countInstancesB = countInstancesA / 2;
+    SetupAllNoAssert();
+
+
+    SetupInstancesNoAssert(countInstancesA, 3);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+
+
+    SetupMaterielNoAssert(1);
+    SetupGeometryNoAssert(1);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+    EXPECT_NO_ASSERT(
+        m_DrawList->SectionHotPath();
+    );
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,1,0);
+
+    SetupInstancesNoAssert(countInstancesB, 2);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,0);
+
+    CheckFlushCommandShaderDrawResourceFilledNoAssert({
+        ExpectedRenderShaderDrawResource{
+            GetMeshSingle(0),
+            GetMaterialSingle(0),
+            countInstancesA
+        }
+        , ExpectedRenderShaderDrawResource{
+            GetMeshSingle(1),
+            GetMaterialSingle(1),
+            countInstancesB
+        }
+    });
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(2,countInstancesB,1);
+}
+
+TEST_F(TestDrawListImpl, AddToListOneDrawChangeGeomtryAndMaterielWithOutSectionHotPath)
+{
+    constexpr uint32_t maxInstances = Rynex::Controller::InstanceDefault::s_MaxElementCount;
+    constexpr uint32_t countInstancesA = maxInstances / 2;
+    constexpr uint32_t countInstancesB = countInstancesA / 2;
+    constexpr uint32_t countInstances = countInstancesA + countInstancesB;
+    SetupAllNoAssert();
+
+
+    SetupInstancesNoAssert(countInstancesA, 3);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+
+
+    SetupMaterielNoAssert(1);
+    SetupGeometryNoAssert(1);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesA,0);
+
+
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,1,0);
+
+    SetupInstancesNoAssert(countInstancesB, 2);
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstances,0);
+
+    CheckFlushCommandShaderDrawResourceFilledNoAssert({
+        ExpectedRenderShaderDrawResource{
+            GetMeshSingle(0),
+            GetMaterialSingle(0),
+            countInstances
+        }
+    });
+    CheckDrawListSlotCountMostElementCountSmallestElementCountNoAssert(1,countInstancesB,1);
+}
+
+
