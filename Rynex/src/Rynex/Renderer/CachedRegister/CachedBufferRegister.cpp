@@ -364,7 +364,7 @@ namespace Rynex {
         }
 
         // Oldest first: remove everything unused for at least this many frames, then a younger group, and so on.
-        static constexpr uint64_t s_EvictionAges[] = { 600ull, 120ull, 30ull, 8ull, 1ull, 0ull };
+        static constexpr uint64_t s_EvictionAges[] = { 600ull, 120ull, 30ull, 8ull, 4ull, 2ull };
         for (const uint64_t age : s_EvictionAges)
         {
             if (requiredByteSize <= freedBytes)
