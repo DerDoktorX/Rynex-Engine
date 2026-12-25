@@ -752,7 +752,7 @@ namespace Rynex {
 		Utils::RenderDataMain(mainCamera, viewMatrix, modelCamera, framebuffer, m_BackGround, m_MainTartget);
 		EnttRender3DStaticModelView& enttRender3DStaticModelView = enttView3D.staticCV;
 		EnttRenderTargetView renderTargetView = m_Registry.view<RenderTargetComponent, CameraComponent, ModelMatrixComponent>();
-		RenderRenderTaregtView(renderTargetView, enttRender3DStaticModelView);
+		RenderRenderTargetView(renderTargetView, enttRender3DStaticModelView);
 
 
 		EnttCameraView cameraView = m_Registry.view<ModelMatrixComponent, CameraComponent>();
@@ -928,7 +928,7 @@ namespace Rynex {
 #pragma endregion
 
 #pragma region RenderTarget
-	void Scene::RenderRenderTaregtView(EnttRenderTargetView& renderTargetView, EnttRender3DStaticModelView& view3dStaticMesh)
+	void Scene::RenderRenderTargetView(EnttRenderTargetView& renderTargetView, EnttRender3DStaticModelView& view3dStaticMesh)
 	{
 		Renderer::ResetCurrentRenderPassFrame();
 		renderTargetView.each([&view3dStaticMesh](entt::entity e, RenderTargetComponent& renderTargetC, CameraComponent& cameraC, ModelMatrixComponent& modelC)
@@ -937,7 +937,7 @@ namespace Rynex {
 				{
 					return;
 				}
-				SubmitRenderTaregtCurent(cameraC.m_Camera, modelC.m_Global, renderTargetC);
+				SubmitRenderTargetCurrent(cameraC.m_Camera, modelC.m_Global, renderTargetC);
 				if (Renderer::IsSceneSubmit3DActive())
 				{
 					Submit3DStaticeEntitysCurent(view3dStaticMesh);
@@ -949,7 +949,7 @@ namespace Rynex {
 			});
 	}
 
-	void Scene::SubmitRenderTaregtCurent(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC)
+	void Scene::SubmitRenderTargetCurrent(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC)
 	{
 		Renderer::SetNextCurrentRenderPass(targetC.m_StoreIndex);
 		Renderer::SetRenderPassNameCurrent(targetC.m_RenderPassName);
@@ -958,13 +958,13 @@ namespace Rynex {
 
 		Renderer::SetRenderCameraCurrentUB();
 		Renderer::SetRenderTargetCurrent(targetC.m_Target);
-		const glm::ivec4& viewSize = targetC.m_Target->GetRenderViewSize();
+		const glm::ivec4 viewSize = targetC.m_Target->GetRenderViewSize();
 
 
 		Renderer::SetViewSizeCurrent(viewSize);
 	}
 
-	void Scene::SubmitRenderTaregtMain(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC)
+	void Scene::SubmitRenderTargetMain(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC)
 	{
 		Renderer::SetRenderPassNameMain(targetC.m_RenderPassName);
 		Renderer::SetRenderCameraMain(model, camera);

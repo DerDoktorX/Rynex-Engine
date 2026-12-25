@@ -141,9 +141,9 @@ namespace Rynex {
 		static void Submit3DDrirectionLigth(EnttDrirektionLigthView& drirektionLigthView);
 
 		static void SubmitLigtheViews(EnttViewLights& ligths);
-		static void RenderRenderTaregtView(EnttRenderTargetView& renderTargetView, EnttRender3DStaticModelView& view3dStaticMesh);
-		static void SubmitRenderTaregtCurent(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC);
-		static void SubmitRenderTaregtMain(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC);
+		static void RenderRenderTargetView(EnttRenderTargetView& renderTargetView, EnttRender3DStaticModelView& view3dStaticMesh);
+		static void SubmitRenderTargetCurrent(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC);
+		static void SubmitRenderTargetMain(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC);
 
 		void RenderNowMain();
 		static void RenderNowCurent();
