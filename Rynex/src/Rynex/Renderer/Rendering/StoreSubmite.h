@@ -12,7 +12,7 @@ namespace Rynex {
 			using DifferenceType = typename std::vector<T>::difference_type; // type for using store ptr as numbers
 			using SizeType = typename std::vector<T>::size_type;
 
-		public:
+
 			StoreSubmite()
 				: m_FirstPtr(nullptr)
 				, m_LastPtr(nullptr)
@@ -210,6 +210,20 @@ namespace Rynex {
 				Resize2D(newCount);
 			}
 
+            T* GetPtr(SizeType index)
+			{
+			    CheckIsIndexInRange(index);
+			    T* dataBlock = m_FirstPtr + index;
+			    return dataBlock;
+			}
+
+		    const T* GetPtr(SizeType index) const
+			{
+			    CheckIsIndexInRange(index);
+			    const T* dataBlock = m_FirstPtr + index;
+			    return dataBlock;
+			}
+
 			void Reset()
 			{
 				m_EndPtr = m_FirstPtr;
@@ -247,7 +261,7 @@ namespace Rynex {
 			Iterator end() noexcept
 			{
 				Iterator itBeginn = m_DataVec.begin();
-				uint32_t offsetValue = GetCurentCount();
+				DifferenceType offsetValue = GetCurentCount();
 				Iterator itEnde = itBeginn + offsetValue;
 				return itEnde;
 			}
@@ -261,7 +275,7 @@ namespace Rynex {
 			ConstIterator end() const noexcept
 			{
 				ConstIterator itBeginn = m_DataVec.begin();
-				uint32_t offsetValue = GetCurentCount();
+				DifferenceType offsetValue = GetCurentCount();
 				ConstIterator itEnde = itBeginn + offsetValue;
 				return itBeginn;
 			}
@@ -270,10 +284,17 @@ namespace Rynex {
 			const T* GetDataPtr() const { return m_FirstPtr; }
 
 		protected:
+
 			T* GetEndPtr() { return m_EndPtr; }
 			T* GetFirstPtr() { return m_FirstPtr; }
 			T* GetLastPtr() { return m_LastPtr; }
 
+		    inline void CheckIsIndexInRange(const SizeType index) const
+			{
+			    DifferenceType offsetCount = GetCurentCount();
+			    DifferenceType storeIndexDiff = static_cast<DifferenceType>(index);
+			    RY_CORE_ASSERT(storeIndexDiff < offsetCount, "Index: {} is not in Range off! {}", storeIndexDiff, offsetCount);
+			}
 			inline bool IsPtrInsideRange(const T *const ptr) const
 			{				
 				return m_FirstPtr != nullptr && m_LastPtr != nullptr && IsPtrInVaildRange(ptr);

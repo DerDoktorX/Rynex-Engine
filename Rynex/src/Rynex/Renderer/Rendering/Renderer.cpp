@@ -24,25 +24,25 @@ namespace Rynex {
 		RenderPassVec AllRenderPassStorage;
 		RenderPass MainRenderPassStorage;
 #else
-		RenderPass MainRenderPassStorage;
-		Memory::StoreSubmite<RenderPass> RenderPassStorage;
+		RenderPass m_MainRenderPassStorage;
+		Memory::StoreSubmite<RenderPass> m_RenderPassStorage;
 #endif
 
 	};
 
-	
+
 
 	struct RenderStorage
 	{
-		glm::mat4 Model;
-		glm::mat4 View;
-		glm::mat4 Projection;
-		std::array<Plane, 6> BoundingArray;
+		glm::mat4 m_Model;
+		glm::mat4 m_View;
+		glm::mat4 m_Projection;
+		std::array<Plane, 6> m_BoundingArray;
 
 
 
-		Shared<UniformBuffer> CameraUB;
-		Shared<UniformBuffer> DisplayUB;
+		Shared<UniformBuffer> m_CameraUB;
+		Shared<UniformBuffer> m_DisplayUB;
 	};
 
 
@@ -65,14 +65,12 @@ namespace Rynex {
 	    s_Settings = CreateScope<RenderSettings>();
 	    s_State = CreateScope<StatusRender>();
 
-		RenderPass& mainViewPass = s_Storage->MainRenderPassStorage;
-		s_Storage->RenderPassStorage.Check();
+		RenderPass& mainViewPass = s_Storage->m_MainRenderPassStorage;
+		s_Storage->m_RenderPassStorage.Check();
 #endif
-
 
 		Renderer2D::Init();
 		Renderer3D::Init();
-
 
 	}
 
@@ -83,9 +81,6 @@ namespace Rynex {
 		Renderer3D::InitEditor();
 
 	}
-
-
-
 
 
 	void Renderer::Shutdown()
@@ -100,12 +95,12 @@ namespace Rynex {
 
 #ifndef RY_RENDERPASS_DATA_ELEMENT_ARRAY
 
-		Renderer::ShutdownRenderPass(s_Storage->MainRenderPassStorage);
-		for (RenderPass& renderPass : s_Storage->RenderPassStorage)
+		Renderer::ShutdownRenderPass(s_Storage->m_MainRenderPassStorage);
+		for (RenderPass& renderPass : s_Storage->m_RenderPassStorage)
 		{
 			Renderer::ShutdownRenderPass(renderPass);
 		}
-		s_Storage->RenderPassStorage.Destroy();
+		s_Storage->m_RenderPassStorage.Destroy();
 
 
 
@@ -114,7 +109,7 @@ namespace Rynex {
 		{
 			Renderer::ShutdownRenderPass(renderPassPtr);
 		}
-		s_Storage->RenderPassStorage.Destroy();
+		s_Storage->m_RenderPassStorage.Destroy();
 		s_State->m_SecondaryPasses.clear();
 #endif
 
@@ -158,8 +153,8 @@ namespace Rynex {
 	void Renderer::SetOnMainCameraCurrentCamera()
 	{
 
-		RenderPass& passMain = s_Storage->MainRenderPassStorage;
-		RenderPass& passCurrent = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& passMain = s_Storage->m_MainRenderPassStorage;
+		RenderPass& passCurrent = s_Storage->m_RenderPassStorage.GetDataRef();
 		passCurrent.m_BoundingArray = passMain.m_BoundingArray;
 		passCurrent.m_CameraDataPackBufferUB = passMain.m_CameraDataPackBufferUB;
 		passCurrent.m_DirectionUB = passMain.m_DirectionUB;
@@ -170,20 +165,20 @@ namespace Rynex {
 
 	void Renderer::SetOnCurrentPassMainPass()
 	{
-		RenderPass& passMain = s_Storage->MainRenderPassStorage;
-		RenderPass* passCurrentPtr = s_Storage->RenderPassStorage.GetDataEndPtr();
+		RenderPass& passMain = s_Storage->m_MainRenderPassStorage;
+		RenderPass* passCurrentPtr = s_Storage->m_RenderPassStorage.GetDataEndPtr();
 		*passCurrentPtr = passMain;
 	}
 
 	void Renderer::SetRenderPassNameMain(const std::string& name)
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		SetRenderPassNameFromRenderPass(pass, name);
 	}
 
 	void Renderer::SetRenderCameraMain(const glm::mat4& model, const Camera& camera)
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		SetFromRenderPassCameraData(pass, camera, model);
 		SetFromRenderPassCameraUB(pass);
 	}
@@ -193,14 +188,14 @@ namespace Rynex {
 		const glm::vec4& viewSize = target->GetRenderViewSize();
 		glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
 
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		SetRenderTargetFromRenderPass(pass, target);
 		SetViewSizeMain(viewSizeInt);
 	}
 
 	void Renderer::SetViewSizeMain(const glm::ivec4& imgeSize)
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 
 		SetFromRenderPassDisplayData(pass, imgeSize);
 		SetFromRenderPassDisplayUB(pass);
@@ -208,79 +203,79 @@ namespace Rynex {
 
 	Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetPackegeCameraUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetProjectionUniformMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetProjectionUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetProjectionViewUniformMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetProjectionViewUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetPositionUniformMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetPositionUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetImageSizeUniformMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetImageSizeUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetViewUniformMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetViewUniformFromRenderPass(pass);
 	}
 
 	PiplineSharedBaseVec& Renderer::GetRenderPiplineMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetRenderPiplineFromRenderPass(pass);
 	}
 
 	std::vector<ShaderDrawResource>& Renderer::GetShaderDrawResourceMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetShaderDrawResourceFromRenderPass(pass);
 	}
 
 	std::array<Plane, 6>& Renderer::GetCameraFrustumMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetCameraFrustumFromRenderPass(pass);
 	}
 
 	Shared<RenderTarget>& Renderer::GetRenderTargetMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetRenderTargetFromRenderPass(pass);
 	}
 
 	Shared<Framebuffer> Renderer::GetFramebufferMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetFramebufferFromRenderPass(pass);
 	}
 
 	const CameraPackege& Renderer::GetCameraPackegeMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return GetCameraPackegeFromRenderPass(pass);
 	}
 
 	void Renderer::RenderingPassMain()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		StatusRenderPasses& status = s_State->m_MainPass;
 		int mode = s_Settings->m_SceneRenderMode;
 		if (s_Settings->m_DrawRenderProxy)
@@ -299,19 +294,19 @@ namespace Rynex {
 
 	void Renderer::ResetMainRenderPassPipline()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		ResetFromRenderPassRenderPassPipline(pass);
 	}
 
 	void Renderer::ClearMainPipline()
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		ClearPiplineFromRenderPass(pass);
 	}
 
 	bool Renderer::IsInsideMainViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix)
 	{
-		RenderPass& pass = s_Storage->MainRenderPassStorage;
+		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
 		return IsInsideFromRenderPassViewFrustum(pass, aabb, modelMatrix);
 	}
 
@@ -323,14 +318,14 @@ namespace Rynex {
 
 	uint32_t Renderer::GetCurrentIndex()
 	{
-		Memory::StoreSubmite<RenderPass>& renderPass = s_Storage->RenderPassStorage;
+		Memory::StoreSubmite<RenderPass>& renderPass = s_Storage->m_RenderPassStorage;
 		uint32_t index = renderPass.GetCurentCount();
 		return index;
 	}
 
 	bool Renderer::IsCurrentEmpty()
 	{
-		return s_Storage->RenderPassStorage.IsEmpty();
+		return s_Storage->m_RenderPassStorage.IsEmpty();
 	}
 
 	bool Renderer::SetCurrentPassOnOldIndex(uint32_t index)
@@ -341,48 +336,48 @@ namespace Rynex {
 
 	void Renderer::SetCurrentPassOnEnd()
 	{
-		RenderPass* ptr = s_Storage->RenderPassStorage.GetDataEndPtr();
+		RenderPass* ptr = s_Storage->m_RenderPassStorage.GetDataEndPtr();
 	}
 
 
 
 	void Renderer::SetRenderPassNameCurrent(const std::string& name)
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
-		uint32_t index = s_Storage->RenderPassStorage.GetCurentCount<uint32_t>();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
+		uint32_t index = s_Storage->m_RenderPassStorage.GetCurentCount<uint32_t>();
 		SetRenderPassNameFromRenderPass(pass, name);
 	}
 
 	void Renderer::SetNextCurrentRenderPass(uint32_t& index)
 	{
 		CheckCurrentRenderPass();
-		RenderPass* ptr = s_Storage->RenderPassStorage.GetDataEndPtr(index);
+		RenderPass* ptr = s_Storage->m_RenderPassStorage.GetDataEndPtr(index);
 	}
 
 	void Renderer::ResetCurrentRenderPassFrame()
 	{
-		s_Storage->RenderPassStorage.Reset();
+		s_Storage->m_RenderPassStorage.Reset();
 	}
 
 	void Renderer::CheckCurrentRenderPass()
 	{
-		s_Storage->RenderPassStorage.Check();
+		s_Storage->m_RenderPassStorage.Check();
 	}
 
 	void Renderer::IncrementCurrentRenderPass()
 	{
-		s_Storage->RenderPassStorage.Incroment();
+		s_Storage->m_RenderPassStorage.Incroment();
 	}
 
 	void Renderer::SetRenderCameraCurrent(const glm::mat4& model, const Camera& camera)
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		SetFromRenderPassCameraData(pass, camera, model);
 	}
 
 	void Renderer::SetRenderCameraCurrentUB()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		Renderer::SetFromRenderPassCameraUB(pass);
 	}
 
@@ -391,14 +386,14 @@ namespace Rynex {
 		const glm::vec4& viewSize = target->GetRenderViewSize();
 		glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
 
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		SetRenderTargetFromRenderPass(pass, target);
 		SetViewSizeCurrent(viewSizeInt);
 	}
 
 	void Renderer::SetViewSizeCurrent(const glm::ivec4& imageSize)
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 
 		SetFromRenderPassDisplayData(pass, imageSize);
 		SetFromRenderPassDisplayUB(pass);
@@ -406,106 +401,106 @@ namespace Rynex {
 
 	void Renderer::SetViewSizeCurrentUB()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 
 		SetFromRenderPassDisplayUB(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetPackegeCameraUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetViewUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetViewUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetProjectionUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetProjectionUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetProjectionViewUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetProjectionViewUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetPositionUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetPositionUniformFromRenderPass(pass);
 	}
 
 	Shared<UniformBuffer>& Renderer::GetImageSizeUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetImageSizeUniformFromRenderPass(pass);
 	}
 
 	Shared<RenderTarget>& Renderer::GetRenderTargetCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetRenderTargetFromRenderPass(pass);
 	}
 
 	Shared<Framebuffer> Renderer::GetFramebufferCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetFramebufferFromRenderPass(pass);
 	}
 
 	PiplineSharedBaseVec& Renderer::GetRenderPiplineCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetRenderPiplineFromRenderPass(pass);
 	}
 
 	std::vector<ShaderDrawResource>& Renderer::GetShaderDrawResourceCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetShaderDrawResourceFromRenderPass(pass);
 	}
 
 	std::array<Plane, 6>& Renderer::GetCameraFrustumCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetCameraFrustumFromRenderPass(pass);
 	}
 
 	const CameraPackege& Renderer::GetCameraPackegeCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return GetCameraPackegeFromRenderPass(pass);
 	}
 
 	void Renderer::ResetCurrentRenderPassPipline()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		ResetFromRenderPassRenderPassPipline(pass);
 	}
 
 	bool Renderer::IsInsideCurrentViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix)
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		return IsInsideFromRenderPassViewFrustum(pass, aabb, modelMatrix);
 	}
 
 	void Renderer::ForEchStoredPassedRenderPass(const std::function<void(const RenderPass& pass)>& forEchElementFunc)
 	{
-		for (const RenderPass& pass : s_Storage->RenderPassStorage)
-		{
-			forEchElementFunc(pass);
-		}
+	    for (RenderPass& pass : s_Storage->m_RenderPassStorage)
+	    {
+	        forEchElementFunc(pass);
+	    }
 	}
 
 	void Renderer::ForEchStoredPassedRenderPassRef(const std::function<void(RenderPass& pass)>& forEchElementFunc)
 	{
-		for (RenderPass& pass : s_Storage->RenderPassStorage)
+		for (RenderPass& pass : s_Storage->m_RenderPassStorage)
 		{
 			forEchElementFunc(pass);
 		}
@@ -515,7 +510,7 @@ namespace Rynex {
 	void Renderer::ForEchStoredPassedRenderPassIndex(const std::function<void(const RenderPass& pass, uint32_t index)>& forEchElementFunc)
 	{
 		uint32_t index = 0u;
-		for (const RenderPass& pass : s_Storage->RenderPassStorage)
+		for (const RenderPass& pass : s_Storage->m_RenderPassStorage)
 		{
 			forEchElementFunc(pass, index);
 			index++;
@@ -525,7 +520,7 @@ namespace Rynex {
 	void Renderer::ForEchStoredPassedRenderPassIndexRef(const std::function<void(RenderPass& pass, uint32_t index)>& forEchElementFunc)
 	{
 		uint32_t index = 0u;
-		for (RenderPass& pass : s_Storage->RenderPassStorage)
+		for (RenderPass& pass : s_Storage->m_RenderPassStorage)
 		{
 			forEchElementFunc(pass, index);
 			index++;
@@ -534,14 +529,14 @@ namespace Rynex {
 
 	void Renderer::PassedRenderPassToStart()
 	{
-		s_Storage->RenderPassStorage.Reset();
+		s_Storage->m_RenderPassStorage.Reset();
 	}
 
 
 	void Renderer::RenderingPassCurrent()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
-		uint32_t index = s_Storage->RenderPassStorage.GetCurentCount();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
+		uint32_t index = s_Storage->m_RenderPassStorage.GetCurentCount();
 		if (s_State->m_SecondaryPasses.size() <= index)
 		{
 			index = s_State->m_SecondaryPasses.size();
@@ -557,7 +552,7 @@ namespace Rynex {
 
 	void Renderer::ClearCurrentPipline()
 	{
-		RenderPass& pass = s_Storage->RenderPassStorage.GetDataRef();
+		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
 		ClearPiplineFromRenderPass(pass);
 	}
 

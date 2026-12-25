@@ -465,6 +465,10 @@ namespace Rynex {
 	class RYNEX_API Renderer
 	{
 	public:
+	    enum PassIndex
+	    {
+	        Main = 0,
+	    };
 		static void Init();
 		static void InitEditor();
 		static void Shutdown();
