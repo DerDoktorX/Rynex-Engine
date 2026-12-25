@@ -31,8 +31,8 @@ const Rynex::Shared<Rynex::MeshSingle>& TestGeometryControllerSystem::GetMeshSin
 {
     const uint32_t count = m_MeshStatic->GetSingleMeshObjectCount();
     EXPECT_EQ(1u, count);
-    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = m_MeshStatic->GetSingleObjectData(0);
-    const Rynex::Shared<Rynex::MeshSingle>& meshSingle = singleObjectMeshData.m_MeshSingle;
+
+    const Rynex::Shared<Rynex::MeshSingle>& meshSingle = m_MeshStatic->GetMeshFromObject(0);
     EXPECT_NE(nullptr, meshSingle);
     return meshSingle;
 }

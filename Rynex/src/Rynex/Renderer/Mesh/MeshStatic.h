@@ -24,16 +24,16 @@ namespace Rynex {
 			SingleObjectMeshData(const Shared<MeshSingle>& meshSingle, const Shared<Material>& materiel, const glm::mat4& localeMatrix, const std::string& nodeName, uint32_t localeMeshIndex, uint32_t localeMaterielIndex)
 				: SingleMeshObject(materiel, meshSingle)
 				, m_LocaleCildrenMatrix(localeMatrix)
-				, NodeName(nodeName)
-				, LocaleIndexMesh(localeMeshIndex)
-				, LocaleIndexMateriel(localeMaterielIndex)
+				, m_NodeName(nodeName)
+				, m_LocaleIndexMesh(localeMeshIndex)
+				, m_LocaleIndexMateriel(localeMaterielIndex)
 			{
 			}
 
 			glm::mat4		m_LocaleCildrenMatrix;
-			std::string		NodeName;
-			uint32_t		LocaleIndexMesh;
-			uint32_t		LocaleIndexMateriel;
+			std::string		m_NodeName;
+			uint32_t		m_LocaleIndexMesh;
+			uint32_t		m_LocaleIndexMateriel;
 
 			const UUID& GetHandle() const;
 			const Mesh::PerDrawObject& GetShadePerDrawObjectIndrect() const;
@@ -44,9 +44,9 @@ namespace Rynex {
 				bool rMateriel = this->m_Material == data.m_Material;
 				bool rMesh = this->m_MeshSingle == data.m_MeshSingle;
 				bool rMatrix = this->m_LocaleCildrenMatrix == data.m_LocaleCildrenMatrix;
-				bool rNodeName = this->NodeName == data.NodeName;
-				bool rIndexMesh = this->LocaleIndexMesh == data.LocaleIndexMesh;
-				bool rIndexMateriel = this->LocaleIndexMateriel == data.LocaleIndexMateriel;
+				bool rNodeName = this->m_NodeName == data.m_NodeName;
+				bool rIndexMesh = this->m_LocaleIndexMesh == data.m_LocaleIndexMesh;
+				bool rIndexMateriel = this->m_LocaleIndexMateriel == data.m_LocaleIndexMateriel;
 				return rMateriel && rMesh && rMatrix && rNodeName && rIndexMesh && rIndexMateriel;
 			}
 
@@ -55,9 +55,9 @@ namespace Rynex {
 				bool rMateriel = this->m_Material == data.m_Material;
 				bool rMesh = this->m_MeshSingle == data.m_MeshSingle;
 				bool rMatrix = this->m_LocaleCildrenMatrix == data.m_LocaleCildrenMatrix;
-				bool rNodeName = this->NodeName != data.NodeName;
-				bool rIndexMesh = this->LocaleIndexMesh != data.LocaleIndexMesh;
-				bool rIndexMateriel = this->LocaleIndexMateriel != data.LocaleIndexMateriel;
+				bool rNodeName = this->m_NodeName != data.m_NodeName;
+				bool rIndexMesh = this->m_LocaleIndexMesh != data.m_LocaleIndexMesh;
+				bool rIndexMateriel = this->m_LocaleIndexMateriel != data.m_LocaleIndexMateriel;
 				return rMateriel || rMesh || rMatrix || rNodeName || rIndexMesh || rIndexMateriel;
 			}
 		};
@@ -77,14 +77,13 @@ namespace Rynex {
 		const Shared<StorageBuffer>& GetDefaultMaterialBuffer() const { return m_DefaultMaterialPackage->GetBuffer(); }
 #endif
 		const Shared<BindlessTextureArray>& GetBindlesTexureArray() const { return m_BindlesAlbedoTextureArray; }
-
-		const std::vector<MeshStatic::SingleObjectMeshData>& GetSingleObjectMesDataVec() const { return m_SingleObjectDataVec; }
-		const MeshStatic::SingleObjectMeshData& GetSingleObjectData(uint32_t index) const;
 		const Shared<MeshSingle>& GetMeshFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_MeshSingle; }
 		const Shared<Material>& GetMaterialFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_Material; }
 		const glm::mat4& GetChildrenMatriceFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_LocaleCildrenMatrix; }
-		const UUID& GetMeshesIDFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetHandle(); }
-		const Mesh::PerDrawObject& GetPerDrawObjectFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetShadePerDrawObjectIndrect(); }
+		UUID GetMeshesIDFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetHandle(); }
+	    uint32_t GetMaterialIndexFromObject(const uint32_t index) const { return GetSingleObjectData(index).m_LocaleIndexMateriel; }
+	    const std::string& GetNodeName(const uint32_t index) const { return GetSingleObjectData(index).m_NodeName; }
+		const DrawElementsIndirectCommand& GetPerDrawObjectFromMeshObject(const uint32_t index) const { return GetSingleObjectData(index).GetShadePerDrawObjectIndrect(); }
 
 
 
@@ -107,7 +106,8 @@ namespace Rynex {
 		}
 	private:
 		using MaterielShaderDataMap = MapVector<UUID, MaterielShaderData>;
-	private:
+	    const MeshStatic::SingleObjectMeshData& GetSingleObjectData(uint32_t index) const;
+	    const std::vector<MeshStatic::SingleObjectMeshData>& GetSingleObjectMesDataVec() const { return m_SingleObjectDataVec; }
 		void Generator();
 
 		void SetupShadeVAA();

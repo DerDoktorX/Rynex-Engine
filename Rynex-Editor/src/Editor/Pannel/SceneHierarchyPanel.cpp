@@ -683,57 +683,85 @@ namespace Rynex {
 
 	void SceneHierarchyPanel::TestSubmitStaticProxyLocal()
 	{
-		return;
-
+	    return;
 		EnttRender3DStaticModelView view3dStaticMesh = m_Context->m_Registry.view<ModelMatrixComponent, ModelMangerComponent>();
 		StaticeRenderProxys staticRenderProxySystem;
-		int countStoppAdd = 0;
-		int* countStoppAddPtr = &countStoppAdd;
-		view3dStaticMesh.each([&staticRenderProxySystem, countStoppAddPtr](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
+		int countStopAdd = 0;
+		int* countStopAddPtr = &countStopAdd;
+		view3dStaticMesh.each([&staticRenderProxySystem, countStopAddPtr](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
 
-				if (nullptr == meshCompC.m_MeshStatic || 2 < (*countStoppAddPtr) )
+		        const Shared<Rynex::MeshStatic>& meshStatic = meshCompC.m_MeshStatic;
+				if (nullptr == meshStatic || 2 < (*countStopAddPtr) )
 					return;
 
-				uint32_t uEnitityID = entt::to_integral(e);
-				int32_t enitityID = static_cast<int32_t>(uEnitityID);
-				const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshCompC.m_MeshStatic->GetSingleObjectMesDataVec();
-				uint32_t subMesh = 0;
-				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
-				{
-					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Shared<Material>& materiel = singleMeshData.m_Material;
-					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
-					subMesh++;
+				const uint32_t uEntityID = entt::to_integral(e);
+				const int32_t entityID = static_cast<int32_t>(uEntityID);
 
+				const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+
+
+		        for (uint32_t i = 0; i < count; i++)
+				{
+		            const glm::mat4& localeMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+                    glm::mat4 modelMatrix = transformC.m_Global * localeMatrix;
+
+					const Shared<MeshSingle>& meshSingle = meshStatic->GetMeshFromObject(i);
+					const Shared<Material>& materiel = meshStatic->GetMaterialFromObject(i);
+					staticRenderProxySystem.Add(entityID, i, meshSingle, materiel, modelMatrix);
 				}
-				(*countStoppAddPtr)++;
+				(*countStopAddPtr)++;
 
 			});
 		staticRenderProxySystem.RenderProxysMainGenarte();
 		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
-		countStoppAdd = 0;
-		view3dStaticMesh.each([&staticRenderProxySystem, countStoppAddPtr](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
+		countStopAdd = 0;
+		view3dStaticMesh.each([&staticRenderProxySystem, countStopAddPtr](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
 
-				if (nullptr == meshCompC.m_MeshStatic || 2 >= (*countStoppAddPtr))
+		        const Shared<Rynex::MeshStatic>& meshStatic = meshCompC.m_MeshStatic;
+				if (nullptr == meshStatic || 2 >= (*countStopAddPtr))
 				{
-					(*countStoppAddPtr)++;
+					(*countStopAddPtr)++;
 					return;
 				}
 
 				uint32_t uEnitityID = entt::to_integral(e);
 				int32_t enitityID = static_cast<int32_t>(uEnitityID);
-				const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshCompC.m_MeshStatic->GetSingleObjectMesDataVec();
-				uint32_t subMesh = 0;
-				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
+
+		        const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+
+		        for (uint32_t i = 0; i < count; i++)
 				{
-					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Shared<Material>& materiel = singleMeshData.m_Material;
-					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
-					subMesh++;
+		            const glm::mat4& localeMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+                    glm::mat4 modelMatrix = transformC.m_Global * localeMatrix;
+
+					const Shared<MeshSingle>& meshSingle = meshStatic->GetMeshFromObject(i);
+					const Shared<Material>& materiel = meshStatic->GetMaterialFromObject(i);
+					staticRenderProxySystem.Add(enitityID, i, meshSingle, materiel, modelMatrix);
+				}
+
+			});
+		staticRenderProxySystem.RenderProxysMainGenarte();
+		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
+
+		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
+			{
+		        const Shared<Rynex::MeshStatic>& meshStatic = meshCompC.m_MeshStatic;
+				if (nullptr == meshStatic)
+					return;
+
+				const uint32_t uEntityID = entt::to_integral(e);
+				const int32_t entityID = static_cast<int32_t>(uEntityID);
+
+
+
+		        const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+		        for (uint32_t i = 0; i < count; i++)
+				{
+		            const glm::mat4& localeMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+                    glm::mat4 modelMatrix = transformC.m_Global * localeMatrix;
+					staticRenderProxySystem.UpdateTransform(entityID, i, modelMatrix);
 
 				}
 
@@ -746,48 +774,30 @@ namespace Rynex {
 				if (nullptr == meshCompC.m_MeshStatic)
 					return;
 
-				uint32_t uEnitityID = entt::to_integral(e);
-				int32_t enitityID = static_cast<int32_t>(uEnitityID);
-				const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshCompC.m_MeshStatic->GetSingleObjectMesDataVec();
-				uint32_t subMesh = 0;
-				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
-				{
-					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					staticRenderProxySystem.UpdateTransform(enitityID, subMesh, model);
-					subMesh++;
-				}
-
-			});
-		staticRenderProxySystem.RenderProxysMainGenarte();
-		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
-
-		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
-			{
-				if (nullptr == meshCompC.m_MeshStatic)
-					return;
-
-				uint32_t uEnitityID = entt::to_integral(e);
-				int32_t enitityID = static_cast<int32_t>(uEnitityID);
-				staticRenderProxySystem.Remove(enitityID);
+				uint32_t uEntityID = entt::to_integral(e);
+				int32_t entityID = static_cast<int32_t>(uEntityID);
+				staticRenderProxySystem.Remove(entityID);
 			});
 
 		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
-				if (nullptr == meshCompC.m_MeshStatic)
+		        const Shared<Rynex::MeshStatic>& meshStatic = meshCompC.m_MeshStatic;
+				if (nullptr == meshStatic)
 					return;
 
-				uint32_t uEnitityID = entt::to_integral(e);
-				int32_t enitityID = static_cast<int32_t>(uEnitityID);
-				const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshCompC.m_MeshStatic->GetSingleObjectMesDataVec();
-				uint32_t subMesh =0;
-				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
-				{
-					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Shared<Material>& materiel = singleMeshData.m_Material;
-					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
-					subMesh++;
 
+				uint32_t uEntityID = entt::to_integral(e);
+				int32_t entityID = static_cast<int32_t>(uEntityID);
+		        uint32_t count = meshStatic->GetSingleMeshObjectCount();
+
+		        for (uint32_t i = 0; i < count; i++)
+		        {
+                    const glm::mat4& localeMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+                    glm::mat4 modelMatrix = transformC.m_Global * localeMatrix;
+
+                    const Shared<MeshSingle>& meshSingle = meshStatic->GetMeshFromObject(i);
+                    const Shared<Material>& materiel = meshStatic->GetMaterialFromObject(i);
+					staticRenderProxySystem.Add(entityID, i, meshSingle, materiel, modelMatrix);
 				}
 
 			});
@@ -809,20 +819,23 @@ namespace Rynex {
 
 		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
-				if (nullptr == meshCompC.m_MeshStatic)
+		        const Shared<Rynex::MeshStatic>& meshStatic = meshCompC.m_MeshStatic;
+                if (nullptr == meshStatic)
 					return;
 
-				uint32_t uEnitityID = entt::to_integral(e);
-				int32_t enitityID = static_cast<int32_t>(uEnitityID);
-				const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshCompC.m_MeshStatic->GetSingleObjectMesDataVec();
-				uint32_t subMesh = 0;
-				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
-				{
-					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Shared<Material>& materiel = singleMeshData.m_Material;
-					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
-					subMesh++;
+				const uint32_t uEntityID = entt::to_integral(e);
+				const int32_t entityID = static_cast<int32_t>(uEntityID);
+		        const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+
+		        for (uint32_t i = 0; i < count; i++)
+		        {
+                    const glm::mat4& localeMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+                    glm::mat4 modelMatrix = transformC.m_Global * localeMatrix;
+
+                    const Shared<MeshSingle>& meshSingle = meshStatic->GetMeshFromObject(i);
+                    const Shared<Material>& materiel = meshStatic->GetMaterialFromObject(i);
+					staticRenderProxySystem.Add(entityID, i, meshSingle, materiel, modelMatrix);
+
 				}
 
 			});
@@ -830,21 +843,26 @@ namespace Rynex {
 
 		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
-				if (nullptr == meshCompC.m_MeshStatic)
+		        const Shared<Rynex::MeshStatic>& meshStatic = meshCompC.m_MeshStatic;
+				if (nullptr == meshStatic)
 					return;
 
-				uint32_t uEnitityID = entt::to_integral(e);
-				int32_t enitityID = static_cast<int32_t>(uEnitityID);
-				const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshCompC.m_MeshStatic->GetSingleObjectMesDataVec();
-				uint32_t subMesh = 0;
-				for (const MeshStatic::SingleObjectMeshData& singleMeshData : singleObjectMeshDataVec)
-				{
-					glm::mat4 model = transformC.m_Global * singleMeshData.m_LocaleCildrenMatrix;
-					uint32_t subMesh = singleMeshData.LocaleIndexMesh;
-					const Shared<MeshSingle>& meshSingle = singleMeshData.m_MeshSingle;
-					const Shared<Material>& materiel = singleMeshData.m_Material;
-					staticRenderProxySystem.Add(enitityID, subMesh, meshSingle, materiel, model);
-					subMesh++;
+				uint32_t uEntityID = entt::to_integral(e);
+				int32_t entityID = static_cast<int32_t>(uEntityID);
+
+
+		        const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+
+                for (uint32_t i = 0; i < count; i++)
+                {
+                    const glm::mat4& localeMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+                    glm::mat4 modelMatrix = transformC.m_Global * localeMatrix;
+
+                    const Shared<MeshSingle>& meshSingle = meshStatic->GetMeshFromObject(i);
+                    const Shared<Material>& materiel = meshStatic->GetMaterialFromObject(i);
+
+					staticRenderProxySystem.Add(entityID, i, meshSingle, materiel, modelMatrix);
+
 				}
 
 			});
@@ -1605,22 +1623,19 @@ namespace Rynex {
 			component.m_SingleMeshes.clear();
 		}
 
-		if (nullptr == component.m_MeshStatic)
+	    const Shared<MeshStatic>& meshStatic = component.m_MeshStatic;
+		if (nullptr == meshStatic)
 			return;
-		Shared<MeshStatic>& meshStatic = component.m_MeshStatic;
-
-		const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
-
-		uint32_t i = 0;
 
 		ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow;
 		flags |= ImGuiTreeNodeFlags_SpanAvailWidth;
 		flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen | ImGuiTreeNodeFlags_SpanAvailWidth;
-		static UUID s_Selectedhandle = UUID(0ull);
-		for(const MeshStatic::SingleObjectMeshData& object : singleObjectMeshDataVec)
+
+	    const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+		for(uint32_t i = 0; i < count; i++)
 		{
-			const std::string& node = object.NodeName;
-			const UUID& id = object.GetHandle();
+			const std::string& node = meshStatic->GetNodeName(i);
+			const UUID& id = meshStatic->GetMeshesIDFromMeshObject(i);
 			std::string idName = "Mesh-Static-List-Node-" + std::to_string(i);
 
 			ImGui::PushID(idName.c_str());
@@ -1632,7 +1647,6 @@ namespace Rynex {
 
 			}
 			ImGui::PopID();
-			i++;
 		}
 
 

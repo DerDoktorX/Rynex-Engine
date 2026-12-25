@@ -44,13 +44,13 @@ namespace Rynex {
 			return true;
 		}
 
-		static bool SerializeMeshNode(YAML::Emitter& out, const MeshStatic::SingleObjectMeshData& object)
+		static bool SerializeMeshNode(YAML::Emitter& out, const uint32_t index, const Shared<MeshStatic>& mesh)
 		{			
 			out << YAML::BeginMap;
 			out << YAML::Key << "MeshSingle" << YAML::Value;
 			{
 				out << YAML::BeginMap;
-				const Shared<MeshSingle>& meshSingle = object.m_MeshSingle;
+				const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(index);
 				const std::string& meshName = meshSingle->GetName();
 				const uint32_t localeMeshIndex = meshSingle->GetModelLocalMeshIndex();
 				out << YAML::Key << "Name" << YAML::Value << meshName;
@@ -62,7 +62,7 @@ namespace Rynex {
 				const Shared<Project> project = Project::GetActive();
 				const Shared<EditorAssetManagerThread> editorAssetManger = project->GetEditorAssetManger();
 
-				const Shared<Material>& material = object.m_Material;
+				const Shared<Material>& material = mesh->GetMaterialFromObject(index);
 				const AssetHandle materielHandle = material->m_Handle;
 
 				const std::string key = "Material";
@@ -74,8 +74,10 @@ namespace Rynex {
 				{
 				    out << YAML::Key << key << YAML::Value;
 				    out << YAML::BeginMap;
-					out << YAML::Key << "Name" << YAML::Value << object.NodeName;
-					out << YAML::Key << "LocaleIndex" << object.LocaleIndexMateriel;
+				    const std::string& name = mesh->GetNodeName(index);
+				    const uint32_t indexMateriel = mesh->GetMaterialIndexFromObject(index);
+					out << YAML::Key << "Name" << YAML::Value << name;
+					out << YAML::Key << "LocaleIndex" << indexMateriel;
 				    out << YAML::EndMap;
 				}
 
@@ -83,8 +85,10 @@ namespace Rynex {
 
 			{
 				out << YAML::BeginMap;
-				out << YAML::Key << "MeshName" << YAML::Value << object.NodeName;
-				out << YAML::Key << "LocaleCildrenMatrix" << YAML::Value << object.m_LocaleCildrenMatrix;
+			    const std::string& name = mesh->GetNodeName(index);
+			    const glm::mat4& childrenMatrice = mesh->GetChildrenMatriceFromObject(index);
+				out << YAML::Key << "NodeName" << YAML::Value << name;
+				out << YAML::Key << "LocaleCildrenMatrix" << YAML::Value << childrenMatrice;
 				out << YAML::EndMap;
 			}
 			out << YAML::EndMap;
@@ -94,10 +98,10 @@ namespace Rynex {
 		static bool SerializeNodes(YAML::Emitter& out, const Shared<MeshStatic>& meshStatic)
 		{
 			out << YAML::BeginSeq;
-			const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
-			for (const MeshStatic::SingleObjectMeshData& object : singleObjectMeshDataVec)
+			const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+			for (uint32_t i = 0; i < count; ++i)
 			{
-				SerializeMeshNode(out, object);
+				SerializeMeshNode(out, i, meshStatic);
 			}
 			out << YAML::EndSeq;
 			return true;
@@ -146,7 +150,7 @@ namespace Rynex {
 				if (meshSingleName == name)
 				{
 					singleObjectMeshData.m_MeshSingle = meshSingle;
-					singleObjectMeshData.LocaleIndexMesh = index;
+					singleObjectMeshData.m_LocaleIndexMesh = index;
 					return true;
 				}
 
@@ -160,7 +164,7 @@ namespace Rynex {
 			if(localeIndex < index)
 			{
 				singleObjectMeshData.m_MeshSingle = meshSingleLocaleIndexPast;
-				singleObjectMeshData.LocaleIndexMesh = index;
+				singleObjectMeshData.m_LocaleIndexMesh = index;
 
 				RY_CORE_WARN("We dont found name we use the locale Mesh Index to identify MeshSingle");
 				return true;
@@ -191,7 +195,7 @@ namespace Rynex {
 					uint32_t materilLocaleIndex = mateiel.MaterielIndex;
 					RY_CORE_ASSERT(materilLocaleIndex < materielVec.size(), "out side of range!");
 					singleObjectMeshData.m_Material = materielVec.at(materilLocaleIndex);
-					singleObjectMeshData.LocaleIndexMateriel = materilLocaleIndex;
+					singleObjectMeshData.m_LocaleIndexMateriel = materilLocaleIndex;
 					return true;
 				}
 				else if (index == localeIndex)
@@ -206,7 +210,7 @@ namespace Rynex {
 				uint32_t materilLocaleIndex = materielLocaleIndexPast.MaterielIndex;
 				RY_CORE_ASSERT(materilLocaleIndex < materielVec.size(), "out side of range!");
 				singleObjectMeshData.m_Material = materielVec.at(materilLocaleIndex);
-				singleObjectMeshData.LocaleIndexMateriel = materilLocaleIndex;
+				singleObjectMeshData.m_LocaleIndexMateriel = materilLocaleIndex;
 
 				RY_CORE_WARN("We dont found name we use the locale Mesh Index to identify MeshSingle");
 				return true;
@@ -225,7 +229,7 @@ namespace Rynex {
 			const AssetHandle handleP = assetManager->GetAssetHandle(path);
 			RY_CORE_ASSERT(handleP == materialHandle, "Not Simulate Asset Handle!");
 
-			singleObjectMeshData.LocaleIndexMateriel = static_cast<uint32_t>(-1);
+			singleObjectMeshData.m_LocaleIndexMateriel = static_cast<uint32_t>(-1);
 			Shared<Material>& materiel = singleObjectMeshData.m_Material;
 			if(assetManager->IsAssetHandleValid(materialHandle))
 			{
@@ -289,7 +293,7 @@ namespace Rynex {
 				std::string objectName = objectNode["MeshName"].as<std::string>();
 				glm::mat4 matrix = objectNode["LocaleCildrenMatrix"].as<glm::mat4>();
 				singleObjectMeshData.m_LocaleCildrenMatrix = matrix;
-				singleObjectMeshData.NodeName = objectName;
+				singleObjectMeshData.m_NodeName = objectName;
 			}
 
 			return true;

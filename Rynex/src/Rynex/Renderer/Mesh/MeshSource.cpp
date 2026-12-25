@@ -6,7 +6,7 @@
 
 #include <queue>
 #include <meshoptimizer.h>
-#include <Rynex/Renderer/Mesh/MeshSource.h>
+
 
 namespace Rynex {
 
@@ -818,21 +818,22 @@ namespace Rynex {
 
 	bool MeshSource::IsOneToOne(Shared<MeshStatic> meshStatic) const
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
-		const std::vector<MeshStatic::SingleObjectMeshData>& sourceSingleObjectMeshDataVec = meshStatic->GetSingleObjectMesDataVec();
-		uint32_t count = singleObjectMeshDataVec.size();
-		uint32_t countSource = sourceSingleObjectMeshDataVec.size();
+
+		const uint32_t count = meshStatic->GetSingleMeshObjectCount();
+		const uint32_t countSource = m_MeshStatic->GetSingleMeshObjectCount();
 		if (count != countSource)
 			return false;
 
 		for (uint32_t i = 0; i < count; i++)
 		{
-			const MeshStatic::SingleObjectMeshData& singleObjectMeshData = singleObjectMeshDataVec.at(i);
-			const MeshStatic::SingleObjectMeshData& sourceSingleObjectMeshData = sourceSingleObjectMeshDataVec.at(i);
+			UUID idObject= meshStatic->GetMeshesIDFromMeshObject(i);
+			UUID sourceIdObject = m_MeshStatic->GetMeshesIDFromMeshObject(i);
 
-			if (singleObjectMeshData != sourceSingleObjectMeshData)
+			if (idObject != sourceIdObject)
 				return false;
 		}
+
+
 		return true;
 	}
 

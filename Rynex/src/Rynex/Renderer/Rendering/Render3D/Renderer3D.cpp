@@ -44,20 +44,6 @@
 
 namespace Rynex {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 	struct RenderEnitityObject
 	{
 		glm::mat4 m_Matrix;
@@ -168,16 +154,16 @@ namespace Rynex {
 		if (nullptr == meshStatic)
 			return;
 
-		const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshData = meshStatic->GetSingleObjectMesDataVec();
-		uint32_t index = 0u;
-		for (const MeshStatic::SingleObjectMeshData& singleObject : singleObjectMeshData)
-		{
-			glm::mat4 globleMatrix = model * singleObject.m_LocaleCildrenMatrix;
-			const Shared<MeshSingle>& mesh = singleObject.m_MeshSingle;
-			const Shared<Material>& material = singleObject.m_Material;
+		const uint32_t singleObjectMeshCount = meshStatic->GetSingleMeshObjectCount();
 
-			s_Storage3D->m_RenderProxysArray[0].Add(entityID, index, mesh, material, globleMatrix);
-			index++;
+		for (uint32_t i = 0u; i < singleObjectMeshCount; i++)
+		{
+		    const glm::mat4& childrenMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+			glm::mat4 globleMatrix = model * childrenMatrix;
+			const Shared<MeshSingle>& mesh = meshStatic->GetMeshFromObject(i);
+			const Shared<Material>& material = meshStatic->GetMaterialFromObject(i);
+
+			s_Storage3D->m_RenderProxysArray[0].Add(entityID, i, mesh, material, globleMatrix);
 		}
 	}
 
@@ -196,13 +182,13 @@ namespace Rynex {
 			return;
 		}
 
-		const std::vector<MeshStatic::SingleObjectMeshData>& singleObjectMeshData = meshStatic->GetSingleObjectMesDataVec();
-		uint32_t index = 0u;
-		for (const MeshStatic::SingleObjectMeshData& singleObject : singleObjectMeshData)
+		;
+	    const uint32_t singleObjectMeshCount = meshStatic->GetSingleMeshObjectCount();
+		for (uint32_t i = 0u; i < singleObjectMeshCount; i++)
 		{
-			glm::mat4 globalMatrix = model * singleObject.m_LocaleCildrenMatrix;
-			s_Storage3D->m_RenderProxysArray[0].UpdateTransform(entityID, index, globalMatrix);
-			index++;
+		    const glm::mat4& childrenMatrix = meshStatic->GetChildrenMatriceFromObject(i);
+			glm::mat4 globalMatrix = model * childrenMatrix;
+			s_Storage3D->m_RenderProxysArray[0].UpdateTransform(entityID, i, globalMatrix);
 		}
 
 	}
@@ -252,10 +238,8 @@ namespace Rynex {
 		Memory::VectorData2D<ObjectRenderIndex>& objectRendereIndexPiplineVec2 = comp.m_ObjectRenderIndexPiplineVec2;
 		if (objectRendereIndexPiplineVec2.SizeDX() <= piplineIndex)
 		{
-
-			const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-			uint32_t count = meshSingleVec.size();
-			uint32_t nextIndex = objectRendereIndexPiplineVec2.SizeDX() + 1;
+			const uint32_t count = mesh->GetSingleMeshObjectCount();
+			const uint32_t nextIndex = objectRendereIndexPiplineVec2.SizeDX() + 1;
 			objectRendereIndexPiplineVec2.Resize2D(nextIndex, count);
 		}
 
@@ -276,16 +260,15 @@ namespace Rynex {
 		if (objectRendererIndexPiplineVec2.SizeDX() <= piplineIndex)
 		{
 			piplineIndex = objectRendererIndexPiplineVec2.SizeDX();
-			const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-			uint32_t count = meshSingleVec.size();
+			const uint32_t count = mesh->GetSingleMeshObjectCount();
 			if (objectRendererIndexPiplineVec2.SizeDY()==0)
 				objectRendererIndexPiplineVec2.Resize2D(1 + piplineIndex, 1);
 			else
 				objectRendererIndexPiplineVec2.ResizeX(1+piplineIndex);
 		}
-		Memory::VectorData<ObjectRenderIndex> objectRendereIndexPiplineVec = objectRendererIndexPiplineVec2.At(piplineIndex);
+		Memory::VectorData<ObjectRenderIndex> objectRendererIndexPiplineVec = objectRendererIndexPiplineVec2.At(piplineIndex);
 
-		SubmitShadeMeshStaticObjectCurrent(mesh, s_Storage3D->m_InstencShaderDepth, model, entityID, objectRendereIndexPiplineVec);
+		SubmitShadeMeshStaticObjectCurrent(mesh, s_Storage3D->m_InstencShaderDepth, model, entityID, objectRendererIndexPiplineVec);
 	}
 
 	void Renderer3D::MeshComponentDirect(const glm::mat4& model, ModelMangerComponent& comp, int entityID)
@@ -366,8 +349,8 @@ namespace Rynex {
 
 	void Renderer3D::SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<std::vector<ObjectRenderIndex>>& objectRendererVec)
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-		uint32_t count = meshSingleVec.size();
+
+		const uint32_t count = mesh->GetSingleMeshObjectCount();
 		if (objectRendererVec.size() < count)
 
 		{
@@ -380,26 +363,28 @@ namespace Rynex {
 		}
 
 
-
-
-		uint32_t i = 0;
-		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
+		for (uint32_t i = 0; i < count; i++)
 		{
 			std::vector<ObjectRenderIndex>& objectRendere = objectRendererVec.at(i);
-			glm::mat4 modelMatrix = model * meshSingle.m_LocaleCildrenMatrix;
+		    const glm::mat4& cildrenMatrix = mesh->GetChildrenMatriceFromObject(i);
+			glm::mat4 modelMatrix = model * cildrenMatrix;
+		    const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
 
-			SubmitShadeMeshObject(meshSingle, shader, modelMatrix, entityID, objectRendere);
+		    const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
+		    SingleMeshObject singleMeshObject{
+		        materiel, meshSingle
+		    };
+			SubmitShadeMeshObject(singleMeshObject, shader, modelMatrix, entityID, objectRendere);
 #ifdef RY_RENDER_3D_PRINT
 			RY_CORE_TRACE("Render3D: Caching Index Single Mesh Entity {}, Mesh(Index: {}, Name {})", entityID, i, meshSingle.NodeName);
 #endif
-			i++;
 		}
 	}
 
 	void Renderer3D::SubmitShadeMeshStaticObject(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData2D<ObjectRenderIndex>& objectRendererVec)
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-		uint32_t count = meshSingleVec.size();
+
+		const uint32_t count = mesh->GetSingleMeshObjectCount();
 		if (objectRendererVec.SizeDY() < count)
 		{
 			objectRendererVec.ResizeY(count );
@@ -411,26 +396,30 @@ namespace Rynex {
 		}
 
 
-
-
-		uint32_t i = 0;
-		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
+		for (uint32_t i = 0; i < count; i++)
 		{
 			Memory::VectorData<ObjectRenderIndex> objectRendere = objectRendererVec.At(i);
-			glm::mat4 modelMatrix = model * meshSingle.m_LocaleCildrenMatrix;
-			SubmitShadeMeshObject(meshSingle, shader, modelMatrix, entityID, objectRendere);
+		    const glm::mat4& cildrenMatrix = mesh->GetChildrenMatriceFromObject(i);
+			glm::mat4 modelMatrix = model * cildrenMatrix;
+
+		    const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
+		    const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
+
+		    SingleMeshObject singleMeshObject{
+		        materiel, meshSingle
+            };
+			SubmitShadeMeshObject(singleMeshObject, shader, modelMatrix, entityID, objectRendere);
 
 #ifdef RY_RENDER_3D_PRINT
 			RY_CORE_TRACE("Render3D: Caching Index Single Mesh Entity {}, Mesh(Index: {}, Name {})", entityID, i, meshSingle.NodeName);
 #endif
-			i++;
 		}
 	}
 
 	void Renderer3D::SubmitShadeMeshStaticObjectMain(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, std::vector<ObjectRenderIndex>& objectRendererVec)
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-		const uint32_t count = meshSingleVec.size();
+	    const uint32_t count = mesh->GetSingleMeshObjectCount();
+
 		if (objectRendererVec.size() < count)
 		{
 			objectRendererVec.resize(count);
@@ -440,24 +429,30 @@ namespace Rynex {
 #endif
 		}
 
-		uint32_t i = 0;
-		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
+	    for (uint32_t i = 0; i < count; i++)
 		{
-			ObjectRenderIndex& objectRendere = objectRendererVec.at(i);
-			glm::mat4 modelMatrix = model * meshSingle.m_LocaleCildrenMatrix;
-			SubmitShadeMeshObjectMain(meshSingle, shader, modelMatrix, entityID, objectRendere);
+			ObjectRenderIndex& objectRenderer = objectRendererVec.at(i);
+	        const glm::mat4& cildrenMatrix = mesh->GetChildrenMatriceFromObject(i);
+			glm::mat4 modelMatrix = model * cildrenMatrix;
+
+	        const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
+	        const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
+
+	        SingleMeshObject singleMeshObject{
+	            materiel, meshSingle
+            };
+			SubmitShadeMeshObjectMain(singleMeshObject, shader, modelMatrix, entityID, objectRenderer);
 
 #ifdef RY_RENDER_3D_PRINT
 			RY_CORE_TRACE("Render3D: Caching Index Single Mesh Entity {}, Mesh(Index: {}, Name {})", entityID, i, meshSingle.NodeName);
 #endif
-			i++;
 		}
 	}
 
 	void Renderer3D::SubmitShadeMeshStaticObjectMain(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendererVec)
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-		const uint32_t count = meshSingleVec.size();
+
+		const uint32_t count = mesh->GetSingleMeshObjectCount();
 
 		if (objectRendererVec.Size() < count)
 		{
@@ -471,26 +466,33 @@ namespace Rynex {
 
 
 
-		uint32_t i = 0;
-		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
+
+	    for (uint32_t i = 0; i < count; i++)
 		{
 			ObjectRenderIndex& objectRenderer = objectRendererVec.At(i);
-			glm::mat4 modelMatrix = model * meshSingle.m_LocaleCildrenMatrix;
-			SubmitShadeMeshObjectMain(meshSingle, shader, modelMatrix, entityID, objectRenderer);
+
+	        const glm::mat4& cildrenMatrix = mesh->GetChildrenMatriceFromObject(i);
+	        glm::mat4 modelMatrix = model * cildrenMatrix;
+
+	        const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
+	        const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
+
+	        SingleMeshObject singleMeshObject{
+	            materiel, meshSingle
+            };
+			SubmitShadeMeshObjectMain(singleMeshObject, shader, modelMatrix, entityID, objectRenderer);
 
 #ifdef RY_RENDER_3D_PRINT
 			RY_CORE_TRACE("Render3D: Caching Index Single Mesh Entity {}, Mesh(Index: {}, Name {})", entityID, i, meshSingle.NodeName);
 #endif
 
-			i++;
 		}
 
 	}
 
 	void Renderer3D::SubmitShadeMeshStaticObjectCurrent(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID,std::vector<ObjectRenderIndex>& objectRendereVec)
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-		const uint32_t count = meshSingleVec.size();
+	    const uint32_t count = mesh->GetSingleMeshObjectCount();
 
 		if (objectRendereVec.size() < count)
 		{
@@ -505,24 +507,32 @@ namespace Rynex {
 
 
 
-		uint32_t i = 0;
-		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
+
+		for (uint32_t i = 0; i < count; i++)
 		{
 			ObjectRenderIndex& objectRenderer = objectRendereVec.at(i);
-			glm::mat4 modelMatrix = model * meshSingle.m_LocaleCildrenMatrix;
-			SubmitShadeMeshObjectCurrent(meshSingle, shader, modelMatrix, entityID, objectRenderer);
+		    const glm::mat4& cildrenMatrix = mesh->GetChildrenMatriceFromObject(i);
+		    glm::mat4 modelMatrix = model * cildrenMatrix;
+
+		    const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
+		    const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
+
+		    SingleMeshObject singleMeshObject{
+		        materiel, meshSingle
+            };
+			SubmitShadeMeshObjectCurrent(singleMeshObject, shader, modelMatrix, entityID, objectRenderer);
 
 #ifdef RY_RENDER_3D_PRINT
 			RY_CORE_TRACE("Render3D: Caching Index Single Mesh Entity {}, Mesh(Index: {}, Name {})", entityID, i, meshSingle.NodeName);
 #endif
-			i++;
+
 		}
 	}
 
 	void Renderer3D::SubmitShadeMeshStaticObjectCurrent(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID, Memory::VectorData<ObjectRenderIndex>& objectRendereVec)
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-		const uint32_t count = meshSingleVec.size();
+
+	    const uint32_t count = mesh->GetSingleMeshObjectCount();
 
 		if (objectRendereVec.Size() < count)
 		{
@@ -530,12 +540,19 @@ namespace Rynex {
 		}
 
 		objectRendereVec.ValueBegin();
-		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
-		{
+	    for (uint32_t i = 0; i < count; i++)
+	    {
 			ObjectRenderIndex& objectRendere = objectRendereVec.Get();
-			glm::mat4 modelMatrix = model * meshSingle.m_LocaleCildrenMatrix;
+	        const glm::mat4& cildrenMatrix = mesh->GetChildrenMatriceFromObject(i);
+			glm::mat4 modelMatrix = model * cildrenMatrix;
 
-			SubmitShadeMeshObjectCurrent(meshSingle, shader, modelMatrix, entityID, objectRendere);
+	        const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
+	        const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
+
+	        SingleMeshObject singleMeshObject{
+	            materiel, meshSingle
+            };
+			SubmitShadeMeshObjectCurrent(singleMeshObject, shader, modelMatrix, entityID, objectRendere);
 			objectRendereVec.Increase();
 		}
 
@@ -546,27 +563,25 @@ namespace Rynex {
 
 		if (objectRendererVec.empty())
 		{
-			const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-			uint32_t count = meshSingleVec.size();
+		    const uint32_t count = mesh->GetSingleMeshObjectCount();
 
 			objectRendererVec.reserve(count);
-			uint32_t i = 0u;
-			for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
+			for (uint32_t i = 0; i < count; i++)
 			{
-				const glm::mat4& localeMatrix = meshSingle.m_LocaleCildrenMatrix;
+			    const glm::mat4& localeMatrix = mesh->GetChildrenMatriceFromObject(i);
 				glm::mat4 modelMatrix = model * localeMatrix;
-				const Shared<MeshSingle>& singleMesh = meshSingle.m_MeshSingle;
-				const Shared<Material>& material = meshSingle.m_Material;
+			    const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
+			    const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
 				SingleMeshRender& single = objectRendererVec.emplace_back<SingleMeshRender>(
-					SingleMeshRender{ singleMesh, material, localeMatrix }
+					SingleMeshRender{ meshSingle, materiel, localeMatrix }
 				);
 
 				std::vector<ObjectRenderIndex>& renderIndex = single.m_IndexVec;
-				if (material == nullptr)
+				if (materiel == nullptr)
 				{
 					RY_CORE_WARN("No Materiel is Defnied, we set a nullptr!");
 				}
-				if (singleMesh == nullptr)
+				if (meshSingle == nullptr)
 				{
 					RY_CORE_WARN("No SingleMesh is Defnied, we set a nullptr!");
 				}
@@ -620,12 +635,20 @@ namespace Rynex {
 
 	void Renderer3D::SubmitShapeMeshStaticObjectDirect(const Shared<MeshStatic>& mesh, const Shared<Shader>& shader, const glm::mat4& model, int entityID)
 	{
-		const std::vector<MeshStatic::SingleObjectMeshData>& meshSingleVec = mesh->GetSingleObjectMesDataVec();
-		for (const MeshStatic::SingleObjectMeshData& meshSingle : meshSingleVec)
+	    const uint32_t count = mesh->GetSingleMeshObjectCount();
+		for (uint32_t i = 0; i < count; i++)
 		{
-			glm::mat4 modelMatrix = model * meshSingle.m_LocaleCildrenMatrix;
+		    const glm::mat4& localeMatrix = mesh->GetChildrenMatriceFromObject(i);
+			glm::mat4 modelMatrix = model * localeMatrix;
 
-			SubmitShapeMeshObjectDirect(meshSingle, shader, modelMatrix, entityID);
+		    const Shared<MeshSingle>& meshSingle = mesh->GetMeshFromObject(i);
+		    const Shared<Material>& materiel = mesh->GetMaterialFromObject(i);
+
+		    SingleMeshObject singleMeshObject{
+		        materiel, meshSingle
+            };
+
+			SubmitShapeMeshObjectDirect(singleMeshObject, shader, modelMatrix, entityID);
 
 		}
 	}
@@ -642,12 +665,12 @@ namespace Rynex {
 
 	void Renderer3D::SubmitHashMeshesToPipline()
 	{
-		for (auto& [meshSingle, vec] : s_Storage3D->m_RenderEntityFrame)
+		for (auto& [meshSingle, renderEntityObjectVec] : s_Storage3D->m_RenderEntityFrame)
 		{
-			for (RenderEnitityObject& e : vec)
+			for (RenderEnitityObject& renderEntityObject : renderEntityObjectVec)
 			{
-				std::vector<ObjectRenderIndex>& objectRenderer = *e.m_ObjectRendereIndexVec;
-				SubmitMeshObjectToPipline(meshSingle, e.m_MaterielRef, e.m_Matrix, e.m_EntityID, objectRenderer);
+				std::vector<ObjectRenderIndex>& objectRenderer = *renderEntityObject.m_ObjectRendereIndexVec;
+				SubmitMeshObjectToPipline(meshSingle, renderEntityObject.m_MaterielRef, renderEntityObject.m_Matrix, renderEntityObject.m_EntityID, objectRenderer);
 			}
 		}
 	}

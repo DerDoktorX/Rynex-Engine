@@ -15,7 +15,7 @@
 namespace Rynex {
 
 	struct ViewPassStorage;
-	class Materiel;
+	class Material;
 	class RenderTarget;
 
 

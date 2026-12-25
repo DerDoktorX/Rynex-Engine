@@ -31,8 +31,8 @@ const Rynex::Shared<Rynex::Material>& TestMaterielControllerSystem::GetMaterial(
 {
     const uint32_t count = m_MeshStatic->GetSingleMeshObjectCount();
     EXPECT_EQ(1u, count);
-    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = m_MeshStatic->GetSingleObjectData(0);
-    const Rynex::Shared<Rynex::Material>& material = singleObjectMeshData.m_Material;
+
+    const Rynex::Shared<Rynex::Material>& material = m_MeshStatic->GetMaterialFromObject(0);
     EXPECT_NE(nullptr, material);
     return material;
 }

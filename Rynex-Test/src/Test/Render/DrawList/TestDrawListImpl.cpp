@@ -60,16 +60,15 @@ Rynex::Shared<Rynex::Material> TestDrawListImpl::GetMaterialSingle(uint32_t mesh
 
 Rynex::Shared<Rynex::MeshSingle> TestDrawListImpl::GetMeshSingleFromMeshStatic(const Rynex::Shared<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
 {
-    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = meshStatic->GetSingleObjectData(indexMeshSingle);
-    const Rynex::Shared<Rynex::MeshSingle>& meshSingle = singleObjectMeshData.m_MeshSingle;
+
+    const Rynex::Shared<Rynex::MeshSingle>& meshSingle = meshStatic->GetMeshFromObject(indexMeshSingle);
     EXPECT_NE(nullptr, meshSingle);
     return meshSingle;
 }
 
 Rynex::Shared<Rynex::Material> TestDrawListImpl::GetMaterialFromMeshStatic(const Rynex::Shared<Rynex::MeshStatic>& meshStatic, const uint32_t indexMeshSingle)
 {
-    const Rynex::MeshStatic::SingleObjectMeshData& singleObjectMeshData = meshStatic->GetSingleObjectData(indexMeshSingle);
-    const Rynex::Shared<Rynex::Material>& materiel = singleObjectMeshData.m_Material;
+    const Rynex::Shared<Rynex::Material>& materiel =  meshStatic->GetMaterialFromObject(indexMeshSingle);
     EXPECT_NE(nullptr, materiel);
     return materiel;
 }

@@ -136,7 +136,7 @@ namespace Rynex {
 	void MeshStatic::SetDefaultMateriel(SingleObjectMeshData& singleMeshData, MapVector<UUID, MaterielShaderData>& defaultMaterielMap)
 	{
 		const Shared<Material>& materiel = singleMeshData.m_Material;
-		singleMeshData.LocaleIndexMateriel = Material::SetupMaterielObjectMapVector<UUID, MaterielShaderData>(materiel, defaultMaterielMap, m_BindlesAlbedoTextureArray);
+		singleMeshData.m_LocaleIndexMateriel = Material::SetupMaterielObjectMapVector<UUID, MaterielShaderData>(materiel, defaultMaterielMap, m_BindlesAlbedoTextureArray);
 	}
 
 	void MeshStatic::SetOffsetObject(const SingleObjectMeshData& singleMeshData, MapVector<UUID, int>& offsetObjectMap, int& offsetValue)
