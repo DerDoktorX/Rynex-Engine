@@ -492,38 +492,51 @@ namespace Rynex {
 
 	void Renderer::ForEchStoredPassedRenderPass(const std::function<void(const RenderPass& pass)>& forEchElementFunc)
 	{
-	    for (RenderPass& pass : s_Storage->m_RenderPassStorage)
+	    const Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
+	    const uint32_t count = renderPassStorage.GetCurentCount();
+	    for (uint32_t i = 0u; i < count; i++)
 	    {
-	        forEchElementFunc(pass);
+	        const RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
+	        const RenderPass& passData = *passDataPtr;
+	        forEchElementFunc(passData);
 	    }
 	}
 
 	void Renderer::ForEchStoredPassedRenderPassRef(const std::function<void(RenderPass& pass)>& forEchElementFunc)
 	{
-		for (RenderPass& pass : s_Storage->m_RenderPassStorage)
-		{
-			forEchElementFunc(pass);
+	    Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
+	    const uint32_t count = renderPassStorage.GetCurentCount();
+	    for (uint32_t i = 0u; i < count; i++)
+	    {
+	        RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
+	        RenderPass& passData = *passDataPtr;
+			forEchElementFunc(passData);
 		}
 
 	}
 
 	void Renderer::ForEchStoredPassedRenderPassIndex(const std::function<void(const RenderPass& pass, uint32_t index)>& forEchElementFunc)
 	{
-		uint32_t index = 0u;
-		for (const RenderPass& pass : s_Storage->m_RenderPassStorage)
+	    const Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
+	    const uint32_t count = renderPassStorage.GetCurentCount();
+		for (uint32_t i = 0u; i < count; i++)
 		{
-			forEchElementFunc(pass, index);
-			index++;
+		    const RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
+		    const RenderPass& passData = *passDataPtr;
+			forEchElementFunc(passData, i);
+
 		}
 	}
 
 	void Renderer::ForEchStoredPassedRenderPassIndexRef(const std::function<void(RenderPass& pass, uint32_t index)>& forEchElementFunc)
 	{
-		uint32_t index = 0u;
-		for (RenderPass& pass : s_Storage->m_RenderPassStorage)
+	    Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
+		const uint32_t count = renderPassStorage.GetCurentCount();
+		for (uint32_t i = 0u; i < count; i++)
 		{
-			forEchElementFunc(pass, index);
-			index++;
+		    RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
+		    RenderPass& passData = *passDataPtr;
+			forEchElementFunc(passData, i);
 		}
 	}
 
