@@ -606,10 +606,6 @@ namespace Rynex {
 		static void DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target, int mode);
 		static void ClearRenderTargetFromRenderPass(Shared<RenderTarget>& target);
 
-		static void ExtractFrustum(const glm::mat4& viewProj, std::array<Plane, 6>& planes);
-		static Plane CalculateCorrectViewFrustumPlaneAdd(const glm::vec4& matrixColum, const glm::vec4& matrixRow);
-		static Plane CalculateCorrectViewFrustumPlaneSub(const glm::vec4& matrixColum, const glm::vec4& matrixRow);
-		static Plane CreateViewFrustumPlane(glm::vec4& planeVec4);
 
 		static void RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec);
 		static void RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec, const int mode);

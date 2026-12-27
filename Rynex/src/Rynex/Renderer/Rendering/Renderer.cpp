@@ -1,6 +1,7 @@
 #include <rypch.h>
 #include "Renderer.h"
 
+#include <Rynex/Renderer/RenderMath.h>
 #include <Rynex/Renderer/API/Texture.h>
 #include <Rynex/Renderer/API/Shader.h>
 #include <Rynex/Renderer/Text/Font.h>
@@ -867,7 +868,7 @@ namespace Rynex {
 		packeg.m_ProjectionMatrix = camera.GetProjection();
 		packeg.m_ViewProjectionMatrix = packeg.m_ProjectionMatrix * packeg.m_ViewMatrix;
 
-		Renderer::ExtractFrustum(packeg.m_ViewProjectionMatrix, renderPass.m_BoundingArray);
+		renderPass.m_BoundingArray = Math::CreateFrustum(packeg.m_ViewProjectionMatrix);
 	}
 
 	inline void Renderer::SetFromRenderPassCameraUB(RenderPass& renderPass)
@@ -1086,13 +1087,10 @@ namespace Rynex {
 		renderTarget->ClearFramebufferImageList();
 		renderTarget->ClearFramebufferDepth();
 
-		if (s_Settings->m_DrawPipelinesFromRenderTarget && s_Settings->m_SortBeforeDrawFromRenderTarget)
+		if (s_Settings->m_DrawPipelinesFromRenderTarget)
 		{
-			renderTarget->SortedPiplineList();
-			renderTarget->DrawPiplineList(mode);
-		}
-		else if (s_Settings->m_DrawPipelinesFromRenderTarget)
-		{
+		    if (s_Settings->m_SortBeforeDrawFromRenderTarget)
+			    renderTarget->SortedPiplineList();
 			renderTarget->DrawPiplineList(mode);
 		}
 
@@ -1112,7 +1110,6 @@ namespace Rynex {
 		}
 		if (s_Settings->m_DrawShaderDrawListFromRenderPass)
 		{
-
 			RenderShaderDrawResourceVec(renderPass.m_ShaderDrawVec, mode);
 		}
 
@@ -1162,36 +1159,6 @@ namespace Rynex {
 
 
 #pragma endregion
-
-	void Renderer::ExtractFrustum(const glm::mat4& viewProj, std::array<Plane, 6>& planes)
-	{
-		glm::mat4 viewProjTranspose = glm::transpose(viewProj);
-		const glm::vec4& viewProjTranspose3Comume = viewProjTranspose[3];
-
-		for (int i = 0; i < 3; i++)
-		{
-			int x = i * 2;
-			int y = x + 1;
-
-
-			const glm::vec4& mRow = viewProjTranspose[i];
-
-			planes[x] = CalculateCorrectViewFrustumPlaneAdd(viewProjTranspose3Comume, mRow);
-			planes[y] = CalculateCorrectViewFrustumPlaneSub(viewProjTranspose3Comume, mRow);
-		}
-	}
-
-	Plane Renderer::CalculateCorrectViewFrustumPlaneAdd(const glm::vec4& matrixColum, const glm::vec4& matrixRow)
-	{
-		glm::vec4 planeVec4 = matrixColum + matrixRow;
-		return Plane::CreateViewFrustum(planeVec4);
-	}
-
-	Plane Renderer::CalculateCorrectViewFrustumPlaneSub(const glm::vec4& matrixColum, const glm::vec4& matrixRow)
-	{
-		glm::vec4 planeVec4 = matrixColum - matrixRow;
-		return Plane::CreateViewFrustum(planeVec4);
-	}
 
 	void Renderer::RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec)
 	{
