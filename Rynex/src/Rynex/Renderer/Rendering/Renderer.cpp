@@ -654,15 +654,15 @@ namespace Rynex {
 
 	inline void Renderer::SetRenderTargetFromRenderPass(RenderPass& renderPass, const Shared<RenderTarget>& target)
 	{
-		RY_DESTROY_REF(renderPass.m_Target);
-		renderPass.m_Target = target;
+		RY_DESTROY_REF(renderPass.m_RenderTarget);
+		renderPass.m_RenderTarget = target;
 	}
 
 
 	inline void Renderer::RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass)
 	{
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget>& target = renderPass.m_Target;
+		Shared<RenderTarget>& target = renderPass.m_RenderTarget;
 		statePass.m_DrawCallsCount = target->GetDrawListCount();
 		statePass.m_PiplineCallsCount = target->GetPiplineListBaseCount();
 
@@ -674,7 +674,7 @@ namespace Rynex {
 	inline void Renderer::RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, int mode)
 	{
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget>& target = renderPass.m_Target;
+		Shared<RenderTarget>& target = renderPass.m_RenderTarget;
 		statePass.m_DrawCallsCount = target->GetDrawListCount();
 		statePass.m_PiplineCallsCount = target->GetPiplineListBaseCount();
 
@@ -830,7 +830,7 @@ namespace Rynex {
 	{
 		ShutdownFromRenderPassDisplayUB(renderPass);
 		ShutdownFromRenderPassCameraUB(renderPass);
-		RY_DESTROY_REF(renderPass.m_Target);
+		RY_DESTROY_REF(renderPass.m_RenderTarget);
 		PiplineSharedBaseVec& vec = renderPass.m_PiplineRefBaseVec;
 		vec.Destroy();
 		renderPass.m_Name.clear();
@@ -891,9 +891,9 @@ namespace Rynex {
 	inline void Renderer::SetFromRenderPassDisplayData(RenderPass& renderPass, const glm::ivec4& imgeSize)
 	{
 		renderPass.m_ImageSize = imgeSize;
-		if (nullptr != renderPass.m_Target)
+		if (nullptr != renderPass.m_RenderTarget)
 		{
-			renderPass.m_Target->ResizeView(imgeSize);
+			renderPass.m_RenderTarget->ResizeView(imgeSize);
 		}
 	}
 
@@ -953,7 +953,7 @@ namespace Rynex {
 
 	inline Shared<RenderTarget>& Renderer::GetRenderTargetFromRenderPass(RenderPass& renderPass)
 	{
-		return renderPass.m_Target;
+		return renderPass.m_RenderTarget;
 	}
 
 	inline Shared<Framebuffer> Renderer::GetFramebufferFromRenderPass(RenderPass& renderPass)
@@ -1003,20 +1003,20 @@ namespace Rynex {
 
 	inline glm::vec4 Renderer::GetGlobalEge(const glm::mat4& modelMatrix, const glm::vec3& ege)
 	{
-		glm::vec4 ege4 = modelMatrix * glm::vec4(ege, 1.0f);
+		const glm::vec4 ege4 = modelMatrix * glm::vec4(ege, 1.0f);
 		return ege4;
 	}
 
 	inline bool Renderer::IsAABBIntersectWithePlane(const Plane& plane, const glm::vec4& max, const glm::vec4& min)
 	{
 		glm::vec3 postion(
-			plane.Normale.x < 0.0f ? max.x : min.x,
-			plane.Normale.y < 0.0f ? max.y : min.y,
-			plane.Normale.z < 0.0f ? max.z : min.z
+			plane.m_Normale.x < 0.0f ? max.x : min.x,
+			plane.m_Normale.y < 0.0f ? max.y : min.y,
+			plane.m_Normale.z < 0.0f ? max.z : min.z
 		);
 
-		float dotProduct = glm::dot(plane.Normale, postion);
-		dotProduct += plane.Constant;
+		float dotProduct = glm::dot(plane.m_Normale, postion);
+		dotProduct += plane.m_Constant;
 
 		bool isInsideViewFustrem = dotProduct >= 0.0f;
 		return isInsideViewFustrem;
@@ -1150,9 +1150,9 @@ namespace Rynex {
 
 
 
-	inline bool Renderer::IsInsideFromRenderPassViewFrustumAABB(const std::array<Plane, 6>& fustrem, const glm::vec4& max, const glm::vec4& min)
+	inline bool Renderer::IsInsideFromRenderPassViewFrustumAABB(const std::array<Plane, 6>& frustum, const glm::vec4& max, const glm::vec4& min)
 	{
-		for (const Plane& p : fustrem)
+		for (const Plane& p : frustum)
 		{
 			if (IsAABBIntersectWithePlane(p, max, min))
 				return true;
@@ -1184,30 +1184,13 @@ namespace Rynex {
 	Plane Renderer::CalculateCorrectViewFrustumPlaneAdd(const glm::vec4& matrixColum, const glm::vec4& matrixRow)
 	{
 		glm::vec4 planeVec4 = matrixColum + matrixRow;
-		return CreateViewFrustumPlane(planeVec4);
+		return Plane::CreateViewFrustum(planeVec4);
 	}
 
 	Plane Renderer::CalculateCorrectViewFrustumPlaneSub(const glm::vec4& matrixColum, const glm::vec4& matrixRow)
 	{
 		glm::vec4 planeVec4 = matrixColum - matrixRow;
-		return CreateViewFrustumPlane(planeVec4);
-	}
-
-	Plane Renderer::CreateViewFrustumPlane(glm::vec4& planeVec4)
-	{
-		float aPow2 = std::powf(planeVec4.x, 2.0f);
-		float bPow2 = std::powf(planeVec4.y, 2.0f);
-		float cPow2 = std::powf(planeVec4.z, 2.0f);
-		float sum = 0.0f;
-
-		sum += aPow2;
-		sum += bPow2;
-		sum += cPow2;
-
-		float length = std::sqrtf(sum);
-		planeVec4 = planeVec4 / length;
-
-		return Plane(planeVec4, planeVec4.w);
+		return Plane::CreateViewFrustum(planeVec4);
 	}
 
 	void Renderer::RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec)

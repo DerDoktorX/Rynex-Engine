@@ -10,7 +10,7 @@ namespace Rynex {
 		BatchedResource_BindingRange = BIT(0),
 		BatchedResource_Array = BIT(1),
 		
-		BatchedResource_ArrayRanges = BIT(2), // Multyble Resource types in one Array like Texture[Albedo[0], Normale[0],Albedo[1], Normale[1], ..., Albedo[n], Normale[n] ]
+		BatchedResource_ArrayRanges = BIT(2), // Multyble Resource types in one Array like Texture[Albedo[0], m_Normale[0],Albedo[1], m_Normale[1], ..., Albedo[n], m_Normale[n] ]
 		BatchedResource_BindingRangeArray = BatchedResource_BindingRange | BatchedResource_Array,
 		
 		BatchedResource_Texture = BIT(3),

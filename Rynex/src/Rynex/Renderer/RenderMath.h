@@ -1,5 +1,6 @@
 #pragma once
 #include <glm/glm.hpp>
+#include <Rynex/Renderer/Objects/BoundingVolume.h>
 
 
 namespace Rynex::Math {
@@ -21,4 +22,6 @@ namespace Rynex::Math {
 
     glm::vec3 CalculateDirectionVectorFromViewMatrix(const glm::mat4& viewMatrix);
     glm::vec3 CalculateDirectionVectorFromTransformMatrix(const glm::mat4& transformMatrix);
+    std::array<Plane, 6> CreateFrustum(const glm::mat4& viewProj);
+
 }

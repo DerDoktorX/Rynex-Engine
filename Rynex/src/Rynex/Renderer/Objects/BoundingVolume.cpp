@@ -80,7 +80,7 @@ namespace Rynex {
 				}
 				glm::vec3 differenze = m_AABB.m_Min - m_AABB.m_Max;
 				glm::vec3 half = glm::vec3(0.5f, 0.5f, 0.5f) * differenze;
-				m_Sphere.Center = m_AABB.m_Max + half;
+				m_Sphere.m_Center = m_AABB.m_Max + half;
 				break;
 			}
 		}
@@ -95,13 +95,13 @@ namespace Rynex {
 			m_AABB.m_Max[1],
 			m_AABB.m_Max[2]
 		};
-		m_Sphere.Radius = 0.0f;
+		m_Sphere.m_Radius = 0.0f;
 
 
 		for (uint8_t i = 0; i < 6; i++)
 		{
 			float value = glm::abs(extremValue[i]);
-			m_Sphere.Radius = value > m_Sphere.Radius ? value : m_Sphere.Radius;
+			m_Sphere.m_Radius = value > m_Sphere.m_Radius ? value : m_Sphere.m_Radius;
 		}
 	}
 	
@@ -136,8 +136,8 @@ namespace Rynex {
 				}
 				glm::vec3 differenze = m_AABB.m_Min - m_AABB.m_Max;
 				glm::vec3 half = glm::vec3(0.5f, 0.5f, 0.5f) * differenze;
-				m_Sphere.Center = m_AABB.m_Max + half;
-				m_Sphere.Radius = 0.0f;
+				m_Sphere.m_Center = m_AABB.m_Max + half;
+				m_Sphere.m_Radius = 0.0f;
 				for (const uint32_t& vertexIndex : indices32ByteVec)
 				{
 					uint32_t vertexBytePos = vertexIndex * stride;
@@ -175,12 +175,12 @@ namespace Rynex {
 			m_AABB.m_Max[2]
 		};
 
-		m_Sphere.Radius = 0.0f;
+		m_Sphere.m_Radius = 0.0f;
 
 		for (uint8_t i = 0; i < 6; i++)
 		{
 			float value = glm::abs(extremValue[i]);
-			m_Sphere.Radius = value > m_Sphere.Radius ? value : m_Sphere.Radius;
+			m_Sphere.m_Radius = value > m_Sphere.m_Radius ? value : m_Sphere.m_Radius;
 		}
 	}
 
@@ -216,7 +216,7 @@ namespace Rynex {
 
 	glm::vec3 BoundingVolume::GetCenter(const glm::mat4& model) const
 	{
-		glm::vec4 centerModel = model * glm::vec4(m_Sphere.Center, 1.0f);
+		glm::vec4 centerModel = model * glm::vec4(m_Sphere.m_Center, 1.0f);
 		return glm::vec3(centerModel / centerModel.w);
 	}
 
@@ -427,8 +427,8 @@ namespace Rynex {
 	void BoundingVolume::CheckRadius(glm::vec<3, float>* value)
 	{
 		glm::vec3& position = *value;
-		glm::vec3& center = m_Sphere.Center;
-		float& radius = m_Sphere.Radius;
+		glm::vec3& center = m_Sphere.m_Center;
+		float& radius = m_Sphere.m_Radius;
 
 		float distenc = glm::length(glm::abs(position - center));
 		if (radius < distenc)

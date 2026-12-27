@@ -1,11 +1,9 @@
 #pragma once
 #include <Rynex/Renderer/RendererAPI.h>
-#include <Rynex/Renderer/Camera/Camera.h>
-#include <Rynex/Renderer/Rendering/RenderTarget.h>
 #include <Rynex/Renderer/Camera/CamerRenderPack.h>
-#include <Rynex/Renderer/Rendering/StoreSubmite.h>
 #include <Rynex/Renderer/Rendering/PiplineVec.h>
 #include <Rynex/Renderer/Rendering/ShaderDrawList.h>
+#include <Rynex/Renderer/Rendering/RenderPassCollection.h>
 
 #define RY_SHADOW_COUNT 1
 #define RY_PILINE_STAIC_COUNT RY_SHADOW_COUNT + 1
@@ -71,15 +69,7 @@ namespace Rynex {
 		bool m_SubmitSceneEntityTo3DRender = true; // false;
 	};
 
-	struct CameraPackege
-	{
-		glm::mat4 m_ViewMatrix;
-		glm::mat4 m_ProjectionMatrix;
-		glm::mat4 m_ViewProjectionMatrix; // VP
-		// glm::mat4 ScaledTransformViewProjectionMatrix; // Matrix: STVP  that is M = VP * 0.5 + 0.5, for texure world space
-		glm::vec4 m_Position;
-		glm::vec4 m_Direction;
-	};
+
 #ifdef RY_RENDERPASS_DATA_ELEMENT_ARRAY
 	struct RenderPassPtr;
 
@@ -247,29 +237,7 @@ namespace Rynex {
 	}
 #else
 	
-	struct RenderPass
-	{
-		std::string m_Name;
-		glm::mat4 m_ModelMatrix;
-		CameraPackege m_CameraDataPackege;
-		glm::ivec4 m_ImageSize;
-		glm::mat4 m_DebugMatrix;
-		std::array<Plane, 6> m_BoundingArray;
-		PiplineSharedBaseVec m_PiplineRefBaseVec;
-		std::vector<ShaderDrawResource> m_ShaderDrawVec;
 
-		Shared<RenderTarget> m_Target;
-		Shared<UniformBuffer> m_ViewMatrixUB;
-		Shared<UniformBuffer> m_ProjectionMatrixUB;
-		Shared<UniformBuffer> m_ProjectionViewMatrixUB;
-		Shared<UniformBuffer> m_PositionUB;
-		Shared<UniformBuffer> m_CameraDataPackBufferUB;
-		Shared<UniformBuffer> m_ImageSizeUB;
-		Shared<UniformBuffer> m_DirectionUB;
-
-		RenderPass() = default;
-		RenderPass(const RenderPass&) = default;
-	};
 	using RenderPassPtr = RenderPass*;
 #endif
 	struct ViewPassData
@@ -321,12 +289,7 @@ namespace Rynex {
 		MainView
 	};
 
-	struct StatusRenderPasses
-	{
-		int64_t m_TimeElapsed;
-		uint32_t m_DrawCallsCount;
-		uint32_t m_PiplineCallsCount;
-	};
+
 
 	struct StatusRender
 	{
@@ -631,7 +594,7 @@ namespace Rynex {
 		inline static void RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass);
 		inline static void RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, int mode);
 
-		inline static bool IsInsideFromRenderPassViewFrustumAABB(const std::array<Plane, 6>& fustrem, const glm::vec4& max, const glm::vec4& min);
+		inline static bool IsInsideFromRenderPassViewFrustumAABB(const std::array<Plane, 6>& frustum, const glm::vec4& max, const glm::vec4& min);
 
 		inline static glm::vec4 GetGlobalEge(const glm::mat4& modelMatrix, const glm::vec3& ege);
 		inline static bool IsAABBIntersectWithePlane(const Plane& plane, const glm::vec4& max, const glm::vec4& min);
@@ -649,7 +612,7 @@ namespace Rynex {
 		static Plane CreateViewFrustumPlane(glm::vec4& planeVec4);
 
 		static void RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec);
-		static void RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec, const int moode);
+		static void RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec, const int mode);
 
 
 

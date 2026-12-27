@@ -43,88 +43,105 @@ namespace Rynex {
 
 	
 	struct Sphere {
-		glm::vec3 Center;
-		float Radius;
+		glm::vec3 m_Center;
+		float m_Radius;
 
 		Sphere() = default;
 		Sphere(const Sphere&) = default;
 
 		Sphere(const glm::vec3& center, float radius)
-			: Center(center)
-			, Radius(radius)
+			: m_Center(center)
+			, m_Radius(radius)
 		{ }
 
 		Sphere(const glm::vec3& max, const glm::vec3& min)
-			: Center(glm::vec3{ 0.0f, 0.0f, 0.0f })
-			, Radius(0.0f)
+			: m_Center(glm::vec3{ 0.0f, 0.0f, 0.0f })
+			, m_Radius(0.0f)
 		{
 			glm::vec3 center(max - min);
 			center *= 0.5f;
 			glm::vec3 reltive = center - max;
-			Center = center;
-			Radius = glm::length(reltive);
+			m_Center = center;
+			m_Radius = glm::length(reltive);
 		}
 
 		Sphere(const std::vector<glm::vec3>& vertices)
-			: Center(glm::vec3{ 0.0f, 0.0f, 0.0f })
-			, Radius(0.0f)
+			: m_Center(glm::vec3{ 0.0f, 0.0f, 0.0f })
+			, m_Radius(0.0f)
 		{
 			for (const auto& vertex : vertices) {
-				Center += vertex;
+				m_Center += vertex;
 			}
-			Center /= static_cast<float>(vertices.size());
+			m_Center /= static_cast<float>(vertices.size());
 			for (const auto& vertex : vertices) {
-				float distance = glm::distance(Center, vertex);
-				Radius = glm::max(Radius, distance);
+				float distance = glm::distance(m_Center, vertex);
+				m_Radius = glm::max(m_Radius, distance);
 			}
 		}
 
 		
 		void operator=(const Sphere& rigth)
 		{
-			Center = rigth.Center;
-			Radius = rigth.Radius;
+			m_Center = rigth.m_Center;
+			m_Radius = rigth.m_Radius;
 
 		}
 	};
 
 	struct Plane
 	{
-		glm::vec3 Normale;
-		float Constant;
+		glm::vec3 m_Normale;
+		float m_Constant;
 
 		Plane()
-			: Normale(1.0f, 0.0f, 0.0f)
-			, Constant(0.0f)
+			: m_Normale(1.0f, 0.0f, 0.0f)
+			, m_Constant(0.0f)
 		{
 		}
 		Plane(const Plane&) = default;
 
 		Plane(const glm::vec3& normale, float constant)
-			: Normale(normale)
-			, Constant(constant)
+			: m_Normale(normale)
+			, m_Constant(constant)
 		{
 		}
 
 		Plane(float x, float y, float z, float constant)
-			: Normale(x, y, z)
-			, Constant(constant)
+			: m_Normale(x, y, z)
+			, m_Constant(constant)
 		{
+		}
+
+	    static Plane CreateViewFrustum(const glm::vec4& value)
+		{
+		    const float aPow2 = std::powf(value.x, 2.0f);
+		    const float bPow2 = std::powf(value.y, 2.0f);
+		    const float cPow2 = std::powf(value.z, 2.0f);
+		    float sum = 0.0f;
+
+		    sum += aPow2;
+		    sum += bPow2;
+		    sum += cPow2;
+
+		    const float length = std::sqrtf(sum);
+		    const glm::vec3 plane = glm::vec3(value) / length;
+            const float constant = value.w / length;
+		    return Plane(plane, constant);
 		}
 		
 		void Normalize()
 		{
-			float normleLength = glm::length(Normale);
-			float inverseNormalLength = 1.0f / normleLength;
+			const float normaleLength = glm::length(m_Normale);
+			const float inverseNormalLength = 1.0f / normaleLength;
 
-			Normale *= inverseNormalLength;
-			Constant *= inverseNormalLength;
+			m_Normale *= inverseNormalLength;
+			m_Constant *= inverseNormalLength;
 		}
 
-		void operator=(const Plane& rigth)
+		void operator=(const Plane& right)
 		{
-			Normale = rigth.Normale;
-			Constant = rigth.Constant;
+			m_Normale = right.m_Normale;
+			m_Constant = right.m_Constant;
 		}
 	};
 
@@ -156,10 +173,10 @@ namespace Rynex {
 		AABB GetAABB(const glm::mat4& model) const;
 		const Sphere& GetSphere() const { return m_Sphere; }
 		Sphere GetSphere(const glm::mat4& model) const;
-		const glm::vec3& GetCenter() const { return m_Sphere.Center; }
+		const glm::vec3& GetCenter() const { return m_Sphere.m_Center; }
 		glm::vec3 GetCenter(const glm::mat4& model) const;
 
-		float GetRadius() const { return m_Sphere.Radius; }
+		float GetRadius() const { return m_Sphere.m_Radius; }
 		bool GetRadius(const glm::mat4& model, const glm::mat4& inverseViewProjtion) const;
 
 		void operator=(const BoundingVolume& rigth);

@@ -84,7 +84,28 @@ namespace Rynex::Math {
 
     glm::vec3 CalculateDirectionVectorFromTransformMatrix(const glm::mat4& transformMatrix)
     {
-        glm::mat4 viewMatrix = glm::inverse(transformMatrix);
+        const glm::mat4 viewMatrix = glm::inverse(transformMatrix);
         return CalculateDirectionVectorFromViewMatrix(viewMatrix);
+    }
+
+    std::array<Plane, 6> CreateFrustum(const glm::mat4& viewProj)
+    {
+        std::array<Plane, 6> planeArray;
+        const glm::mat4 viewProjTranspose = glm::transpose(viewProj);
+        const glm::vec4& viewProjTranspose3Colome = viewProjTranspose[3];
+
+
+        for (int i = 0; i < 3; i++)
+        {
+            const int x = i * 2;
+            const int y = x + 1;
+
+
+            const glm::vec4& row = viewProjTranspose[i];
+
+            planeArray[x] = Plane::CreateViewFrustum(glm::vec4(viewProjTranspose3Colome + row));
+            planeArray[y] = Plane::CreateViewFrustum(glm::vec4(viewProjTranspose3Colome - row));
+        }
+        return planeArray;
     }
 }

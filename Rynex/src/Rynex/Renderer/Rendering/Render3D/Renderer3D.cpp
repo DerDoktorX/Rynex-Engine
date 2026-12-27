@@ -730,7 +730,7 @@ namespace Rynex {
 				if ("Shadow" != renderPass.m_Name)
 					return;
 
-				const Shared<RenderTarget>& renderTarget = renderPass.m_Target;
+				const Shared<RenderTarget>& renderTarget = renderPass.m_RenderTarget;
 				if (nullptr == renderTarget)
 					return;
 
