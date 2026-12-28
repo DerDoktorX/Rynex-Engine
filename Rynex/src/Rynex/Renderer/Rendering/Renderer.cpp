@@ -873,19 +873,19 @@ namespace Rynex {
 
 	inline void Renderer::SetFromRenderPassCameraUB(RenderPass& renderPass)
 	{
-		CameraPackege* packeg = &renderPass.m_CameraDataPackege;
+		CameraPackege* packege = &renderPass.m_CameraDataPackege;
 		if (nullptr == renderPass.m_ProjectionMatrixUB)
 		{
 			InitFromRenderPassCameraUB(renderPass);
 		}
 		else
 		{
-			renderPass.m_ProjectionMatrixUB->SetData(&packeg->m_ProjectionMatrix, sizeof(packeg->m_ProjectionMatrix));
-			renderPass.m_ViewMatrixUB->SetData(&packeg->m_ViewMatrix, sizeof(packeg->m_ViewMatrix));
-			renderPass.m_ProjectionViewMatrixUB->SetData(&packeg->m_ViewProjectionMatrix, sizeof(packeg->m_ViewProjectionMatrix));
-			renderPass.m_PositionUB->SetData(&packeg->m_Position, sizeof(packeg->m_Position));
-			renderPass.m_DirectionUB->SetData(&packeg->m_Direction, sizeof(packeg->m_Direction));
-			renderPass.m_CameraDataPackBufferUB->SetData(packeg, sizeof(*packeg));
+			renderPass.m_ProjectionMatrixUB->SetData(&packege->m_ProjectionMatrix, sizeof(packege->m_ProjectionMatrix));
+			renderPass.m_ViewMatrixUB->SetData(&packege->m_ViewMatrix, sizeof(packege->m_ViewMatrix));
+			renderPass.m_ProjectionViewMatrixUB->SetData(&packege->m_ViewProjectionMatrix, sizeof(packege->m_ViewProjectionMatrix));
+			renderPass.m_PositionUB->SetData(&packege->m_Position, sizeof(packege->m_Position));
+			renderPass.m_DirectionUB->SetData(&packege->m_Direction, sizeof(packege->m_Direction));
+			renderPass.m_CameraDataPackBufferUB->SetData(packege, sizeof(*packege));
 		}
 	}
 
