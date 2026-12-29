@@ -12,6 +12,9 @@ namespace Rynex {
         uint32_t m_PiplineCallsCount;
     };
 
+    class RenderPassCollectionScope;
+
+
     class RenderPassCollection
     {
     public:
@@ -31,7 +34,6 @@ namespace Rynex {
         void SetViewSize(const glm::ivec4& imageSize);
         void SetViewSizeUniform();
         void SetShaderDrawResource(Span<const ShaderDrawResource> shaderDrawResourceSpan);
-        void SetShaderDrawResource(uint32_t index, Span<const ShaderDrawResource> shaderDrawResourceSpan);
 
 
         // Commits the current slot and prepares the following one.
@@ -39,11 +41,11 @@ namespace Rynex {
 
         void ResetPipline();
         void ClearPipline();
-        void ClearPipline(uint32_t index);
         void ResetFrame();
 
         // Only committed passes [0, GetCount()).
         RenderPassCollectionView GetRenderPassView(uint32_t viewIndex) const;
+        RenderPassCollectionScope GetRenderPassCollectionScope(uint32_t scopeIndex);
 
         Shared<UniformBuffer> GetPackegeCameraUniform() const;
         Shared<UniformBuffer> GetProjectionUniform() const;
@@ -52,7 +54,6 @@ namespace Rynex {
         Shared<UniformBuffer> GetImageSizeUniform() const;
         Shared<UniformBuffer> GetViewUniform() const;
         PiplineSharedBaseVec& GetRenderPipline();
-        PiplineSharedBaseVec& GetRenderPipline(uint32_t index);
         const PiplineSharedBaseVec& GetRenderPipline() const;
 
         const CameraPackege& GetCameraPackege() const;
@@ -66,24 +67,20 @@ namespace Rynex {
         uint32_t GetIndex() const;
         uint32_t GetCount() const;
 
-
     private:
-        static void SetCameraData(RenderPass* renderPassPtr, const glm::mat4& model, const Camera& camera);
-        static void SetCameraUniformBuffer(RenderPass* renderPassPtr);
-        static void InitCameraUniformBuffer(RenderPass* renderPassPtr);
-        static void InitImageSizeUniformBuffer(RenderPass* renderPassPtr);
-        static void ResetPipline(RenderPass* renderPassPtr);
-        static void ClearPipline(RenderPass* renderPassPtr);
-        static void SetShaderDrawResource(RenderPass* renderPassPtr, Span<const ShaderDrawResource> shaderDrawResourceSpan);
+        RenderPassCollectionScope GetRenderPassCollectionScope();
+
 
         // Makes sure the current slot exists. Can reallocate, old RenderPass references get invalid.
         void Prepare();
 
     // private member variable ------------------------------------------------------------------------------------------------
         Memory::StoreSubmite<RenderPass> m_RenderPassStorage;
+
         // Read current RenderPass, no double implementation problem with getters methods.
         RenderPassCollectionView m_RenderPassCollectionView;
     };
+
 
 
 }

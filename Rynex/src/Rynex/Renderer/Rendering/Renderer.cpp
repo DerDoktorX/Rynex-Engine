@@ -11,6 +11,7 @@
 #include <Rynex/Renderer/Rendering/Render3D/Renderer3D.h>
 #include <Rynex/Asset/Base/AssetManager.h>
 #include <Rynex/Renderer/PiplineObjects/Piplines/PiplineBase.h>
+#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
 
 #define RY_MULTY_IMAGE_RENDERING 1
 
@@ -121,34 +122,30 @@ namespace Rynex {
 
 	void Renderer::SetRenderPassNameMain(const std::string& name)
 	{
-	    const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
-	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
-	    s_Storage->m_RenderPassCollection.SetName(name);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
+	    scope.SetName(name);
 	}
 
 	void Renderer::SetRenderCameraMain(const glm::mat4& model, const Camera& camera)
 	{
-	    const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
-	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
-
-	    s_Storage->m_RenderPassCollection.SetRenderCamera(model, camera);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
+	    scope.SetRenderCamera(model, camera);
 	}
 
 	void Renderer::SetRenderTargetMain(const Shared<RenderTarget>& target)
 	{
-	    RenderPassCollection& renderPassCollection = s_Storage->m_RenderPassCollection;
-	    const uint32_t index = renderPassCollection.GetIndex();
-	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
-
-	    renderPassCollection.SetRenderTarget(target);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
+	    scope.SetRenderTarget(target);
 	}
 
 	void Renderer::SetViewSizeMain(const glm::ivec4& imgeSize)
 	{
-	    const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
-	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
-
-	    s_Storage->m_RenderPassCollection.SetViewSize(imgeSize);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
+	    scope.SetViewSize(imgeSize);
 	}
 
 	Shared<UniformBuffer> Renderer::GetPackegeCameraUniformMain()
@@ -203,13 +200,15 @@ namespace Rynex {
     PiplineSharedBaseVec& Renderer::GetRenderPiplineMainRef()
     {
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    return s_Storage->m_RenderPassCollection.GetRenderPipline(index);;
+	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
+        return scope.GetRenderPipline();
     }
 
     void Renderer::SetShaderDrawResourceMain(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
     {
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    s_Storage->m_RenderPassCollection.SetShaderDrawResource(index, shaderDrawResourceSpan);
+	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
+	    scope.SetShaderDrawResource(shaderDrawResourceSpan);
     }
 
     Span<const ShaderDrawResource> Renderer::GetShaderDrawResourceMain()
@@ -273,7 +272,8 @@ namespace Rynex {
 	void Renderer::ClearMainPipline()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    s_Storage->m_RenderPassCollection.ClearPipline(index);
+	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
+	    scope.ClearPipline();
 	}
 
 	bool Renderer::IsInsideMainViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix)
