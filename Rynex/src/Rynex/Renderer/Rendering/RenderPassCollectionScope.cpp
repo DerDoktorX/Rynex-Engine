@@ -43,14 +43,12 @@ namespace Rynex {
         const glm::vec4& viewSize = renderTarget->GetRenderViewSize();
         const glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
 
-
         m_RenderPassPtr->m_RenderTarget = renderTarget;
         SetViewSize(viewSizeInt);
     }
 
     void RenderPassCollectionScope::SetViewSize(const glm::ivec4& imageSize)
     {
-
         m_RenderPassPtr->m_ImageSize = imageSize;
         if (nullptr != m_RenderPassPtr->m_RenderTarget)
         {
@@ -63,7 +61,7 @@ namespace Rynex {
     {
         if (nullptr == m_RenderPassPtr->m_ImageSizeUB)
         {
-            InitCameraUniformBuffer();
+            InitImageSizeUniformBuffer();
             return;
         }
         m_RenderPassPtr->m_ImageSizeUB->SetData(&(m_RenderPassPtr->m_ImageSize), sizeof((m_RenderPassPtr->m_ImageSize)));
@@ -74,10 +72,6 @@ namespace Rynex {
         std::vector<ShaderDrawResource>& shaderDrawResourceVec = m_RenderPassPtr->m_ShaderDrawVec;
         shaderDrawResourceVec.insert(shaderDrawResourceVec.end(), shaderDrawResourceSpan.begin(), shaderDrawResourceSpan.end());
     }
-
-
-
-
 
     void RenderPassCollectionScope::ResetPipline()
     {
@@ -95,7 +89,6 @@ namespace Rynex {
         renderTarget->ClearAlphaPiplineList();
         renderTarget->ClearShaderDrawList();
     }
-
 
     void RenderPassCollectionScope::SetCameraData(const glm::mat4& model, const Camera& camera)
     {
