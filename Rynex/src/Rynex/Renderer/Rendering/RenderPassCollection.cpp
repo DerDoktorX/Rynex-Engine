@@ -72,7 +72,6 @@ namespace Rynex {
         Prepare();
         const uint32_t maxCount = 4;
         const uint32_t count = m_RenderPassStorage.GetCurentCount<uint32_t>();
-        RY_CORE_ASSERT(maxCount < count, "outside expect Range");
 
     }
 

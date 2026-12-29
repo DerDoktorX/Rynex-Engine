@@ -18,18 +18,9 @@ namespace Rynex {
 
     void RenderPassCollectionScope::SetRenderCamera(const glm::mat4& model, const Camera& camera)
     {
-        if (nullptr == m_RenderPassPtr->m_ProjectionMatrixUB)
-        {
-            InitCameraUniformBuffer();
-            return;
-        }
-        const CameraPackege& packege = m_RenderPassPtr->m_CameraDataPackege;
-        m_RenderPassPtr->m_ProjectionMatrixUB->SetData(&(packege.m_ProjectionMatrix), sizeof(packege.m_ProjectionMatrix));
-        m_RenderPassPtr->m_ViewMatrixUB->SetData(&(packege.m_ViewMatrix), sizeof(packege.m_ViewMatrix));
-        m_RenderPassPtr->m_ProjectionViewMatrixUB->SetData(&(packege.m_ViewProjectionMatrix), sizeof(packege.m_ViewProjectionMatrix));
-        m_RenderPassPtr->m_PositionUB->SetData(&(packege.m_Position), sizeof(packege.m_Position));
-        m_RenderPassPtr->m_DirectionUB->SetData(&(packege.m_Direction), sizeof(packege.m_Direction));
-        m_RenderPassPtr->m_CameraDataPackBufferUB->SetData(&packege, sizeof(packege));
+        SetCameraData(model, camera);
+        SetCameraUniformBuffer();
+
     }
 
     PiplineSharedBaseVec& RenderPassCollectionScope::GetRenderPipline()
