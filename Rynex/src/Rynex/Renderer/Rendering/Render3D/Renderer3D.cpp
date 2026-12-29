@@ -725,12 +725,12 @@ namespace Rynex {
 		uint32_t count = 0;
 		RY_REMBER_FUNC_CHANGE("Move the folwing logic somewhere, to don't call per entity as per Pipline!");
 		Renderer::ForEchStoredPassedRenderPass(
-			[pipline, &countRef = count](const RenderPass& renderPass)->void
+			[pipline, &countRef = count](const RenderPassCollectionView renderPassCollectionView)->void
 			{
-				if ("Shadow" != renderPass.m_Name)
+				if ("Shadow" != renderPassCollectionView.GetName())
 					return;
 
-				const Shared<RenderTarget>& renderTarget = renderPass.m_RenderTarget;
+				const Shared<RenderTarget>& renderTarget = renderPassCollectionView.GetRenderTarget();
 				if (nullptr == renderTarget)
 					return;
 
@@ -738,25 +738,25 @@ namespace Rynex {
 				if (nullptr == framebuffer)
 					return;
 
-				Shared<Texture> texture = framebuffer->GetDepthTexture();
-				if (nullptr == texture)
+				Shared<Texture> depthTexture = framebuffer->GetDepthTexture();
+				if (nullptr == depthTexture)
 					return;
 
-				const Shared<UniformBuffer>& uniformBuffer = renderPass.m_CameraDataPackBufferUB;
-				if (nullptr == uniformBuffer)
+				const Shared<UniformBuffer>& packegeCameraUniform = renderPassCollectionView.GetPackegeCameraUniform();
+				if (nullptr == packegeCameraUniform)
 					return;
 
-				pipline->SubmitRenderTargetResourceReadImg(texture);
-				pipline->SubmitRenderTargetResourceReadUB(uniformBuffer);
+				pipline->SubmitRenderTargetResourceReadImg(depthTexture);
+				pipline->SubmitRenderTargetResourceReadUB(packegeCameraUniform);
 				countRef++;
 			}
 		);
 		if (0u == count)
 		{
-			Shared<Texture> texture = Texture::White();
-			Shared<UniformBuffer>& uniformBuffer = Renderer::GetPackegeCameraUniformMain();
+			Shared<Texture> textureWhite = Texture::White();
+			Shared<UniformBuffer> uniformBuffer = Renderer::GetPackegeCameraUniformMain();
 
-			pipline->SubmitRenderTargetResourceReadImg(texture);
+			pipline->SubmitRenderTargetResourceReadImg(textureWhite);
 			pipline->SubmitRenderTargetResourceReadUB(uniformBuffer);
 
 		}
@@ -790,7 +790,7 @@ namespace Rynex {
 
 
 
-		PiplineSharedBaseVec& piplineBaseVec = Renderer::GetRenderPiplineMain();
+		PiplineSharedBaseVec& piplineBaseVec = Renderer::GetRenderPiplineMainRef();
 
 
 		uint32_t& piplineIndex = objectRendere.m_PiplineIndex;
@@ -823,7 +823,7 @@ namespace Rynex {
 		RY_CORE_ASSERT(checkResult != 0, "we didnt find a Pipline or/and even a new did not work!");
 
 
-		Shared<UniformBuffer>& camerPackedUB = Renderer::GetPackegeCameraUniformMain();
+		Shared<UniformBuffer> camerPackedUB = Renderer::GetPackegeCameraUniformMain();
 		pipline->SetCameraUniformBuffer(camerPackedUB);
 
 
@@ -833,7 +833,7 @@ namespace Rynex {
 	Shared<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetCurrent(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID, ObjectRenderIndex& objectRenderer)
 	{
 		Shared<PiplineRenderBase> pipline = nullptr;
-		PiplineSharedBaseVec& piplineBaseVec = Renderer::GetRenderPiplineCurrent();
+		PiplineSharedBaseVec& piplineBaseVec = Renderer::GetRenderPiplineCurrentRef();
 
 
 		PiplineResultState result = PiplineResultState::Result_None;
@@ -871,7 +871,7 @@ namespace Rynex {
 		RY_CORE_ASSERT(checkResult != 0, "we dident find a Pipline or/and even a new did not work!");
 
 
-		Shared<UniformBuffer>& cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
+		Shared<UniformBuffer> cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
 		pipline->SetCameraUniformBuffer(cameraPackedUB);
 
 
@@ -881,7 +881,7 @@ namespace Rynex {
 	Shared<PiplineRenderBase> Renderer3D::SubmitMeshObjectToRenderTargetCurrentDirect(const SingleMeshObject& meshObject, const Shared<Shader>& shader, const glm::mat4& model, int entityID)
 	{
 		Shared<PiplineRenderBase> pipline = nullptr;
-		Shared<RenderTarget>& target = Renderer::GetRenderTargetCurrent();
+		Shared<RenderTarget> target = Renderer::GetRenderTargetCurrent();
 		PiplineSharedBaseVec& piplineBaseVec = s_Storage3D->m_InstencPiplineBaseVec;
 
 		PiplineResultState result = PiplineResultState::Result_None;
@@ -900,7 +900,7 @@ namespace Rynex {
 		}
 
 		RY_CORE_ASSERT(checkResult != 0, "we didn't find a Pipline or/and even a new did not work!");
-		Shared<UniformBuffer>& cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
+		Shared<UniformBuffer> cameraPackedUB = Renderer::GetPackegeCameraUniformCurrent();
 		pipline->SetCameraUniformBuffer(cameraPackedUB);
 
 

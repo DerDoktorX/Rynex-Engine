@@ -65,10 +65,11 @@ namespace Rynex {
 
         bool IsEmpty() const;
 
-        inline RenderPassCollectionView& operator=(const RenderPassCollectionView& right);
+        RenderPassCollectionView& operator=(const RenderPassCollectionView& right);
     private:
 
         explicit RenderPassCollectionView(RenderPass const* renderPass);
+
 
     // private member variable -----------------------------------------------------------------------------------------------
         RenderPass const* m_RenderPassPtr;

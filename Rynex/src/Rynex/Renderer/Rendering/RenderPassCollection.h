@@ -18,20 +18,32 @@ namespace Rynex {
         RenderPassCollection();
         ~RenderPassCollection();
 
+        // The view points into the own storage, a copy would point into the wrong object.
+        RenderPassCollection(const RenderPassCollection&) = delete;
+        RenderPassCollection& operator=(const RenderPassCollection&) = delete;
+
         void SetName(const std::string& name);
         void SetRenderCamera(const glm::mat4& model, const Camera& camera);
+
+
         void SetRenderTarget(const Shared<RenderTarget>& renderTarget);
+        // imageSize [ Size(x,y) / Offset(z,w) ]
         void SetViewSize(const glm::ivec4& imageSize);
+        void SetViewSizeUniform();
+        void SetShaderDrawResource(Span<const ShaderDrawResource> shaderDrawResourceSpan);
+        void SetShaderDrawResource(uint32_t index, Span<const ShaderDrawResource> shaderDrawResourceSpan);
+
+
+        // Commits the current slot and prepares the following one.
         void Next();
 
         void ResetPipline();
         void ClearPipline();
+        void ClearPipline(uint32_t index);
         void ResetFrame();
 
-
-        void RenderingPass(StatusRenderPasses& statePass, int mode);
-
-        RenderPassCollectionView GetRenderPassScope(uint32_t scopeIndex);
+        // Only committed passes [0, GetCount()).
+        RenderPassCollectionView GetRenderPassView(uint32_t viewIndex) const;
 
         Shared<UniformBuffer> GetPackegeCameraUniform() const;
         Shared<UniformBuffer> GetProjectionUniform() const;
@@ -39,6 +51,8 @@ namespace Rynex {
         Shared<UniformBuffer> GetPositionUniform() const;
         Shared<UniformBuffer> GetImageSizeUniform() const;
         Shared<UniformBuffer> GetViewUniform() const;
+        PiplineSharedBaseVec& GetRenderPipline();
+        PiplineSharedBaseVec& GetRenderPipline(uint32_t index);
         const PiplineSharedBaseVec& GetRenderPipline() const;
 
         const CameraPackege& GetCameraPackege() const;
@@ -52,16 +66,22 @@ namespace Rynex {
         uint32_t GetIndex() const;
         uint32_t GetCount() const;
 
-    // public member variable -------------------------------------------------------------------------------------------------
+
     private:
         static void SetCameraData(RenderPass* renderPassPtr, const glm::mat4& model, const Camera& camera);
         static void SetCameraUniformBuffer(RenderPass* renderPassPtr);
         static void InitCameraUniformBuffer(RenderPass* renderPassPtr);
-    // private static methode -------------------------------------------------------------------------------------------------
-    // private member methode -------------------------------------------------------------------------------------------------
+        static void InitImageSizeUniformBuffer(RenderPass* renderPassPtr);
+        static void ResetPipline(RenderPass* renderPassPtr);
+        static void ClearPipline(RenderPass* renderPassPtr);
+        static void SetShaderDrawResource(RenderPass* renderPassPtr, Span<const ShaderDrawResource> shaderDrawResourceSpan);
+
+        // Makes sure the current slot exists. Can reallocate, old RenderPass references get invalid.
+        void Prepare();
+
     // private member variable ------------------------------------------------------------------------------------------------
         Memory::StoreSubmite<RenderPass> m_RenderPassStorage;
-        // Read current RenderPass, no double implementation problem with getters methodes.
+        // Read current RenderPass, no double implementation problem with getters methods.
         RenderPassCollectionView m_RenderPassCollectionView;
     };
 

@@ -421,10 +421,10 @@ namespace Rynex {
 
 
 #else
-		Shared<RenderTarget>& target = Renderer::GetRenderTargetMain();
-		RenderTarget& targetMain = *target;
-		Shared<UniformBuffer>& camerPackedUB = Renderer::GetPackegeCameraUniformMain();
-		Shared<UniformBuffer>& displayUB = Renderer::GetPackegeCameraUniformMain();
+		Shared<RenderTarget> target = Renderer::GetRenderTargetMain();
+		RenderTarget& targetMain = *(target.get());
+		Shared<UniformBuffer> camerPackedUB = Renderer::GetPackegeCameraUniformMain();
+		Shared<UniformBuffer> displayUB = Renderer::GetPackegeCameraUniformMain();
 
 #endif		
 		
@@ -565,9 +565,13 @@ namespace Rynex {
 
 		if(s_Storarage2D->QuadesT.GenartateShaderDrawList(cameraBuffer, displayBuffer))
 		{
-			std::vector<ShaderDrawResource>& shaderDrawResourceVec = Renderer::GetShaderDrawResourceMain();
-			const ShaderDrawResource& shaderDrawResource = s_Storarage2D->QuadesT.GetShaderDrawList();
-			shaderDrawResourceVec.emplace_back(shaderDrawResource);
+
+			ShaderDrawResource shaderDrawResourceCopy = ShaderDrawResource(
+			    s_Storarage2D->QuadesT.GetShaderDrawList()
+			);
+		    Span<const ShaderDrawResource> shaderDrawResourcesSpan(&shaderDrawResourceCopy, 1);
+		    Renderer::SetShaderDrawResourceMain(shaderDrawResourcesSpan);
+
 		}
 
 		s_Storarage2D->QuadesT.Clear();
@@ -826,10 +830,10 @@ namespace Rynex {
 
 
 
-		const Shared<UniformBuffer>& camerB = Renderer::GetPackegeCameraUniformMain();
-		Shared<UniformBuffer>& displayB = Renderer::GetViewUniformMain();
+		const Shared<UniformBuffer> cameraB = Renderer::GetPackegeCameraUniformMain();
+		Shared<UniformBuffer> displayB = Renderer::GetViewUniformMain();
 
-		camerB->Bind(0);
+		cameraB->Bind(0);
 		displayB->Bind(1);
 
 		uint32_t count = s_Storarage2D->Icon.Bind("u_Textures");

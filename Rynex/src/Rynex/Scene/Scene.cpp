@@ -956,7 +956,6 @@ namespace Rynex {
 
 		Renderer::SetRenderCameraCurrent(model, camera);
 
-		Renderer::SetRenderCameraCurrentUB();
 		Renderer::SetRenderTargetCurrent(targetC.m_Target);
 		const glm::ivec4 viewSize = targetC.m_Target->GetRenderViewSize();
 

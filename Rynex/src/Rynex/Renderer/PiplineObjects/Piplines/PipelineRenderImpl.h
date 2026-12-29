@@ -222,8 +222,8 @@ namespace Rynex {
             BindResources(drawList);      // base binds shader+camera, then m_Resources.Bind()
 
 
-            std::vector<ShaderDrawResource>& shaderDrawResourceVec = Renderer::GetShaderDrawResourceMain();
-            shaderDrawResourceVec.emplace_back(drawList);
+            Span<const ShaderDrawResource> shaderDrawResourcesSpan(&drawList, 1);
+            Renderer::SetShaderDrawResourceMain(shaderDrawResourcesSpan);
         }
 
         virtual Shared<PiplineRenderBase> Copy() const override

@@ -21,14 +21,8 @@ namespace Rynex {
 
 	struct Storage
 	{
-#ifdef RY_RENDERPASS_DATA_ELEMENT_ARRAY
-		RenderPassVec AllRenderPassStorage;
-		RenderPass MainRenderPassStorage;
-#else
-		RenderPass m_MainRenderPassStorage;
-		Memory::StoreSubmite<RenderPass> m_RenderPassStorage;
-#endif
 
+		RenderPassCollection m_RenderPassCollection;
 	};
 
 
@@ -57,18 +51,10 @@ namespace Rynex {
 	{
 	    s_Init = true;
 	    RenderCommand::Create();
-#ifdef RY_RENDERPASS_DATA_ELEMENT_ARRAY
-		RenderPassVec allRenderPassStorage;
-		allRenderPassStorage.Check();
-#else
 
 	    s_Storage = CreateScope<Storage>();
 	    s_Settings = CreateScope<RenderSettings>();
 	    s_State = CreateScope<StatusRender>();
-
-		RenderPass& mainViewPass = s_Storage->m_MainRenderPassStorage;
-		s_Storage->m_RenderPassStorage.Check();
-#endif
 
 		Renderer2D::Init();
 		Renderer3D::Init();
@@ -93,26 +79,7 @@ namespace Rynex {
 		Shader::Shutdown();
 		Font::ResetDefault();
 
-
-#ifndef RY_RENDERPASS_DATA_ELEMENT_ARRAY
-
-		Renderer::ShutdownRenderPass(s_Storage->m_MainRenderPassStorage);
-		for (RenderPass& renderPass : s_Storage->m_RenderPassStorage)
-		{
-			Renderer::ShutdownRenderPass(renderPass);
-		}
-		s_Storage->m_RenderPassStorage.Destroy();
-
-
-
-#else
-		for (RenderPass& renderPassPtr : s_Storage->AllRenderPassStorage)
-		{
-			Renderer::ShutdownRenderPass(renderPassPtr);
-		}
-		s_Storage->m_RenderPassStorage.Destroy();
-		s_State->m_SecondaryPasses.clear();
-#endif
+		// The secondary passes are released by the destructor of the RenderPassCollection.
 
 
 	    RY_DESTROY_SCOPE(s_Storage);
@@ -151,164 +118,170 @@ namespace Rynex {
 
 #pragma region Main
 
-	void Renderer::SetOnMainCameraCurrentCamera()
-	{
-
-		RenderPass& passMain = s_Storage->m_MainRenderPassStorage;
-		RenderPass& passCurrent = s_Storage->m_RenderPassStorage.GetDataRef();
-		passCurrent.m_BoundingArray = passMain.m_BoundingArray;
-		passCurrent.m_CameraDataPackBufferUB = passMain.m_CameraDataPackBufferUB;
-		passCurrent.m_DirectionUB = passMain.m_DirectionUB;
-		passCurrent.m_ModelMatrix = passMain.m_ModelMatrix;
-		passCurrent.m_CameraDataPackege = passMain.m_CameraDataPackege;
-		passCurrent.m_ProjectionViewMatrixUB = passMain.m_ProjectionViewMatrixUB;
-	}
-
-	void Renderer::SetOnCurrentPassMainPass()
-	{
-		RenderPass& passMain = s_Storage->m_MainRenderPassStorage;
-		RenderPass* passCurrentPtr = s_Storage->m_RenderPassStorage.GetDataEndPtr();
-		*passCurrentPtr = passMain;
-	}
 
 	void Renderer::SetRenderPassNameMain(const std::string& name)
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		SetRenderPassNameFromRenderPass(pass, name);
+	    const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
+	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
+	    s_Storage->m_RenderPassCollection.SetName(name);
 	}
 
 	void Renderer::SetRenderCameraMain(const glm::mat4& model, const Camera& camera)
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		SetFromRenderPassCameraData(pass, camera, model);
-		SetFromRenderPassCameraUB(pass);
+	    const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
+	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
+
+	    s_Storage->m_RenderPassCollection.SetRenderCamera(model, camera);
 	}
 
 	void Renderer::SetRenderTargetMain(const Shared<RenderTarget>& target)
 	{
-		const glm::vec4& viewSize = target->GetRenderViewSize();
-		glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
+	    RenderPassCollection& renderPassCollection = s_Storage->m_RenderPassCollection;
+	    const uint32_t index = renderPassCollection.GetIndex();
+	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
 
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		SetRenderTargetFromRenderPass(pass, target);
-		SetViewSizeMain(viewSizeInt);
+	    renderPassCollection.SetRenderTarget(target);
 	}
 
 	void Renderer::SetViewSizeMain(const glm::ivec4& imgeSize)
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
+	    const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
+	    RY_CORE_ASSERT(Renderer::PassIndex::Main == index, "Index is not main!");
 
-		SetFromRenderPassDisplayData(pass, imgeSize);
-		SetFromRenderPassDisplayUB(pass);
+	    s_Storage->m_RenderPassCollection.SetViewSize(imgeSize);
 	}
 
-	Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformMain()
+	Shared<UniformBuffer> Renderer::GetPackegeCameraUniformMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetPackegeCameraUniformFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+        const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetPackegeCameraUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetProjectionUniformMain()
+	Shared<UniformBuffer> Renderer::GetProjectionUniformMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetProjectionUniformFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetProjectionUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetProjectionViewUniformMain()
+	Shared<UniformBuffer> Renderer::GetProjectionViewUniformMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetProjectionViewUniformFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetProjectionViewUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetPositionUniformMain()
+	Shared<UniformBuffer> Renderer::GetPositionUniformMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetPositionUniformFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetPositionUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetImageSizeUniformMain()
+	Shared<UniformBuffer> Renderer::GetImageSizeUniformMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetImageSizeUniformFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetImageSizeUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetViewUniformMain()
+	Shared<UniformBuffer> Renderer::GetViewUniformMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetViewUniformFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetViewUniform();
 	}
 
-	PiplineSharedBaseVec& Renderer::GetRenderPiplineMain()
+	const PiplineSharedBaseVec& Renderer::GetRenderPiplineMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetRenderPiplineFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetRenderPipline();
 	}
 
-	std::vector<ShaderDrawResource>& Renderer::GetShaderDrawResourceMain()
+    PiplineSharedBaseVec& Renderer::GetRenderPiplineMainRef()
+    {
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    return s_Storage->m_RenderPassCollection.GetRenderPipline(index);;
+    }
+
+    void Renderer::SetShaderDrawResourceMain(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    {
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    s_Storage->m_RenderPassCollection.SetShaderDrawResource(index, shaderDrawResourceSpan);
+    }
+
+    Span<const ShaderDrawResource> Renderer::GetShaderDrawResourceMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetShaderDrawResourceFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetShaderDrawResource();
 	}
 
-	std::array<Plane, 6>& Renderer::GetCameraFrustumMain()
+	const std::array<Plane, 6>& Renderer::GetCameraFrustumMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetCameraFrustumFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetCameraFrustum();
 	}
 
-	Shared<RenderTarget>& Renderer::GetRenderTargetMain()
+	Shared<RenderTarget> Renderer::GetRenderTargetMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetRenderTargetFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetRenderTarget();
 	}
 
 	Shared<Framebuffer> Renderer::GetFramebufferMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetFramebufferFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetFramebuffer();
 	}
 
 	const CameraPackege& Renderer::GetCameraPackegeMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return GetCameraPackegeFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    return renderPassCollectionView.GetCameraPackege();
 	}
 
 	void Renderer::RenderingPassMain()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+
 		StatusRenderPasses& status = s_State->m_MainPass;
-		int mode = s_Settings->m_SceneRenderMode;
+		const int mode = s_Settings->m_SceneRenderMode;
 		if (s_Settings->m_DrawRenderProxy)
 		{
 			Renderer3D::RenderProxysMain();
 		}
 		if(s_Settings->useSceneRenderModeInMainPass)
 		{
-			RenderingPassFromRenderPass(pass, status, mode);
+			RenderingPassFromRenderPass(renderPassCollectionView, status, mode);
 		}
 		else
 		{
-			RenderingPassFromRenderPass(pass, status);
+			RenderingPassFromRenderPass(renderPassCollectionView, status);
 		}
 	}
 
-	void Renderer::ResetMainRenderPassPipline()
-	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		ResetFromRenderPassRenderPassPipline(pass);
-	}
+
 
 	void Renderer::ClearMainPipline()
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		ClearPiplineFromRenderPass(pass);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    s_Storage->m_RenderPassCollection.ClearPipline(index);
 	}
 
 	bool Renderer::IsInsideMainViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix)
 	{
-		RenderPass& pass = s_Storage->m_MainRenderPassStorage;
-		return IsInsideFromRenderPassViewFrustum(pass, aabb, modelMatrix);
+	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+        const std::array<Plane, 6>& cameraFrustum = renderPassCollectionView.GetCameraFrustum();
+		return Math::IsInsideViewFrustum(cameraFrustum, aabb, modelMatrix);
 	}
 
 
@@ -319,14 +292,13 @@ namespace Rynex {
 
 	uint32_t Renderer::GetCurrentIndex()
 	{
-		Memory::StoreSubmite<RenderPass>& renderPass = s_Storage->m_RenderPassStorage;
-		uint32_t index = renderPass.GetCurentCount();
+		const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
 		return index;
 	}
 
 	bool Renderer::IsCurrentEmpty()
 	{
-		return s_Storage->m_RenderPassStorage.IsEmpty();
+		return s_Storage->m_RenderPassCollection.IsEmpty();
 	}
 
 	bool Renderer::SetCurrentPassOnOldIndex(uint32_t index)
@@ -335,222 +307,158 @@ namespace Rynex {
 		return false;
 	}
 
-	void Renderer::SetCurrentPassOnEnd()
-	{
-		RenderPass* ptr = s_Storage->m_RenderPassStorage.GetDataEndPtr();
-	}
-
-
 
 	void Renderer::SetRenderPassNameCurrent(const std::string& name)
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		uint32_t index = s_Storage->m_RenderPassStorage.GetCurentCount<uint32_t>();
-		SetRenderPassNameFromRenderPass(pass, name);
+		s_Storage->m_RenderPassCollection.SetName(name);
 	}
 
 	void Renderer::SetNextCurrentRenderPass(uint32_t& index)
 	{
-		CheckCurrentRenderPass();
-		RenderPass* ptr = s_Storage->m_RenderPassStorage.GetDataEndPtr(index);
+	    s_Storage->m_RenderPassCollection.Next();
+		index = s_Storage->m_RenderPassCollection.GetIndex();
 	}
 
 	void Renderer::ResetCurrentRenderPassFrame()
 	{
-		s_Storage->m_RenderPassStorage.Reset();
-	}
-
-	void Renderer::CheckCurrentRenderPass()
-	{
-		s_Storage->m_RenderPassStorage.Check();
+		s_Storage->m_RenderPassCollection.ResetFrame();
 	}
 
 	void Renderer::IncrementCurrentRenderPass()
 	{
-		s_Storage->m_RenderPassStorage.Incroment();
+		s_Storage->m_RenderPassCollection.Next();
 	}
 
 	void Renderer::SetRenderCameraCurrent(const glm::mat4& model, const Camera& camera)
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		SetFromRenderPassCameraData(pass, camera, model);
-	}
-
-	void Renderer::SetRenderCameraCurrentUB()
-	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		Renderer::SetFromRenderPassCameraUB(pass);
+		s_Storage->m_RenderPassCollection.SetRenderCamera(model, camera);
 	}
 
 	void Renderer::SetRenderTargetCurrent(const Shared<RenderTarget>& target)
 	{
-		const glm::vec4& viewSize = target->GetRenderViewSize();
-		glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
-
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		SetRenderTargetFromRenderPass(pass, target);
-		SetViewSizeCurrent(viewSizeInt);
+		s_Storage->m_RenderPassCollection.SetRenderTarget(target);
 	}
 
 	void Renderer::SetViewSizeCurrent(const glm::ivec4& imageSize)
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-
-		SetFromRenderPassDisplayData(pass, imageSize);
-		SetFromRenderPassDisplayUB(pass);
+		s_Storage->m_RenderPassCollection.SetViewSize(imageSize);
 	}
 
 	void Renderer::SetViewSizeCurrentUB()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-
-		SetFromRenderPassDisplayUB(pass);
+		s_Storage->m_RenderPassCollection.SetViewSizeUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetPackegeCameraUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetPackegeCameraUniformFromRenderPass(pass);
+	    return s_Storage->m_RenderPassCollection.GetPackegeCameraUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetViewUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetViewUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetViewUniformFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetViewUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetProjectionUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetProjectionUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetProjectionUniformFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetProjectionUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetProjectionViewUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetProjectionViewUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetProjectionViewUniformFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetProjectionViewUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetPositionUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetPositionUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetPositionUniformFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetPositionUniform();
 	}
 
-	Shared<UniformBuffer>& Renderer::GetImageSizeUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetImageSizeUniformCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetImageSizeUniformFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetImageSizeUniform();
 	}
 
-	Shared<RenderTarget>& Renderer::GetRenderTargetCurrent()
+	Shared<RenderTarget> Renderer::GetRenderTargetCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetRenderTargetFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetRenderTarget();
 	}
 
 	Shared<Framebuffer> Renderer::GetFramebufferCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetFramebufferFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetFramebuffer();
 	}
 
-	PiplineSharedBaseVec& Renderer::GetRenderPiplineCurrent()
+	const PiplineSharedBaseVec& Renderer::GetRenderPiplineCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetRenderPiplineFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetRenderPipline();
 	}
 
-	std::vector<ShaderDrawResource>& Renderer::GetShaderDrawResourceCurrent()
+    PiplineSharedBaseVec& Renderer::GetRenderPiplineCurrentRef()
+    {
+	    return s_Storage->m_RenderPassCollection.GetRenderPipline();
+    }
+
+    void Renderer::SetShaderDrawResourceCurrent(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    {
+	    s_Storage->m_RenderPassCollection.SetShaderDrawResource(shaderDrawResourceSpan);
+    }
+
+    Span<const ShaderDrawResource> Renderer::GetShaderDrawResourceCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetShaderDrawResourceFromRenderPass(pass);
+	    return s_Storage->m_RenderPassCollection.GetShaderDrawResource();
 	}
 
-	std::array<Plane, 6>& Renderer::GetCameraFrustumCurrent()
+	const std::array<Plane, 6>& Renderer::GetCameraFrustumCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetCameraFrustumFromRenderPass(pass);
+	    return s_Storage->m_RenderPassCollection.GetCameraFrustum();
 	}
 
 	const CameraPackege& Renderer::GetCameraPackegeCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return GetCameraPackegeFromRenderPass(pass);
+		return s_Storage->m_RenderPassCollection.GetCameraPackege();
 	}
 
 	void Renderer::ResetCurrentRenderPassPipline()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		ResetFromRenderPassRenderPassPipline(pass);
+		s_Storage->m_RenderPassCollection.ResetPipline();
 	}
 
-	bool Renderer::IsInsideCurrentViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix)
-	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		return IsInsideFromRenderPassViewFrustum(pass, aabb, modelMatrix);
-	}
 
-	void Renderer::ForEchStoredPassedRenderPass(const std::function<void(const RenderPass& pass)>& forEchElementFunc)
+	void Renderer::ForEchStoredPassedRenderPass(const std::function<void(RenderPassCollectionView passView)>& forEchElementFunc)
 	{
-	    const Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
-	    const uint32_t count = renderPassStorage.GetCurentCount();
-	    for (uint32_t i = 0u; i < count; i++)
+	    const RenderPassCollection& collection = s_Storage->m_RenderPassCollection;
+	    const uint32_t count = collection.GetIndex() + 1u;
+	    for (uint32_t i = 1u; i < count; i++)
 	    {
-	        const RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
-	        const RenderPass& passData = *passDataPtr;
-	        forEchElementFunc(passData);
+	        RenderPassCollectionView renderPassCollectionView = collection.GetRenderPassView(i);
+	        forEchElementFunc(renderPassCollectionView);
 	    }
 	}
 
-	void Renderer::ForEchStoredPassedRenderPassRef(const std::function<void(RenderPass& pass)>& forEchElementFunc)
+	void Renderer::ForEchStoredPassedRenderPassIndex(const std::function<void(RenderPassCollectionView passView, uint32_t index)>& forEchElementFunc)
 	{
-	    Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
-	    const uint32_t count = renderPassStorage.GetCurentCount();
-	    for (uint32_t i = 0u; i < count; i++)
-	    {
-	        RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
-	        RenderPass& passData = *passDataPtr;
-			forEchElementFunc(passData);
-		}
-
-	}
-
-	void Renderer::ForEchStoredPassedRenderPassIndex(const std::function<void(const RenderPass& pass, uint32_t index)>& forEchElementFunc)
-	{
-	    const Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
-	    const uint32_t count = renderPassStorage.GetCurentCount();
-		for (uint32_t i = 0u; i < count; i++)
+	    const RenderPassCollection& collection = s_Storage->m_RenderPassCollection;
+	    const uint32_t count = collection.GetIndex() + 1u;
+		for (uint32_t i = 1u; i < count; i++)
 		{
-		    const RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
-		    const RenderPass& passData = *passDataPtr;
-			forEchElementFunc(passData, i);
+		    const RenderPassCollectionView renderPassCollectionView = collection.GetRenderPassView(i);
+		    forEchElementFunc(renderPassCollectionView, i);
 
-		}
-	}
-
-	void Renderer::ForEchStoredPassedRenderPassIndexRef(const std::function<void(RenderPass& pass, uint32_t index)>& forEchElementFunc)
-	{
-	    Memory::StoreSubmite<RenderPass>& renderPassStorage = s_Storage->m_RenderPassStorage;
-		const uint32_t count = renderPassStorage.GetCurentCount();
-		for (uint32_t i = 0u; i < count; i++)
-		{
-		    RenderPass* passDataPtr = renderPassStorage.GetPtr(i);
-		    RenderPass& passData = *passDataPtr;
-			forEchElementFunc(passData, i);
 		}
 	}
 
 	void Renderer::PassedRenderPassToStart()
 	{
-		s_Storage->m_RenderPassStorage.Reset();
+		s_Storage->m_RenderPassCollection.ResetFrame();
 	}
 
 
 	void Renderer::RenderingPassCurrent()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		uint32_t index = s_Storage->m_RenderPassStorage.GetCurentCount();
+	    const uint32_t currentIndex = s_Storage->m_RenderPassCollection.GetIndex();
+		const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(currentIndex);
+	    uint32_t index = currentIndex + 1;
 		if (s_State->m_SecondaryPasses.size() <= index)
 		{
 			index = s_State->m_SecondaryPasses.size();
@@ -561,13 +469,12 @@ namespace Rynex {
 		{
 			Renderer3D::RenderProxysCurrent();
 		}
-		RenderingPassFromRenderPass(pass, status);
+		RenderingPassFromRenderPass(renderPassCollectionView, status);
 	}
 
 	void Renderer::ClearCurrentPipline()
 	{
-		RenderPass& pass = s_Storage->m_RenderPassStorage.GetDataRef();
-		ClearPiplineFromRenderPass(pass);
+		s_Storage->m_RenderPassCollection.ClearPipline();
 	}
 
 #pragma endregion
@@ -644,20 +551,6 @@ namespace Rynex {
 #pragma region RenderPassFunc
 
 
-	inline void Renderer::SetRenderPassNameFromRenderPass(RenderPass& renderPass, const std::string& name)
-	{
-#ifdef RY_RENDERPASS_DATA_ELEMENT_ARRAY
-		renderPass.
-#else
-		renderPass.m_Name = name;
-#endif
-	}
-
-	inline void Renderer::SetRenderTargetFromRenderPass(RenderPass& renderPass, const Shared<RenderTarget>& target)
-	{
-		RY_DESTROY_REF(renderPass.m_RenderTarget);
-		renderPass.m_RenderTarget = target;
-	}
 
 
 	inline void Renderer::RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass)
@@ -730,304 +623,11 @@ namespace Rynex {
 		target->ClearAlphaPiplineList();
 	}
 
-	inline void Renderer::InitFromRenderPassDisplayUB(RenderPass& renderPass)
-	{
-#ifdef RY_OPENGL_OLD_UNIFORM
-		renderPass.m_ImageSizeUB = UniformBuffer::Create(
-			&renderPass.m_ImageSize, sizeof(renderPass.m_ImageSize)
-			, { {SDT::Int4, "ImageSize"} }, BufferDataUsage::DynamicDraw
-		);
-#else
-		renderPass.m_ImageSizeUB = UniformBuffer::Create(
-			&renderPass.m_ImageSize, sizeof(renderPass.m_ImageSize)
-			, { {SDT::Int4, "ImageSize"} }, BufferFlag::Dynamic
-		);
-#endif
-	}
-
-	inline void Renderer::InitFromRenderPassCameraUB(RenderPass& renderPass)
-	{
-		CameraPackege* packeg = &renderPass.m_CameraDataPackege;
-#ifdef RY_OPENGL_OLD_UNIFORM
-
-		renderPass.m_ProjectionMatrixUB = UniformBuffer::Create(
-			&packeg->m_ProjectionMatrix, sizeof(packeg->m_ProjectionMatrix)
-			, { {SDT::Float4x4, "ProjetionMatrix"} }
-			, BufferDataUsage::DynamicDraw
-		);
-		renderPass.m_ViewMatrixUB = UniformBuffer::Create(
-			&packeg->m_ViewMatrix, sizeof(packeg->m_ViewMatrix)
-			, { {SDT::Float4x4, "ViewMatrix"} }
-			, BufferDataUsage::DynamicDraw
-		);
-		renderPass.m_ProjectionViewMatrixUB = UniformBuffer::Create(
-			&packeg->m_ViewProjectionMatrix, sizeof(packeg->m_ViewProjectionMatrix)
-			, { {SDT::Float4x4, "ViewProjectionMatrix"} }
-			, BufferDataUsage::DynamicDraw
-		);
-		renderPass.m_PositionUB = UniformBuffer::Create(
-			&packeg->m_Position, sizeof(packeg->m_Position)
-			, { {SDT::Float4, "Postion"} }
-			, BufferDataUsage::DynamicDraw
-		);
-		renderPass.m_DirectionUB = UniformBuffer::Create(
-			&packeg->m_Direction, sizeof(packeg->m_Direction)
-			, { {SDT::Float4, "Direction"} }
-			, BufferDataUsage::DynamicDraw
-		);
-
-		renderPass.m_CameraDataPackBufferUB = UniformBuffer::Create(
-			packeg, sizeof(CameraPackege)
-			, {
-				{ SDT::Float4x4,	"ViewMatrix" },
-				{ SDT::Float4x4,	"ProjetionMatrix" },
-				{ SDT::Float4x4,	"ViewProjectionMatrix" },
-				{ SDT::Float4,		"Postion" },
-				{ SDT::Float4,		"Direction" }
-			}, BufferDataUsage::DynamicDraw
-		);
-#else
-		renderPass.m_ProjectionMatrixUB = UniformBuffer::Create(
-			&packeg->m_ProjectionMatrix, sizeof(packeg->m_ProjectionMatrix)
-			, { {SDT::Float4x4, "ProjectionMatrix"} }
-			, BufferFlag::Dynamic
-		);
-		renderPass.m_ViewMatrixUB = UniformBuffer::Create(
-			&packeg->m_ViewMatrix, sizeof(packeg->m_ViewMatrix)
-			, { {SDT::Float4x4, "ViewMatrix"} }
-			, BufferFlag::Dynamic
-		);
-		renderPass.m_ProjectionViewMatrixUB = UniformBuffer::Create(
-			&packeg->m_ViewProjectionMatrix, sizeof(packeg->m_ViewProjectionMatrix)
-			, { {SDT::Float4x4, "ViewProjectionMatrix"} }
-			, BufferFlag::Dynamic
-		);
-		renderPass.m_PositionUB = UniformBuffer::Create(
-			&packeg->m_Position, sizeof(packeg->m_Position)
-			, { {SDT::Float4, "Position"} }
-			, BufferFlag::Dynamic
-		);
-		renderPass.m_DirectionUB = UniformBuffer::Create(
-			&packeg->m_Direction, sizeof(packeg->m_Direction)
-			, { {SDT::Float4, "Direction"} }
-			, BufferFlag::Dynamic
-		);
-
-		renderPass.m_CameraDataPackBufferUB = UniformBuffer::Create(
-			packeg, sizeof(CameraPackege)
-			, {
-				{ SDT::Float4x4,	"ViewMatrix" },
-				{ SDT::Float4x4,	"ProjectionMatrix" },
-				{ SDT::Float4x4,	"ViewProjectionMatrix" },
-				{ SDT::Float4,		"Position" },
-				{ SDT::Float4,		"Direction" }
-			}, BufferFlag::Dynamic
-		);
-#endif
-
-	}
-
-	inline void Renderer::ShutdownRenderPass(RenderPass& renderPass)
-	{
-		ShutdownFromRenderPassDisplayUB(renderPass);
-		ShutdownFromRenderPassCameraUB(renderPass);
-		RY_DESTROY_REF(renderPass.m_RenderTarget);
-		PiplineSharedBaseVec& vec = renderPass.m_PiplineRefBaseVec;
-		vec.Destroy();
-		renderPass.m_Name.clear();
-	}
-
-	inline void Renderer::ShutdownFromRenderPassDisplayUB(RenderPass& renderPass)
-	{
-		RY_DESTROY_REF(renderPass.m_ImageSizeUB);
-	}
-
-	inline void Renderer::ShutdownFromRenderPassCameraUB(RenderPass& renderPass)
-	{
-		RY_DESTROY_REF(renderPass.m_ProjectionMatrixUB);
-		RY_DESTROY_REF(renderPass.m_ProjectionViewMatrixUB);
-		RY_DESTROY_REF(renderPass.m_ViewMatrixUB);
-		RY_DESTROY_REF(renderPass.m_PositionUB);
-		RY_DESTROY_REF(renderPass.m_DirectionUB);
-		RY_DESTROY_REF(renderPass.m_CameraDataPackBufferUB);
-
-	}
-
-	inline void Renderer::SetFromRenderPassCameraData(RenderPass& renderPass, const Camera& camera, const glm::mat4& matrix)
-	{
-		renderPass.m_ModelMatrix = matrix;
-		CameraPackege& packeg = renderPass.m_CameraDataPackege;
-		packeg.m_ViewMatrix = glm::inverse(renderPass.m_ModelMatrix);
-		packeg.m_Position = glm::vec4(renderPass.m_ModelMatrix[3]);
-		packeg.m_Direction = glm::vec4(
-			packeg.m_ViewMatrix[0].z,
-			packeg.m_ViewMatrix[1].z,
-			packeg.m_ViewMatrix[2].z,
-			0.0f
-		); // NOT FORWARD DIRECTION
-		packeg.m_ProjectionMatrix = camera.GetProjection();
-		packeg.m_ViewProjectionMatrix = packeg.m_ProjectionMatrix * packeg.m_ViewMatrix;
-
-		renderPass.m_BoundingArray = Math::CreateFrustum(packeg.m_ViewProjectionMatrix);
-	}
-
-	inline void Renderer::SetFromRenderPassCameraUB(RenderPass& renderPass)
-	{
-		CameraPackege* packege = &renderPass.m_CameraDataPackege;
-		if (nullptr == renderPass.m_ProjectionMatrixUB)
-		{
-			InitFromRenderPassCameraUB(renderPass);
-		}
-		else
-		{
-			renderPass.m_ProjectionMatrixUB->SetData(&packege->m_ProjectionMatrix, sizeof(packege->m_ProjectionMatrix));
-			renderPass.m_ViewMatrixUB->SetData(&packege->m_ViewMatrix, sizeof(packege->m_ViewMatrix));
-			renderPass.m_ProjectionViewMatrixUB->SetData(&packege->m_ViewProjectionMatrix, sizeof(packege->m_ViewProjectionMatrix));
-			renderPass.m_PositionUB->SetData(&packege->m_Position, sizeof(packege->m_Position));
-			renderPass.m_DirectionUB->SetData(&packege->m_Direction, sizeof(packege->m_Direction));
-			renderPass.m_CameraDataPackBufferUB->SetData(packege, sizeof(*packege));
-		}
-	}
-
-	inline void Renderer::SetFromRenderPassDisplayData(RenderPass& renderPass, const glm::ivec4& imgeSize)
-	{
-		renderPass.m_ImageSize = imgeSize;
-		if (nullptr != renderPass.m_RenderTarget)
-		{
-			renderPass.m_RenderTarget->ResizeView(imgeSize);
-		}
-	}
-
-	inline void Renderer::SetFromRenderPassDisplayUB(RenderPass& renderPass)
-	{
-		if (nullptr == renderPass.m_ImageSizeUB)
-		{
-			InitFromRenderPassDisplayUB(renderPass);
-		}
-		else
-		{
-			renderPass.m_ImageSizeUB->SetData(&renderPass.m_ImageSize, sizeof(renderPass.m_ImageSize));
-		}
-	}
-
-	inline Shared<UniformBuffer>& Renderer::GetPackegeCameraUniformFromRenderPass(RenderPass& renderPass)
-	{
-		if (nullptr == renderPass.m_CameraDataPackBufferUB)
-			InitFromRenderPassCameraUB(renderPass);
-		return renderPass.m_CameraDataPackBufferUB;
-	}
-
-	inline Shared<UniformBuffer>& Renderer::GetViewUniformFromRenderPass(RenderPass& renderPass)
-	{
-		if (nullptr == renderPass.m_ViewMatrixUB)
-			InitFromRenderPassCameraUB(renderPass);
-		return renderPass.m_ViewMatrixUB;
-	}
-
-	inline Shared<UniformBuffer>& Renderer::GetProjectionUniformFromRenderPass(RenderPass& renderPass)
-	{
-		if (nullptr == renderPass.m_ProjectionMatrixUB)
-			InitFromRenderPassCameraUB(renderPass);
-		return renderPass.m_ProjectionMatrixUB;
-	}
-
-	inline Shared<UniformBuffer>& Renderer::GetProjectionViewUniformFromRenderPass(RenderPass& renderPass)
-	{
-		if (nullptr == renderPass.m_ProjectionViewMatrixUB)
-			InitFromRenderPassCameraUB(renderPass);
-		return renderPass.m_ProjectionViewMatrixUB;
-	}
-
-	inline Shared<UniformBuffer>& Renderer::GetPositionUniformFromRenderPass(RenderPass& renderPass)
-	{
-		if (nullptr == renderPass.m_PositionUB)
-			InitFromRenderPassCameraUB(renderPass);
-		return renderPass.m_PositionUB;
-	}
-
-	inline Shared<UniformBuffer>& Renderer::GetImageSizeUniformFromRenderPass(RenderPass& renderPass)
-	{
-		if (nullptr == renderPass.m_ImageSizeUB)
-			InitFromRenderPassDisplayUB(renderPass);
-		return renderPass.m_ImageSizeUB;
-	}
-
-	inline Shared<RenderTarget>& Renderer::GetRenderTargetFromRenderPass(RenderPass& renderPass)
-	{
-		return renderPass.m_RenderTarget;
-	}
-
-	inline Shared<Framebuffer> Renderer::GetFramebufferFromRenderPass(RenderPass& renderPass)
-	{
-		Shared<RenderTarget>& target = GetRenderTargetFromRenderPass(renderPass);
-		return target->GetFramebuffer();
-	}
-
-	inline std::array<Plane, 6>& Renderer::GetCameraFrustumFromRenderPass(RenderPass& renderPass)
-	{
-		return renderPass.m_BoundingArray;
-	}
-
-	inline glm::ivec4& Renderer::GetImageSizeFromRenderPass(RenderPass& renderPass)
-	{
-		return renderPass.m_ImageSize;
-	}
-
-	inline const CameraPackege& Renderer::GetCameraPackegeFromRenderPass(RenderPass& renderPass)
-	{
-		return renderPass.m_CameraDataPackege;
-	}
-
-	inline const std::string& Renderer::GetFromRenderPassName(RenderPass& renderPass)
-	{
-		return renderPass.m_Name;
-	}
-
-	inline bool Renderer::IsInsideFromRenderPassViewFrustum(RenderPass& renderPass, const AABB& aabb, const glm::mat4& modelMatrix)
-	{
-		glm::vec4 max4 = GetGlobalEge(modelMatrix, aabb.m_Max);
-		glm::vec4 min4 = GetGlobalEge(modelMatrix, aabb.m_Min);
-		return IsInsideFromRenderPassViewFrustumAABB(renderPass.m_BoundingArray, max4, min4);
-	}
-
-	inline bool Renderer::IsInsideFromRenderPassViewFrustum(RenderPass& renderPass, const Sphere& aabb, const glm::mat4& modelMatrix)
-	{
-		RY_CORE_NOT_IMPL();
-		return false;
-	}
-
-	inline bool Renderer::IsInsideFromRenderPassViewFrustum(RenderPass& renderPass, const Plane& plane, const glm::mat4& modelMatrix)
-	{
-		RY_CORE_NOT_IMPL();
-		return false;
-	}
-
-	inline glm::vec4 Renderer::GetGlobalEge(const glm::mat4& modelMatrix, const glm::vec3& ege)
-	{
-		const glm::vec4 ege4 = modelMatrix * glm::vec4(ege, 1.0f);
-		return ege4;
-	}
-
-	inline bool Renderer::IsAABBIntersectWithePlane(const Plane& plane, const glm::vec4& max, const glm::vec4& min)
-	{
-		glm::vec3 postion(
-			plane.m_Normale.x < 0.0f ? max.x : min.x,
-			plane.m_Normale.y < 0.0f ? max.y : min.y,
-			plane.m_Normale.z < 0.0f ? max.z : min.z
-		);
-
-		float dotProduct = glm::dot(plane.m_Normale, postion);
-		dotProduct += plane.m_Constant;
-
-		bool isInsideViewFustrem = dotProduct >= 0.0f;
-		return isInsideViewFustrem;
-	}
-
-	inline void Renderer::RenderingPassFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass)
+	inline void Renderer::RenderingPassFromRenderPass(const RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass)
 	{
 		RY_PROFILE_FUNCTION();
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
+		Shared<RenderTarget> renderTarget = renderPassCollectionView.GetRenderTarget();
 
 		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
 		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
@@ -1055,15 +655,23 @@ namespace Rynex {
 
 		if (s_Settings->m_DrawPipelinesFromRenderPass)
 		{
-			for (Shared<PiplineRenderBase>& pipline : renderPass.m_PiplineRefBaseVec)
+		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
+		    //       That you can call not const methodes from a object child and the parent is const).
+		    const PiplineSharedBaseVec& piplineRefBaseConstVec = renderPassCollectionView.GetRenderPipline();
+		    PiplineSharedBaseVec& piplineRefBaseVec = const_cast<PiplineSharedBaseVec&>(piplineRefBaseConstVec);
+		    // TODO: ende
+			for (Shared<PiplineRenderBase>& pipline : piplineRefBaseVec)
 			{
 				pipline->DrawNow();
 			}
 		}
 		if (s_Settings->m_DrawShaderDrawListFromRenderPass)
 		{
-
-			RenderShaderDrawResourceVec(renderPass.m_ShaderDrawVec);
+		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
+		    //       That you can call not const methodes from a object child and the parent is const).
+            Span<const ShaderDrawResource> shaderDrawResourceConstSpan = renderPassCollectionView.GetShaderDrawResource();
+		    // TODO: ende
+			RenderShaderDrawResourceSpan(shaderDrawResourceConstSpan);
 		}
 
 		if (s_Settings->m_DrawPipelinesFromRenderTarget)
@@ -1073,11 +681,11 @@ namespace Rynex {
 
 	}
 
-	inline void Renderer::RenderingPassFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, const int mode)
+	inline void Renderer::RenderingPassFromRenderPass(const RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass, const int mode)
 	{
 		RY_PROFILE_FUNCTION();
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
+		Shared<RenderTarget> renderTarget = renderPassCollectionView.GetRenderTarget();
 
 		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
 		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
@@ -1103,14 +711,23 @@ namespace Rynex {
 
 		if (s_Settings->m_DrawPipelinesFromRenderPass)
 		{
-			for (Shared<PiplineRenderBase>& pipline : renderPass.m_PiplineRefBaseVec)
+		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
+		    //       That you can call not const methodes from a object child and the parent is const).
+		    const PiplineSharedBaseVec& piplineRefBaseConstVec = renderPassCollectionView.GetRenderPipline();
+		    PiplineSharedBaseVec& piplineRefBaseVec = const_cast<PiplineSharedBaseVec&>(piplineRefBaseConstVec);
+		    // TODO: ende
+			for (Shared<PiplineRenderBase>& pipline : piplineRefBaseVec)
 			{
 				pipline->DrawNow(mode);
 			}
 		}
 		if (s_Settings->m_DrawShaderDrawListFromRenderPass)
 		{
-			RenderShaderDrawResourceVec(renderPass.m_ShaderDrawVec, mode);
+		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
+		    //       That you can call not const methodes from a object child and the parent is const).
+		    Span<const ShaderDrawResource> shaderDrawResourceConstSpan = renderPassCollectionView.GetShaderDrawResource();
+		    // TODO: ende
+		    RenderShaderDrawResourceSpan(shaderDrawResourceConstSpan, mode);
 		}
 
 		if (s_Settings->m_DrawPipelinesFromRenderTarget)
@@ -1119,21 +736,6 @@ namespace Rynex {
 		}
 	}
 
-	inline void Renderer::ClearPiplineFromRenderPass(RenderPass& renderPass)
-	{
-		ResetFromRenderPassRenderPassPipline(renderPass);
-		Shared<RenderTarget>& renderTarget = GetRenderTargetFromRenderPass(renderPass);
-		renderTarget->ClearPiplineList();
-		renderTarget->ClearAlphaPiplineList();
-		renderTarget->ClearShaderDrawList();
-	}
-
-	inline void Renderer::ResetFromRenderPassRenderPassPipline(RenderPass& renderPass)
-	{
-		PiplineSharedBaseVec& vec = renderPass.m_PiplineRefBaseVec;
-		vec.ResetFramePipline();
-		renderPass.m_ShaderDrawVec.clear();
-	}
 
 	inline PiplineSharedBaseVec& Renderer::GetRenderPiplineFromRenderPass(RenderPass& renderPass)
 	{
@@ -1147,163 +749,127 @@ namespace Rynex {
 
 
 
-	inline bool Renderer::IsInsideFromRenderPassViewFrustumAABB(const std::array<Plane, 6>& frustum, const glm::vec4& max, const glm::vec4& min)
-	{
-		for (const Plane& p : frustum)
-		{
-			if (IsAABBIntersectWithePlane(p, max, min))
-				return true;
-		}
-		return false;
-	}
 
 
 #pragma endregion
 
-	void Renderer::RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec)
-	{
-		for (ShaderDrawResource& shaderDraw : shaderDrawResourceVec)
-		{
 
-			uint32_t index = 0u;
-			for (auto& resource : shaderDraw.GetBindStorage())
-			{
-				std::visit([index](auto& ssbo)
-					{
-						if (nullptr == ssbo)
-							return;
-						if constexpr (std::is_same_v<decltype(ssbo), BindlessTextureArray>)
-							ssbo->ActivateTextures();
 
-						ssbo->Bind(index);
-					}, resource);
 
-				index++;
-			}
 
-			index = 0u;
+    void Renderer::RenderShaderDrawResourceSpan(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    {
+	    for (const ShaderDrawResource& shaderDrawConst : shaderDrawResourceSpan)
+	    {
+	        // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
+	        //       That you can call not const methodes from a object child and the parent is const).
+	        ShaderDrawResource& shaderDraw = const_cast<ShaderDrawResource&>(shaderDrawConst);
+	        // TODO: ende
+	        Renderer::RenderShaderDrawResource(shaderDraw);
 
-			for (auto& resource : shaderDraw.GetBindTexture())
-			{
-				std::visit([index](auto& texture)
-					{
-						if (nullptr == texture)
-							return;
-						texture->Bind(index);
+	    }
+    }
 
-					}, resource);
+    void Renderer::RenderShaderDrawResourceSpan(Span<const ShaderDrawResource> shaderDrawResourceSpan, const int mode)
+    {
+	    for (const ShaderDrawResource& shaderDrawConst : shaderDrawResourceSpan)
+	    {
+	        // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
+	        //       That you can call not const methodes from a object child and the parent is const).
+	        ShaderDrawResource& shaderDraw = const_cast<ShaderDrawResource&>(shaderDrawConst);
+	        // TODO: ende
+	        Renderer::RenderShaderDrawResource(shaderDraw, mode);
 
-				index++;
-			}
+	    }
+    }
 
-			index = 0u;
+    void Renderer::RenderShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec)
+    {
+	   BindShaderDrawResource(shaderDrawResourceVec);
+	   const Mesh::PerDrawObject& drawElement = shaderDrawResourceVec.m_DrawElement;
+	   RenderCommand::DrawElement(shaderDrawResourceVec.m_VAO, drawElement);
+    }
 
-			for (Shared<UniformBuffer>& resource : shaderDraw.GetBindUniform())
-			{
-				if (nullptr != resource)
-				{
+    void Renderer::RenderShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec, const int mode)
+    {
+	    BindShaderDrawResource(shaderDrawResourceVec);
+	    const Mesh::PerDrawObject& drawElement = shaderDrawResourceVec.m_DrawElement;
+	    RenderCommand::SetMode(mode);
+	    RenderCommand::DrawElement(shaderDrawResourceVec.m_VAO, drawElement);
+    }
 
-					resource->Bind(index);
-				}
-
-				index++;
-			}
-			index = 0u;
-			shaderDraw.m_ShaderProgram->Bind();
-
-			const Mesh::PerDrawObject& drawElement = shaderDraw.m_DrawElement;
-			RenderCommand::SetMode(shaderDraw.m_RenderMode);
-
-			RenderCommand::DrawElement(shaderDraw.m_VAO, drawElement);
-
-		}
-
-	}
-
-	void Renderer::RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec, const int mode)
-	{
-		for (ShaderDrawResource& shaderDraw : shaderDrawResourceVec)
-		{
-
-			uint32_t index = 0u;
+    void Renderer::BindShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec)
+    {
+	    uint32_t index = 0u;
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS
-			for (auto& resource : shaderDraw.GetBindStorage())
-			{
-				std::visit([index](auto& ssbo)
-					{
-						if (nullptr == ssbo)
-							return;
-						if constexpr (std::is_same_v<decltype(ssbo), BindlessTextureArray>)
-							ssbo->ActivateTextures();
+	    for (auto& resource : shaderDrawResourceVec.GetBindStorage())
+	    {
+	        std::visit([index](auto& ssbo)
+                {
+                    if (nullptr == ssbo)
+                        return;
+                    if constexpr (std::is_same_v<decltype(ssbo), BindlessTextureArray>)
+                        ssbo->ActivateTextures();
 
-						ssbo->Bind(index);
-					}, resource);
+                    ssbo->Bind(index);
+                }, resource);
 
-				index++;
-			}
+	        index++;
+	    }
 #else
 
-			for (Shared<StorageBuffer>& resource : shaderDraw.GetBindStorage())
-			{
-				if (nullptr != resource)
-				{
-					// if(resource->IsTransferd())
-					resource->Bind(index);
-				}
+	    for (Shared<StorageBuffer>& resource : shaderDrawResourceVec.GetBindStorage())
+	    {
+	        if (nullptr != resource)
+	        {
+	            // if(resource->IsTransferd())
+	            resource->Bind(index);
+	        }
 
-				index++;
-			}
+	        index++;
+	    }
 #endif
-			index = 0u;
+	    index = 0u;
 #ifdef RY_TEXTURE_VARIANTS
-			for (auto& resource : shaderDraw.GetBindTexture())
-			{
-				std::visit([index](auto& texture)
-					{
-						if (nullptr == texture)
-							return;
-						// if(resource->IsTransferd())
-						texture->Bind(index);
+	    for (auto& resource : shaderDrawResourceVec.GetBindTexture())
+	    {
+	        std::visit([index](auto& texture)
+                {
+                    if (nullptr == texture)
+                        return;
+                    // if(resource->IsTransferd())
+                    texture->Bind(index);
 
-					}, resource);
+                }, resource);
 
-				index++;
-			}
+	        index++;
+	    }
 #else
 
-			for (Shared<Texture>& resource : shaderDraw.GetBindTexture())
-			{
-				if (nullptr != resource)
-				{
-					// if(resource->IsTransferd())
-					resource->Bind(index);
-				}
+	    for (Shared<Texture>& resource : shaderDrawResourceVec.GetBindTexture())
+	    {
+	        if (nullptr != resource)
+	        {
+	            // if(resource->IsTransferd())
+	            resource->Bind(index);
+	        }
 
-				index++;
-			}
+	        index++;
+	    }
 #endif
-			index = 0u;
+	    index = 0u;
 
-			for (Shared<UniformBuffer>& resource : shaderDraw.GetBindUniform())
-			{
-				if (nullptr != resource)
-				{
-					// if(resource->IsTransferd())
-					resource->Bind(index);
-				}
+	    for (Shared<UniformBuffer>& resource : shaderDrawResourceVec.GetBindUniform())
+	    {
+	        if (nullptr != resource)
+	        {
+	            // if(resource->IsTransferd())
+	            resource->Bind(index);
+	        }
 
-				index++;
-			}
-			index = 0u;
-			shaderDraw.m_ShaderProgram->Bind();
-
-			const Mesh::PerDrawObject& drawElement = shaderDraw.m_DrawElement;
-			RenderCommand::SetMode(mode);
-
-			RenderCommand::DrawElement(shaderDraw.m_VAO, drawElement);
-
-		}
-
-	}
-
+	        index++;
+	    }
+	    index = 0u;
+	    shaderDrawResourceVec.m_ShaderProgram->Bind();
+    }
 }

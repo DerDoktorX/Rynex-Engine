@@ -94,7 +94,7 @@ namespace Rynex {
 		const glm::vec4& GetRenderViewSize() const { return m_RenderViewSize; }
 
 		void AddPipline(Shared<PiplineRenderBase> pipline);
-		void AddPiplineAlpha(Shared<PiplineRenderBase> pipline, float distenz);
+		void AddPiplineAlpha(Shared<PiplineRenderBase> pipline, float distance);
 
 		void SetPiplineAlphaDistend(uint32_t index, float distend);//distend
 
@@ -160,7 +160,7 @@ namespace Rynex {
 	private:
 		Shared<Framebuffer> m_FB;
 		std::vector<std::function<void(const Shared<Framebuffer>&, uint32_t)>> m_ClearColorFuncVec;
-		glm::vec4 m_RenderViewSize;	// Size(x,y) / Offset(z,w)	
+		glm::ivec4 m_RenderViewSize;	// Size(x,y) / Offset(z,w)
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
 		MapVectorWeak<ShaderDrawList>		m_ShadeDrawList;
 #else

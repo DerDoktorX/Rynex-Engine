@@ -59,16 +59,14 @@ namespace Rynex {
 
 	void ProxyDrawCallGenarter::SubmiteShaderDrawListMain()
 	{
-		std::vector<ShaderDrawResource>& shaderDarwResourceVec = Renderer::GetShaderDrawResourceMain();
-		std::vector<ShaderDrawResource>::iterator itEnd = shaderDarwResourceVec.end();
-		shaderDarwResourceVec.insert(itEnd, m_DrawCallsVec.begin(), m_DrawCallsVec.end());
+	    Span<const ShaderDrawResource> shaderDrawResourceSpan(m_DrawCallsVec.data(), m_DrawCallsVec.size());
+	    Renderer::SetShaderDrawResourceMain(shaderDrawResourceSpan);
 	}
 
 	void ProxyDrawCallGenarter::SubmiteShaderDrawListCurent()
 	{
-		std::vector<ShaderDrawResource>& shaderDarwResourceVec = Renderer::GetShaderDrawResourceCurrent();
-		std::vector<ShaderDrawResource>::iterator itEnd = shaderDarwResourceVec.end();
-		shaderDarwResourceVec.insert(itEnd, m_DrawCallsVec.begin(), m_DrawCallsVec.end());
+	    Span<const ShaderDrawResource> shaderDrawResourceSpan(m_DrawCallsVec.data(), m_DrawCallsVec.size());
+        Renderer::SetShaderDrawResourceCurrent(shaderDrawResourceSpan);
 	}
 
 	void ProxyDrawCallGenarter::Clear()
@@ -445,7 +443,7 @@ namespace Rynex {
 	void ProxyDrawCallGenarter::AddDrawListGlobleResources()
 	{
 		AddDrawListGlobleResourcesCameraData();
-		AddDrawListGlobleResourcesShadow();
+		AddDrawListGlobaleResourcesShadow();
 	}
 
 	void ProxyDrawCallGenarter::AddDrawListGlobleResourcesCameraData()
@@ -463,7 +461,7 @@ namespace Rynex {
 		m_CurentDrawCall.GetBindUniform().at(bindSlotCameraUB) = buffer;
 	}
 
-	void ProxyDrawCallGenarter::AddDrawListGlobleResourcesShadow()
+	void ProxyDrawCallGenarter::AddDrawListGlobaleResourcesShadow()
 	{
 		if (m_RenderTragetLayoute.Empty())
 			return;
@@ -474,31 +472,31 @@ namespace Rynex {
 		constexpr uint32_t maxCount = 1;
 
 		Renderer::ForEchStoredPassedRenderPass(
-			[&](const RenderPass& renderPass)->void
+			[&](const RenderPassCollectionView renderPassCollectionView)->void
 			{
 				if(maxCount <= foundCount)
 					return;
-				if ("Shadow" != renderPass.m_Name)
+				if ("Shadow" != renderPassCollectionView.GetName())
 					return;
 
-				const Shared<RenderTarget>& target = renderPass.m_RenderTarget;
+				Shared<RenderTarget> target = renderPassCollectionView.GetRenderTarget();
 				if (nullptr == target)
 					return;
 
-				const Shared<Framebuffer>& fb = target->GetFramebuffer();
-				if (nullptr == fb)
+				const Shared<Framebuffer>& framebuffer = target->GetFramebuffer();
+				if (nullptr == framebuffer)
 					return;
 
-				Shared<Texture> tex = fb->GetDepthTexture();
-				if (nullptr == tex)
+				Shared<Texture> depthTexture = framebuffer->GetDepthTexture();
+				if (nullptr == depthTexture)
 					return;
 
-				const Shared<UniformBuffer>& ub = renderPass.m_CameraDataPackBufferUB;
-				if (nullptr == ub)
+				const Shared<UniformBuffer>& packegeCameraUniform = renderPassCollectionView.GetPackegeCameraUniform();
+				if (nullptr == packegeCameraUniform)
 					return;
 
-				m_CurentDrawCall.GetBindUniform().at(bindSlotShadowUB) = ub;
-				m_CurentDrawCall.GetBindTexture().at(bindSlotShadowUB) = tex;
+				m_CurentDrawCall.GetBindUniformAt(bindSlotShadowUB) = packegeCameraUniform;
+				m_CurentDrawCall.GetBindTextureAt(bindSlotShadowUB) = depthTexture;
 				foundCount++;
 				
 			}
@@ -507,8 +505,8 @@ namespace Rynex {
 		if (maxCount <= foundCount)
 			return;
 
-		m_CurentDrawCall.GetBindUniform().at(bindSlotShadowUB) = Renderer::GetPackegeCameraUniformMain();
-		m_CurentDrawCall.GetBindTexture().at(bindSlotDepthShadowTex) = Texture::White();
+		m_CurentDrawCall.GetBindUniformAt(bindSlotShadowUB) = Renderer::GetPackegeCameraUniformMain();
+		m_CurentDrawCall.GetBindTextureAt(bindSlotDepthShadowTex) = Texture::White();
 
 	}
 

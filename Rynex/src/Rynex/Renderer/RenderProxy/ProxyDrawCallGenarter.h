@@ -70,7 +70,7 @@ namespace Rynex {
 
 		void AddDrawListGlobleResources();
 		void AddDrawListGlobleResourcesCameraData();
-		void AddDrawListGlobleResourcesShadow();
+		void AddDrawListGlobaleResourcesShadow();
 
 		void PertepairNewDrawCall();
 		void SetProxyBufferData();

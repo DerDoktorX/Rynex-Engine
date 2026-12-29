@@ -88,11 +88,11 @@ namespace Rynex::Math {
         return CalculateDirectionVectorFromViewMatrix(viewMatrix);
     }
 
-    std::array<Plane, 6> CreateFrustum(const glm::mat4& viewProj)
+    std::array<Plane, 6> CreateFrustum(const glm::mat4& cameraViewProjection)
     {
         std::array<Plane, 6> planeArray;
-        const glm::mat4 viewProjTranspose = glm::transpose(viewProj);
-        const glm::vec4& viewProjTranspose3Colome = viewProjTranspose[3];
+        const glm::mat4 cameraViewProjectionTranspose = glm::transpose(cameraViewProjection);
+        const glm::vec4& cameraViewProjectionTranspose3Colome = cameraViewProjectionTranspose[3];
 
 
         for (int i = 0; i < 3; i++)
@@ -101,11 +101,50 @@ namespace Rynex::Math {
             const int y = x + 1;
 
 
-            const glm::vec4& row = viewProjTranspose[i];
+            const glm::vec4& row = cameraViewProjectionTranspose[i];
 
-            planeArray[x] = Plane::CreateViewFrustum(glm::vec4(viewProjTranspose3Colome + row));
-            planeArray[y] = Plane::CreateViewFrustum(glm::vec4(viewProjTranspose3Colome - row));
+            planeArray[x] = Plane::CreateViewFrustum(glm::vec4(cameraViewProjectionTranspose3Colome + row));
+            planeArray[y] = Plane::CreateViewFrustum(glm::vec4(cameraViewProjectionTranspose3Colome - row));
         }
         return planeArray;
+    }
+
+    bool IsInsideViewFrustum(const std::array<Plane, 6>& frustum, const AABB& aabb, const glm::mat4& modelMatrix)
+    {
+        AABB globalAABB;
+        globalAABB.m_Max = glm::vec3(modelMatrix * glm::vec4(aabb.m_Max, 1.0f));
+        globalAABB.m_Min = glm::vec3(modelMatrix * glm::vec4(aabb.m_Min, 1.0f));
+
+        for (const Plane& plane : frustum)
+        {
+            if (IsAABBIntersectWithePlane(globalAABB, plane))
+                return true;
+        }
+        return false;
+    }
+
+
+    bool IsAABBIntersectWithePlane(const AABB& aabb, const Plane& plane)
+    {
+        return IsAABBIntersectWithePlane(aabb.m_Max, aabb.m_Min, plane);
+    }
+
+    bool IsAABBIntersectWithePlane(const glm::vec3& max, const glm::vec3& min, const Plane& plane)
+    {
+        const glm::vec3 center = (max + min) * 0.5f;
+        const glm::vec3 positiveExtents = max - center;
+
+        const glm::vec3& normale = plane.m_Normale;
+
+        float radius = positiveExtents.x * glm::abs(normale.x);
+        radius += positiveExtents.y * glm::abs(normale.y);
+        radius += positiveExtents.z * glm::abs(normale.z);
+
+        float distance = glm::dot(normale, center);
+        distance -= plane.m_Constant;
+
+        const float length = glm::abs(distance);
+
+        return length <= radius;
     }
 }

@@ -10,25 +10,12 @@ namespace Rynex {
         : m_RenderPassStorage()
         , m_RenderPassCollectionView(nullptr)
     {
+        Prepare();
     }
 
     RenderPassCollection::~RenderPassCollection()
     {
-        for (RenderPass& renderPass : m_RenderPassStorage)
-        {
-            RY_DESTROY_REF(renderPass.m_RenderTarget);
-            RY_DESTROY_REF(renderPass.m_ImageSizeUB);
-            RY_DESTROY_REF(renderPass.m_CameraDataPackBufferUB);
-            RY_DESTROY_REF(renderPass.m_ProjectionViewMatrixUB);
-            RY_DESTROY_REF(renderPass.m_ProjectionMatrixUB);
-            RY_DESTROY_REF(renderPass.m_ViewMatrixUB);
-            RY_DESTROY_REF(renderPass.m_PositionUB);
-
-            PiplineSharedBaseVec& piplineSharedBaseVec = renderPass.m_PiplineRefBaseVec;
-            piplineSharedBaseVec.Destroy();
-
-            renderPass.m_Name.clear();
-        }
+        // Destroys every slot (also the not committed ones) and with it all held references.
         m_RenderPassStorage.Destroy();
     }
 
@@ -47,17 +34,51 @@ namespace Rynex {
 
     void RenderPassCollection::SetRenderTarget(const Shared<RenderTarget>& renderTarget)
     {
+        RY_CORE_ASSERT(nullptr != renderTarget, "RenderTarget is expected to be set!");
+        const glm::vec4& viewSize = renderTarget->GetRenderViewSize();
+        const glm::ivec4 viewSizeInt = static_cast<glm::ivec4>(viewSize);
+
         RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
         renderPassPtr->m_RenderTarget = renderTarget;
+        SetViewSize(viewSizeInt);
     }
 
     void RenderPassCollection::SetViewSize(const glm::ivec4& imageSize)
     {
         RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
         renderPassPtr->m_ImageSize = imageSize;
+        if (nullptr != renderPassPtr->m_RenderTarget)
+        {
+            renderPassPtr->m_RenderTarget->ResizeView(imageSize);
+        }
+        SetViewSizeUniform();
     }
 
-    void RenderPassCollection::Next()
+    void RenderPassCollection::SetViewSizeUniform()
+    {
+        RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
+        if (nullptr == renderPassPtr->m_ImageSizeUB)
+        {
+            InitImageSizeUniformBuffer(renderPassPtr);
+            return;
+        }
+        renderPassPtr->m_ImageSizeUB->SetData(&(renderPassPtr->m_ImageSize), sizeof((renderPassPtr->m_ImageSize)));
+    }
+
+    void RenderPassCollection::SetShaderDrawResource(Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    {
+        RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
+        SetShaderDrawResource(renderPassPtr, shaderDrawResourceSpan);
+    }
+
+    void RenderPassCollection::SetShaderDrawResource(const uint32_t index, Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    {
+        RenderPass* renderPassPtr = m_RenderPassStorage.GetPtr(index);
+        SetShaderDrawResource(renderPassPtr, shaderDrawResourceSpan);
+    }
+
+
+    void RenderPassCollection::Prepare()
     {
         m_RenderPassStorage.Check();
         m_RenderPassCollectionView = RenderPassCollectionView(
@@ -65,36 +86,43 @@ namespace Rynex {
         );
     }
 
+    void RenderPassCollection::Next()
+    {
+        m_RenderPassStorage.Incroment();
+        Prepare();
+    }
+
     void RenderPassCollection::ResetPipline()
     {
         RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
-        PiplineSharedBaseVec& piplineSharedBaseVec = renderPassPtr->m_PiplineRefBaseVec;
-        piplineSharedBaseVec.ResetFramePipline();
+        ResetPipline(renderPassPtr);
     }
 
     void RenderPassCollection::ClearPipline()
     {
-        ResetPipline();
         RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
-        Shared<RenderTarget>& renderTarget = renderPassPtr->m_RenderTarget;
-        renderTarget->ClearPiplineList();
-        renderTarget->ClearAlphaPiplineList();
-        renderTarget->ClearShaderDrawList();
+        ClearPipline(renderPassPtr);
+    }
+
+    void RenderPassCollection::ClearPipline(const uint32_t index)
+    {
+        RenderPass* renderPassPtr = m_RenderPassStorage.GetPtr(index);
+        ClearPipline(renderPassPtr);
     }
 
     void RenderPassCollection::ResetFrame()
     {
         m_RenderPassStorage.Reset();
-        m_RenderPassCollectionView = RenderPassCollectionView(
-            nullptr
-        );
+        Prepare();
     }
 
-    RenderPassCollectionView RenderPassCollection::GetRenderPassScope(uint32_t scopeIndex)
+
+
+    RenderPassCollectionView RenderPassCollection::GetRenderPassView(const uint32_t scopeIndex) const
     {
-        const uint32_t count = m_RenderPassStorage.GetCurentCount<uint32_t>();
+        const uint32_t count = GetCount();
         RY_CORE_ASSERT(scopeIndex < count, "index: {} outside valid range off {}!", scopeIndex, count);
-        RenderPass const* const renderPassPtr = m_RenderPassStorage.GetPtr(scopeIndex);
+        RenderPass const* renderPassPtr = m_RenderPassStorage.GetPtr(scopeIndex);
         const RenderPassCollectionView view(
             renderPassPtr
         );
@@ -129,6 +157,18 @@ namespace Rynex {
     Shared<UniformBuffer> RenderPassCollection::GetViewUniform() const
     {
         return m_RenderPassCollectionView.GetViewUniform();
+    }
+
+    PiplineSharedBaseVec& RenderPassCollection::GetRenderPipline()
+    {
+        RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
+        return renderPassPtr->m_PiplineRefBaseVec;
+    }
+
+    PiplineSharedBaseVec& RenderPassCollection::GetRenderPipline(const uint32_t index)
+    {
+        RenderPass* renderPassPtr = m_RenderPassStorage.GetPtr(index);
+        return renderPassPtr->m_PiplineRefBaseVec;
     }
 
     const PiplineSharedBaseVec& RenderPassCollection::GetRenderPipline() const
@@ -171,9 +211,14 @@ namespace Rynex {
         return m_RenderPassCollectionView.IsEmpty() || m_RenderPassStorage.IsEmpty();
     }
 
-    uint32_t RenderPassCollection::GetCount() const
+    uint32_t RenderPassCollection::GetIndex() const
     {
         return m_RenderPassStorage.GetCurentCount<uint32_t>();
+    }
+
+    uint32_t RenderPassCollection::GetCount() const
+    {
+        return GetIndex() + 1;
     }
 
     void RenderPassCollection::SetCameraData(RenderPass* renderPassPtr, const glm::mat4& model, const Camera& camera)
@@ -251,11 +296,37 @@ namespace Rynex {
         );
     }
 
-    uint32_t RenderPassCollection::GetIndex() const
+    void RenderPassCollection::InitImageSizeUniformBuffer(RenderPass* renderPassPtr)
     {
-        const uint32_t count = GetCount();
-        const uint32_t index = count - 1;
-        return index;
+        renderPassPtr->m_ImageSizeUB = UniformBuffer::Create(
+            std::addressof(renderPassPtr->m_ImageSize), sizeof(renderPassPtr->m_ImageSize)
+            , { {SDT::Int4, "ImageSize"} }
+            , BufferFlag::Dynamic
+        );
     }
+
+    void RenderPassCollection::ResetPipline(RenderPass* renderPassPtr)
+    {
+        PiplineSharedBaseVec& piplineSharedBaseVec = renderPassPtr->m_PiplineRefBaseVec;
+        piplineSharedBaseVec.ResetFramePipline();
+        renderPassPtr->m_ShaderDrawVec.clear();
+    }
+
+    void RenderPassCollection::ClearPipline(RenderPass* renderPassPtr)
+    {
+        ResetPipline(renderPassPtr);
+        Shared<RenderTarget>& renderTarget = renderPassPtr->m_RenderTarget;
+        RY_CORE_ASSERT(nullptr != renderTarget, "RenderTarget is expected to be set!");
+        renderTarget->ClearPiplineList();
+        renderTarget->ClearAlphaPiplineList();
+        renderTarget->ClearShaderDrawList();
+    }
+
+    void RenderPassCollection::SetShaderDrawResource(RenderPass* renderPassPtr, Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    {
+        std::vector<ShaderDrawResource>& shaderDrawResourceVec = renderPassPtr->m_ShaderDrawVec;
+        shaderDrawResourceVec.insert(shaderDrawResourceVec.end(), shaderDrawResourceSpan.begin(), shaderDrawResourceSpan.end());
+    }
+
 
 }

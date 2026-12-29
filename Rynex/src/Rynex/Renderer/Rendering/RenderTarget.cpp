@@ -1007,14 +1007,13 @@ namespace Rynex {
 
     void RenderTarget::ResizeView(const glm::ivec4& renderViewSize)
     {
-        glm::vec4 renderSize = glm::vec4(renderViewSize);
-        if (m_RenderViewSize != renderSize)
+        if (m_RenderViewSize != renderViewSize)
         {
-            m_RenderViewSize = renderSize;
+            m_RenderViewSize = renderViewSize;
             if (nullptr != m_FB)
             {
-                glm::uvec2 size = m_FB->GetFramebufferSize();
-                glm::uvec2 size2 = glm::uvec2(m_RenderViewSize);
+                const glm::uvec2 size = m_FB->GetFramebufferSize();
+                const glm::uvec2 size2 = glm::uvec2(m_RenderViewSize);
                 if(size != size2)
                 {
                     m_FB->Resize2D(m_RenderViewSize.x, m_RenderViewSize.y);
@@ -1027,7 +1026,8 @@ namespace Rynex {
 
     void RenderTarget::ResizeView(const glm::vec4& renderViewSize)
     {
-        m_RenderViewSize = renderViewSize;
+        const glm::ivec4 renderViewSizeInt(renderViewSize);
+        ResizeView(renderViewSizeInt);
     }
 
     void RenderTarget::ClearShaderDrawList()
@@ -1050,14 +1050,14 @@ namespace Rynex {
         m_ClearColorFuncVec.resize(count);
         for (std::function<void(const Shared<Framebuffer>&, uint32_t)>& func : m_ClearColorFuncVec)
         {
-            func = [](const Shared<Framebuffer>& fb, uint32_t index) -> void {
-                fb->ClearAttachmentNull(index);
+            func = [](const Shared<Framebuffer>& framebuffer, const uint32_t index) -> void {
+                framebuffer->ClearAttachmentNull(index);
             };
         }
 
     }
 
-    void RenderTarget::SetClearColorAttachment(uint32_t index, glm::vec4 clearColor)
+    void RenderTarget::SetClearColorAttachment(const uint32_t index, glm::vec4 clearColor)
     {
         RY_CORE_ASSERT(index < m_ClearColorFuncVec.size(), "Buffer overflow");
         const FramebufferSpecification& fbSpec = m_FB->GetFramebufferSpecification();
@@ -1067,8 +1067,8 @@ namespace Rynex {
         if (IsDataTypeValidToAttachment(frameTexSpec, clearColor))
         {
             std::function<void(const Shared<Framebuffer>&, uint32_t)>& func = m_ClearColorFuncVec.at(index);
-            func = [clearColor](const Shared<Framebuffer>& fb, uint32_t index) {
-                glm::vec4 clearColorLocale = clearColor;
+            func = [clearColor](const Shared<Framebuffer>& framebuffer, const uint32_t index) -> void {
+                const glm::vec4 clearColorLocale = clearColor;
 #if 0
                 if (index != 0)
                     fb->ClearAttachment(index, clearColorLocale);
@@ -1077,7 +1077,7 @@ namespace Rynex {
                     RenderCommand::SetClearColor(clearColorLocale);
                 }
 #else
-                fb->ClearAttachment(index, clearColorLocale);
+                framebuffer->ClearAttachment(index, clearColorLocale);
 #endif
             };
         }
@@ -1087,7 +1087,7 @@ namespace Rynex {
         }
     }
 
-    void RenderTarget::SetClearColorAttachment(uint32_t index, int clearColor)
+    void RenderTarget::SetClearColorAttachment(const uint32_t index, int clearColor)
     {
         RY_CORE_ASSERT(index < m_ClearColorFuncVec.size(), "Buffer overflow");
         const FramebufferSpecification& fbSpec = m_FB->GetFramebufferSpecification();
@@ -1097,13 +1097,13 @@ namespace Rynex {
         if (IsDataTypeValidToAttachment(frameTexSpec, clearColor))
         {
             std::function<void(const Shared<Framebuffer>&, uint32_t)>& func = m_ClearColorFuncVec.at(index);
-            func = [clearColor](const Shared<Framebuffer>& fb, uint32_t index) {
-                fb->ClearAttachment(index, clearColor);
+            func = [clearColor](const Shared<Framebuffer>& framebuffer, const uint32_t index)-> void {
+                framebuffer->ClearAttachment(index, clearColor);
             };
         }
         else
         {
-            RY_CORE_ERROR("The set attchment index is not in any expexted Texture formate to Clear it!");
+            RY_CORE_ERROR("The set attachment index is not in any expected Texture formate to Clear it!");
         }
     }
 
@@ -1161,9 +1161,9 @@ namespace Rynex {
         m_PiplineBaseVec.emplace_back(pipline);
     }
 
-    void RenderTarget::AddPiplineAlpha(Shared<PiplineRenderBase> pipline, float distenz)
+    void RenderTarget::AddPiplineAlpha(Shared<PiplineRenderBase> pipline, const float distance)
     {
-        m_PiplineAlphaBaseVec.emplace_back(pipline, distenz);
+        m_PiplineAlphaBaseVec.emplace_back(pipline, distance);
     }
 
 

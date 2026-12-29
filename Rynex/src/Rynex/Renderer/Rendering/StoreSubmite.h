@@ -293,7 +293,7 @@ namespace Rynex {
 			{
 			    DifferenceType offsetCount = GetCurentCount();
 			    DifferenceType storeIndexDiff = static_cast<DifferenceType>(index);
-			    RY_CORE_ASSERT(storeIndexDiff < offsetCount, "Index: {} is not in Range off! {}", storeIndexDiff, offsetCount);
+			    RY_CORE_ASSERT(storeIndexDiff <= offsetCount, "Index: {} is not in Range off! {}", storeIndexDiff, offsetCount);
 			}
 			inline bool IsPtrInsideRange(const T *const ptr) const
 			{				

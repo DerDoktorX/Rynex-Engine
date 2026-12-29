@@ -348,12 +348,10 @@ namespace Rynex {
     bool ViewPortPannel::RenderSelectedEntity()
     {
 #ifdef RY_RENERER_DESIGN_CURENT_MAIN
+
         RY_REMBER_FUNC_CHANGE("Enable the Func if render System is func");
         return false;
-#endif
 
-#if 0
-        return false;
 #else
         Entity slelcted = m_EditorLayer->GetSelectedEntity();
         static bool skipFramBevor = true;
@@ -640,25 +638,25 @@ namespace Rynex {
 #else // !RY_RENERER_DESIGN_CURENT_MAIN
         uint32_t count = 0u;
         Renderer::ForEchStoredPassedRenderPassIndex(
-            [this](const RenderPass& renderPass, uint32_t indexPass) -> void
+            [this](const RenderPassCollectionView& renderPassCollectionView, const uint32_t indexPass) -> void
             {
-                if ("Shadow" != renderPass.m_Name)
+                if ("Shadow" != renderPassCollectionView.GetName())
                     return;
 
-                const Shared<RenderTarget>& target = renderPass.m_RenderTarget;
+                const Shared<RenderTarget>& target = renderPassCollectionView.GetRenderTarget();
                 if (nullptr == target)
                     return;
 
-                const Shared<Framebuffer>& fb = target->GetFramebuffer();
-                if (nullptr == fb)
+                const Shared<Framebuffer>& framebuffer = target->GetFramebuffer();
+                if (nullptr == framebuffer)
                     return;
 
-                Shared<Texture> tex = fb->GetDepthTexture();
-                if (nullptr == tex)
+                Shared<Texture> depthTexture = framebuffer->GetDepthTexture();
+                if (nullptr == depthTexture)
                     return;
 
-                const Shared<UniformBuffer>& ub = renderPass.m_CameraDataPackBufferUB;
-                if (nullptr == ub)
+                const Shared<UniformBuffer>& packegeCameraUniform = renderPassCollectionView.GetPackegeCameraUniform();
+                if (nullptr == packegeCameraUniform)
                     return;
 
 #endif // RY_RENERER_DESIGN_CURENT_MAIN
@@ -670,7 +668,7 @@ namespace Rynex {
                 if (!attachmentsPannel.WindowAktive)
                     return;
 
-                bool result = ImGui::Begin(namePannel.c_str(), &attachmentsPannel.WindowAktive);
+                const bool result = ImGui::Begin(namePannel.c_str(), &attachmentsPannel.WindowAktive);
                 if (!result)
                 {
                     ImGui::End();
@@ -680,8 +678,8 @@ namespace Rynex {
                 Shared<Framebuffer> shadowFB = Renderer::GetPassViewFramebuffer("Shadow", i);
 #endif // !RY_RENERER_DESIGN_CURENT_MAIN
 
-                const uint32_t attachmentsCount = fb->GetAttachmentTexturesSize();
-                const Shared<Texture>& shadowMap = fb->GetDepthTexture();
+                const uint32_t attachmentsCount = framebuffer->GetAttachmentTexturesSize();
+                const Shared<Texture>& shadowMap = framebuffer->GetDepthTexture();
 
                 const int texCount = nullptr != shadowMap ? attachmentsCount : attachmentsCount - 1;
 
@@ -722,7 +720,7 @@ namespace Rynex {
                 }
                 else if (attachmentsCount != 0)
                 {
-                    const Shared<Texture>& attechmentMap = fb->GetAttachmentTexture(index);
+                    const Shared<Texture>& attechmentMap = framebuffer->GetAttachmentTexture(index);
                     if (m_WindowShadow && nullptr != attechmentMap)
                     {
                         std::string name = "AttechmentMap " + std::to_string(index);

@@ -450,75 +450,72 @@ namespace Rynex {
 		static void SetViewSizeMain(const glm::ivec4& imageSize);
 
 
-
-
-		static void SetOnMainCameraCurrentCamera();
-		static void SetOnCurrentPassMainPass();
-		static Shared<UniformBuffer>& GetPackegeCameraUniformMain();
-		static Shared<UniformBuffer>& GetProjectionUniformMain();
-		static Shared<UniformBuffer>& GetProjectionViewUniformMain();
-		static Shared<UniformBuffer>& GetPositionUniformMain();
-		static Shared<UniformBuffer>& GetImageSizeUniformMain();
-		static Shared<UniformBuffer>& GetViewUniformMain();
-		static PiplineSharedBaseVec& GetRenderPiplineMain();
-		static std::vector<ShaderDrawResource>& GetShaderDrawResourceMain();
-		static std::array<Plane, 6>& GetCameraFrustumMain();
-		static Shared<RenderTarget>& GetRenderTargetMain();
+		static Shared<UniformBuffer> GetPackegeCameraUniformMain();
+		static Shared<UniformBuffer> GetProjectionUniformMain();
+		static Shared<UniformBuffer> GetProjectionViewUniformMain();
+		static Shared<UniformBuffer> GetPositionUniformMain();
+		static Shared<UniformBuffer> GetImageSizeUniformMain();
+		static Shared<UniformBuffer> GetViewUniformMain();
+		static const PiplineSharedBaseVec& GetRenderPiplineMain();
+	    static PiplineSharedBaseVec& GetRenderPiplineMainRef();
+	    static void SetShaderDrawResourceMain(Span<const ShaderDrawResource> shaderDrawResourceSpan);
+		static Span<const ShaderDrawResource> GetShaderDrawResourceMain();
+		static const std::array<Plane, 6>& GetCameraFrustumMain();
+		static Shared<RenderTarget> GetRenderTargetMain();
 		static Shared<Framebuffer> GetFramebufferMain();
 		static const CameraPackege& GetCameraPackegeMain();
 
 		static void RenderingPassMain();
 		static void ClearMainPipline();
 		static bool IsInsideMainViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix);
-		static void ResetMainRenderPassPipline();
+
 
 		static uint32_t GetCurrentIndex();
 		static bool IsCurrentEmpty();
 		static void SetNextCurrentRenderPass(uint32_t& index);
-		static void CheckCurrentRenderPass();
+
 		static void IncrementCurrentRenderPass();
 		static void ResetCurrentRenderPassFrame();
 
 
 
 		static bool SetCurrentPassOnOldIndex(uint32_t index);
-		static void SetCurrentPassOnEnd();
+
 
 		static void SetRenderPassNameCurrent(const std::string& name);
 
 
 		static void SetRenderCameraCurrent(const glm::mat4& model, const Camera& camera);
-		static void SetRenderCameraCurrentUB();
+
 		static void SetRenderTargetCurrent(const Shared<RenderTarget>& target);
 
 		// imageSize [ Size(x,y) / Offset(z,w) ]
 		static void SetViewSizeCurrent(const glm::ivec4& imageSize);
 		static void SetViewSizeCurrentUB();
 
-		static Shared<UniformBuffer>& GetPackegeCameraUniformCurrent();
-		static Shared<UniformBuffer>& GetViewUniformCurrent();
-		static Shared<UniformBuffer>& GetProjectionUniformCurrent();
-		static Shared<UniformBuffer>& GetProjectionViewUniformCurrent();
-		static Shared<UniformBuffer>& GetPositionUniformCurrent();
-		static Shared<UniformBuffer>& GetImageSizeUniformCurrent();
-		static Shared<RenderTarget>& GetRenderTargetCurrent();
+		static Shared<UniformBuffer> GetPackegeCameraUniformCurrent();
+		static Shared<UniformBuffer> GetViewUniformCurrent();
+		static Shared<UniformBuffer> GetProjectionUniformCurrent();
+		static Shared<UniformBuffer> GetProjectionViewUniformCurrent();
+		static Shared<UniformBuffer> GetPositionUniformCurrent();
+		static Shared<UniformBuffer> GetImageSizeUniformCurrent();
+		static Shared<RenderTarget> GetRenderTargetCurrent();
 		static Shared<Framebuffer> GetFramebufferCurrent();
-		static PiplineSharedBaseVec& GetRenderPiplineCurrent();
-		static std::vector<ShaderDrawResource>& GetShaderDrawResourceCurrent();
+		static const PiplineSharedBaseVec& GetRenderPiplineCurrent();
+	    static PiplineSharedBaseVec& GetRenderPiplineCurrentRef();
+	    static void SetShaderDrawResourceCurrent(Span<const ShaderDrawResource> shaderDrawResourceSpan);
+		static Span<const ShaderDrawResource> GetShaderDrawResourceCurrent();
 
-		static std::array<Plane, 6>& GetCameraFrustumCurrent();
+		static const std::array<Plane, 6>& GetCameraFrustumCurrent();
 		static const CameraPackege& GetCameraPackegeCurrent();
 		static void ResetCurrentRenderPassPipline();
 
 		static void RenderingPassCurrent();
 		static void ClearCurrentPipline();
-		static bool IsInsideCurrentViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix);
 
 
-		static void ForEchStoredPassedRenderPass(const std::function<void(const RenderPass& pass)>& forEchElementFunc);
-		static void ForEchStoredPassedRenderPassRef(const std::function<void(RenderPass& pass)>& forEchElementFunc);
-		static void ForEchStoredPassedRenderPassIndex(const std::function<void(const RenderPass& pass, uint32_t index)>& forEchElementFunc);
-		static void ForEchStoredPassedRenderPassIndexRef(const std::function<void(RenderPass& pass, uint32_t index)>& forEchElementFunc);
+		static void ForEchStoredPassedRenderPass(const std::function<void(RenderPassCollectionView renderPassCollectionView)>& forEchElementFunc);
+		static void ForEchStoredPassedRenderPassIndex(const std::function<void(RenderPassCollectionView renderPassCollectionView, uint32_t index)>& forEchElementFunc);
 		static void PassedRenderPassToStart();
 
 		static void RenderSubmitSceneMain();
@@ -551,54 +548,15 @@ namespace Rynex {
 
 	private:
 
-		inline static void SetRenderPassNameFromRenderPass(RenderPass& renderPass, const std::string& name);
-		inline static void SetRenderTargetFromRenderPass(RenderPass& renderPass, const Shared<RenderTarget>& target);
 
-		inline static void InitFromRenderPassDisplayUB(RenderPass& renderPass);
-		inline static void InitFromRenderPassCameraUB(RenderPass& renderPass);
 
-		inline static void ShutdownRenderPass(RenderPass& renderPass);
-		inline static void ShutdownFromRenderPassDisplayUB(RenderPass& renderPass);
-		inline static void ShutdownFromRenderPassCameraUB(RenderPass& renderPass);
-
-		inline static void SetFromRenderPassCameraData(RenderPass& renderPass, const Camera& camera, const glm::mat4& matrix);
-		inline static void SetFromRenderPassCameraUB(RenderPass& renderPass);
-
-		// imageSize [ Size(x,y) / Offset(z,w) ]
-		inline static void SetFromRenderPassDisplayData(RenderPass& renderPass, const glm::ivec4& imgeSize);
-		inline static void SetFromRenderPassDisplayUB(RenderPass& renderPass);
-
-		inline static Shared<UniformBuffer>& GetPackegeCameraUniformFromRenderPass(RenderPass& renderPass);
-		inline static Shared<UniformBuffer>& GetViewUniformFromRenderPass(RenderPass& renderPass);
-		inline static Shared<UniformBuffer>& GetProjectionUniformFromRenderPass(RenderPass& renderPass);
-		inline static Shared<UniformBuffer>& GetProjectionViewUniformFromRenderPass(RenderPass& renderPass);
-		inline static Shared<UniformBuffer>& GetPositionUniformFromRenderPass(RenderPass& renderPass);
-		inline static Shared<UniformBuffer>& GetImageSizeUniformFromRenderPass(RenderPass& renderPass);
-		inline static Shared<RenderTarget>& GetRenderTargetFromRenderPass(RenderPass& renderPass);
-		inline static Shared<Framebuffer> GetFramebufferFromRenderPass(RenderPass& renderPass);
-		inline static std::array<Plane, 6>& GetCameraFrustumFromRenderPass(RenderPass& renderPass);
-		inline static glm::ivec4& GetImageSizeFromRenderPass(RenderPass& renderPass);
-		inline static const CameraPackege& GetCameraPackegeFromRenderPass(RenderPass& renderPass);
-
-		inline static const std::string& GetFromRenderPassName(RenderPass& renderPass);
-		inline static bool IsInsideFromRenderPassViewFrustum(RenderPass& renderPass, const AABB& aabb, const glm::mat4& modelMatrix);
-		inline static bool IsInsideFromRenderPassViewFrustum(RenderPass& renderPass, const Sphere& aabb, const glm::mat4& modelMatrix);
-		inline static bool IsInsideFromRenderPassViewFrustum(RenderPass& renderPass, const Plane& plane, const glm::mat4& modelMatrix);
-		inline static void RenderingPassFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass);
-		inline static void RenderingPassFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, const int mode);
-		inline static void ClearPiplineFromRenderPass(RenderPass& renderPass);
-		inline static void ResetFromRenderPassRenderPassPipline(RenderPass& renderPass);
+		inline static void RenderingPassFromRenderPass(RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass);
+		inline static void RenderingPassFromRenderPass(RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass, const int mode);
 		inline static PiplineSharedBaseVec& GetRenderPiplineFromRenderPass(RenderPass& renderPass);
 		inline static std::vector<ShaderDrawResource>& GetShaderDrawResourceFromRenderPass(RenderPass& renderPass);
 
 		inline static void RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass);
 		inline static void RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, int mode);
-
-		inline static bool IsInsideFromRenderPassViewFrustumAABB(const std::array<Plane, 6>& frustum, const glm::vec4& max, const glm::vec4& min);
-
-		inline static glm::vec4 GetGlobalEge(const glm::mat4& modelMatrix, const glm::vec3& ege);
-		inline static bool IsAABBIntersectWithePlane(const Plane& plane, const glm::vec4& max, const glm::vec4& min);
-
 
 		static void DrawRenderFromRenderPass(Shared<RenderTarget>& target);
 		static void DrawRenderFromRenderPass(Shared<RenderTarget>& target, int mode);
@@ -606,12 +564,12 @@ namespace Rynex {
 		static void DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target, int mode);
 		static void ClearRenderTargetFromRenderPass(Shared<RenderTarget>& target);
 
+	    static void RenderShaderDrawResourceSpan(Span<const ShaderDrawResource> shaderDrawResourceSpan);
+	    static void RenderShaderDrawResourceSpan(Span<const ShaderDrawResource> shaderDrawResourceSpan, const int mode);
 
-		static void RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec);
-		static void RenderShaderDrawResourceVec(std::vector<ShaderDrawResource>& shaderDrawResourceVec, const int mode);
-
-
-
+	    static void RenderShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec);
+	    static void RenderShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec, const int mode);
+	    static void BindShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec);
 		inline static bool s_Init = false;
 	    inline static bool s_EditorInit = false;
 	// private friend class --------------------------------------------------------------------------------------------------
