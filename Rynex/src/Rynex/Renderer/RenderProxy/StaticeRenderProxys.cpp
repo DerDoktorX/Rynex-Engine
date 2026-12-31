@@ -132,19 +132,7 @@ namespace Rynex {
     
     bool StaticeRenderProxys::CreateDrawListMain()
     {
-        using namespace Batch;
-        auto& renderProxyVec = m_RenderProxysListData.GetRenderProxyVec();
 
-
-        uint32_t proxyIndex = 0u;
-        uint32_t proxyCount = renderProxyVec.Size();
-
-
-       
-        if(s_TestDrawCall)
-        {
-            RY_CORE_TRACE("Test proxy render print msg funktion.");
-        }
 
 
         m_ProxyDrawCallGenarterMain.SetRenderTargetLayout(BufferLayout({
@@ -244,109 +232,58 @@ namespace Rynex {
         }
 #else
         
-        renderProxyVec.ForeachGroupView(
-            [this, proxyCount, &proxyIndex](RenderProxyKey renderProxyKey, ProxyGroupView groupView)-> void
-            {
-#if 1
-                m_ProxyDrawCallGenarterMain.SetProxyData(groupView.At(0));
-                m_ProxyDrawCallGenarterMain.NextDrawCall(groupView.At(0));
-                m_ProxyDrawCallGenarterMain.AddProxyData();
-                proxyIndex++;
-                const uint32_t groupCount = groupView.Size();
-                for (uint32_t i = 1u; i < groupCount; i++)
-                {
-                    RenderProxy& renderProxy = groupView.At(i);
-                    m_ProxyDrawCallGenarterMain.SetProxyData(renderProxy);
-                    m_ProxyDrawCallGenarterMain.AddProxyData();
-                    proxyIndex++;
-                }
-                
-
-                m_ProxyDrawCallGenarterMain.SetubShaderDrawList();
-#else
-                m_ProxyDrawCallGenarterMain.SubmiteDraw(groupView);
-#endif
-            }
-        );
-           
-#endif
-        
-        return proxyIndex == proxyCount;
+        return CreateDrawList(&m_ProxyDrawCallGenarterMain);
     }// cache
 
 
     bool StaticeRenderProxys::CreateDrawListCurent()
     {
+        m_ProxyDrawCallGenarterCurent.SetRenderTargetLayout(BufferLayout({}));
+        return CreateDrawList(&m_ProxyDrawCallGenarterCurent);
+    }
+
+    bool StaticeRenderProxys::CreateDrawList(ProxyDrawCallGenarter* proxyDrawCallGenarter)
+    {
         using namespace Batch;
-  
         auto& renderProxyVec = m_RenderProxysListData.GetRenderProxyVec();
-
-
 
         uint32_t proxyIndex = 0u;
         uint32_t proxyCount = renderProxyVec.Size();
 
-
-        if (s_TestDrawCall)
+        if(s_TestDrawCall)
         {
             RY_CORE_TRACE("Test proxy render print msg funktion.");
         }
-
-
-        m_ProxyDrawCallGenarterCurent.SetRenderTargetLayout(BufferLayout({}));
-#if 1
-        uint32_t drawIndex = 0;
-        while (proxyIndex < proxyCount)
-        {
-            RenderProxy& proxy = renderProxyVec.AtSortedProxy(proxyIndex);
-            RenderProxyKey renderProxyKey = proxy.GetKey();
-            // Renderer::GetDrawContext().PushScope("DrawCall", drawIndex);
-
-            m_ProxyDrawCallGenarterCurent.NextDrawCall(proxy);
-
-            // Renderer::GetDrawContext().PushScope("Entity", proxyIndex);
-            m_ProxyDrawCallGenarterCurent.AddProxyData();
-            // Renderer::GetDrawContext().PopScope();
-
-            proxyIndex++;
-
-            while (CheckProxyFromIndex(proxyIndex, proxyCount, m_ProxyDrawCallGenarterCurent))
-            {
-                RY_CORE_ASSERT(renderProxyKey == renderProxyVec.AtSortedProxy(proxyIndex).GetKey());
-                // Renderer::GetDrawContext().PushScope("Entity", proxyIndex);
-                m_ProxyDrawCallGenarterCurent.AddProxyData();
-                // Renderer::GetDrawContext().PopScope();
-
-                proxyIndex++;
-            }
-            m_ProxyDrawCallGenarterCurent.SetubShaderDrawList();
-            // Renderer::GetDrawContext().PopScope();
-            drawIndex++;
-            RY_CORE_ASSERT(renderProxyKey != renderProxyVec.AtSortedProxy(proxyIndex).GetKey());
-
-        }
-#else
-
         renderProxyVec.ForeachGroupView(
-            [this](RenderProxyKey renderProxyKey, ProxyGroupView groupView)
+            [this, proxyCount, &proxyIndex, proxyDrawCallGenarter](RenderProxyKey renderProxyKey, ProxyGroupView groupView)-> void
             {
-                auto& drawCallGenrater = m_ProxyDrawCallGenarterMain;
-
-                m_ProxyDrawCallGenarterMain.NextDrawCall(groupView.At(0));
-                for (RenderProxy& renderProxy : groupView)
+#if 1
+                proxyDrawCallGenarter->SetProxyData(groupView.At(0));
+                proxyDrawCallGenarter->NextDrawCall(groupView.At(0));
+                proxyDrawCallGenarter->AddProxyData();
+                proxyIndex++;
+                const uint32_t groupCount = groupView.Size();
+                for (uint32_t i = 1u; i < groupCount; i++)
                 {
-                    bool result = drawCallGenrater.SetProxyData(renderProxy);
-                    RY_CORE_ASSERT(!result);
-                    drawCallGenrater.AddProxyData();
+                    RenderProxy& renderProxy = groupView.At(i);
+                    proxyDrawCallGenarter->SetProxyData(renderProxy);
+                    proxyDrawCallGenarter->AddProxyData();
+                    proxyIndex++;
                 }
-                m_ProxyDrawCallGenarterMain.SetubShaderDrawList();
+
+
+                proxyDrawCallGenarter->SetubShaderDrawList();
+#else
+                m_ProxyDrawCallGenarterMain.SubmiteDraw(groupView);
+#endif
             }
         );
+
 #endif
 
         return proxyIndex == proxyCount;
     }
-    
+
     uint32_t StaticeRenderProxys::CreateToDrawList(const DrawRenderResource& drawResources, uint32_t proxyIndex)
     {
 #ifdef RY_SORT_KEY

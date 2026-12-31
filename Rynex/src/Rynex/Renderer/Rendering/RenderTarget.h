@@ -10,7 +10,8 @@
 
 
 namespace Rynex {
-	class PiplineSharedBaseVec;
+    class RenderPassCollectionScope;
+    class PiplineSharedBaseVec;
 	class PiplineRenderBase;
 
 
@@ -52,11 +53,6 @@ namespace Rynex {
 		uint32_t AddNewDrawPass(const Shared<Shader>& shader, Const_ShaderDrawResourceWeak_Ref shaderDrawList);
 
 		void BindFramebuffer()const;
-		int DrawBufferList();
-		int DrawBufferList(int renderMode);
-
-		int DrawSingle();
-		int DrawSingle(int renderMode);
 
 		void UnbindFB()const;
 
@@ -64,7 +60,6 @@ namespace Rynex {
 		void SortShaderDraw();
 		void SortList();
 		void SortedPiplineList();
-		void SortedPiplineAlphaList();
 
 		void ResizeView(const glm::ivec4& renderViewSize);
 		void ResizeView(const glm::vec4& renderViewSize);
@@ -72,8 +67,7 @@ namespace Rynex {
 		void ResizeView(const glm::vec2& offset, const glm::vec2& size) { ResizeView(glm::vec4{ size,  offset }); }
 
 		void ClearShaderDrawList();
-
-		void ClearFramebuffer() { m_FB = nullptr; m_ClearColorFuncVec.clear(); };
+		void ClearFramebuffer() { m_Framebuffer = nullptr; m_ClearColorFuncVec.clear(); };
 
 
 		void SetFramebuffer(const Shared<Framebuffer>& fb);
@@ -82,32 +76,14 @@ namespace Rynex {
 		void SetClearColorAttachment(uint32_t index, int clearColor);
 
 		std::vector<Shared<PiplineRenderBase>> GetPiplineRefVecCopy() const;
-
-
 		const std::vector<ShaderDrawResourceWeak>& GetShaderDrawList() const { return m_ShadeDrawList; }
-
-		const Shared<Framebuffer>& GetFramebuffer() const { return m_FB; }
-
-
+		const Shared<Framebuffer>& GetFramebuffer() const { return m_Framebuffer; }
 		bool HasShader(const Shared<Shader>& shader) const;
-
-		const glm::vec4& GetRenderViewSize() const { return m_RenderViewSize; }
+		const glm::ivec4& GetRenderViewSize() const { return m_RenderViewSize; }
 
 		void AddPipline(Shared<PiplineRenderBase> pipline);
-		void AddPiplineAlpha(Shared<PiplineRenderBase> pipline, float distance);
-
-		void SetPiplineAlphaDistend(uint32_t index, float distend);//distend
-
-		
-
-		int DrawPiplineList();
-		int DrawPiplineList(int mode);
-
-		int DrawAlphaPiplineList();
-		int DrawAlphaPiplineList(int mode);
 
 		void ClearPiplineList();
-		void ClearAlphaPiplineList();
 
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
 		uint32_t GetDrawListCount() const { return m_ShadeDrawList.Size(); }
@@ -118,7 +94,11 @@ namespace Rynex {
 
 		void ClearFramebufferImageList();
 		void ClearFramebufferDepth();
-		
+
+
+	    Span<ShaderDrawResource> GetShadeDrawResourceSpan();
+	    Span<Shared<PiplineRenderBase>> GetPiplineBaseSpan();
+	    Span<Shared<PiplineRenderBase>> GetAlphaPiplineBaseSpan();
 	private:
 		
 		static bool IsDataTypeValidToAttachment(const FramebufferTextureSpecification& frameTexSpec, const int& value);
@@ -158,7 +138,7 @@ namespace Rynex {
 
 		void CheckExecuteDrawList(uint32_t drawListCount);
 	private:
-		Shared<Framebuffer> m_FB;
+		Shared<Framebuffer> m_Framebuffer;
 		std::vector<std::function<void(const Shared<Framebuffer>&, uint32_t)>> m_ClearColorFuncVec;
 		glm::ivec4 m_RenderViewSize;	// Size(x,y) / Offset(z,w)
 #ifdef RY_SHADER_DRAW_LIST_SHEARD_PTR
@@ -167,11 +147,6 @@ namespace Rynex {
 		std::vector<ShaderDrawResource>		m_ShadeDrawList;
 #endif
 		std::vector<Shared<PiplineRenderBase>> m_PiplineBaseVec;
-
-
-		
-		std::vector<AlphaPiplineBase>		m_PiplineAlphaBaseVec;
-		
 
 	};
 #ifdef RY_SHADER_STORAGE_BUFFER_OBJECT_VARIANTS

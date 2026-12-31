@@ -241,7 +241,7 @@ namespace Rynex {
 	            {
 	                out << YAML::Key << "RenderTarget";
 	                out << YAML::BeginMap;
-	                glm::vec4 viewSize = renderTarget->GetRenderViewSize();
+	                glm::ivec4 viewSize = renderTarget->GetRenderViewSize();
 	                out << YAML::Key << "RenderViewSize" << YAML::Value << viewSize;
 	                const Shared<Framebuffer>& framebuffer = renderTarget->GetFramebuffer();
 	                if (nullptr != framebuffer)

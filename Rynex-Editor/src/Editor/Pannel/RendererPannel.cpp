@@ -102,21 +102,21 @@ namespace Rynex {
 		m_CurentTS = ts;
 		m_TimePast += ts.GetMillsecounds();
 		m_FramePasstCount++;
-		double timePoint = m_CurentTS.GetAppRuningTime();
-		int time = static_cast<int>(timePoint);
-		int restAutoHigestLowestTime = -1;
+		const double timePoint = m_CurentTS.GetAppRuningTime();
+		const int time = static_cast<int>(timePoint);
+		int restAutoHighestLowestTime = -1;
 		if(0 != m_RestFrameTimeExtrem)
-			restAutoHigestLowestTime = time % (m_RestFrameTimeExtrem);
+			restAutoHighestLowestTime = time % (m_RestFrameTimeExtrem);
 
-		static double lastFrameSecoundExe = 0.0;
-		double timeDiffernz = timePoint - lastFrameSecoundExe;
-		if (0 == restAutoHigestLowestTime && timeDiffernz >= m_RestFrameTimeExtrem)
+		static double lastFrameSecondExe = 0.0;
+		const double timeDifference = timePoint - lastFrameSecondExe;
+		if (0 == restAutoHighestLowestTime && m_RestFrameTimeExtrem <= timeDifference)
 		{
 			m_HigestTS[1] = m_HigestTS[0];
 			m_LowestTS[1] = m_LowestTS[0];
 			m_HigestTS[0] = TimeStep::CreateMin();
 			m_LowestTS[0] = TimeStep::CreateMax();
-			lastFrameSecoundExe = timePoint;
+			lastFrameSecondExe = timePoint;
 		}
 
 		if (m_TimePast >= 1000.0f)
@@ -133,30 +133,14 @@ namespace Rynex {
 
 		m_HigestTS[0] = m_CurentTS.GetMillsecounds() > m_HigestTS[0].GetMillsecounds() ? m_CurentTS : m_HigestTS[0];
 		m_LowestTS[0] = m_CurentTS.GetMillsecounds() < m_LowestTS[0].GetMillsecounds() ? m_CurentTS : m_LowestTS[0];
-		
-#if 0
-		constexpr float msTime = 1000.0f;
-		constexpr float showGrapfhTimeSec = 1.0f;
-		constexpr float showGrapfhTimeMs = msTime * showGrapfhTimeSec;
-		while (showGrapfhTimeMs <= m_FrameTimeGrafhShow)
-		{
-			m_FrameTimeGrafhShow -= m_FrameTimesVec.front();
-			m_FrameTimesVec.erase(m_FrameTimesVec.begin());
-		}
 
-		float deltatMsTime = ts.GetMillsecounds();
-		m_FrameTimeGrafhShow += deltatMsTime;
-		m_FrameTimesVec.push_back(deltatMsTime);
-		m_FirstFrameTimesIndex = 0;
-		m_EndFrameTimesIndex = m_FrameTimesVec.size();
-#else
 		
 		float deltatMsTime = ts.GetMillsecounds();
 		m_FrameTimesVec.at(m_EndFrameTimesIndex) = deltatMsTime;
 		
 		if (m_FirstFrameTimesIndex == m_VaildFrameTimeCount)
-		{	
-			float* srcPtr = m_FrameTimesVec.data() + m_FirstFrameTimesIndex;
+		{
+			const float* srcPtr = m_FrameTimesVec.data() + m_FirstFrameTimesIndex;
 			float* dstPtr = m_FrameTimesVec.data();
 
 			uint32_t bytesSize = sizeof(float) * m_VaildFrameTimeCount;
@@ -166,10 +150,7 @@ namespace Rynex {
 		}
 		m_FirstFrameTimesIndex++;
 		m_EndFrameTimesIndex++;
-#endif
-		
 
-		
 	}
 
 	void RendererPannel::OnImGuiRender()
@@ -184,7 +165,7 @@ namespace Rynex {
 			ImGuiRenderTimeAverage();
 			ImGuiRenderTimeAutoRest();
 			ImGuiRenderTimeLowest();
-			ImGuiRenderTimeHigest();
+			ImGuiRenderTimeHighest();
 			ImGuiDrawRenderTimeMic("Swap", m_SwapUpdateTimeMircoSec);
 			ImGuiDrawRenderTimeMic("ImGui", m_ImGuiUpdateTimeMircoSec);
 
@@ -206,22 +187,21 @@ namespace Rynex {
 
 			ImGuiRenderComputeInvoction();
 
-			if (ViewPortPannel* viewPortPannel = m_EditorLayer->GetViewPortPannel())
+			if (ViewPortPannel* viewPortPanel = m_EditorLayer->GetViewPortPannel())
 			{
-				
-				bool* staicresultion = viewPortPannel->GetStaicResultionState();
-				if(ImGui::Checkbox("Statice Reseultion", staicresultion))
-					viewPortPannel->OnStaicResultion();
-				glm::ivec2* size = viewPortPannel->GetStaicResultionSizePtr();
-				if(!*staicresultion)
+				bool* staticeResolution = viewPortPanel->GetStaicResultionState();
+				if(ImGui::Checkbox("Statice Resolution", staticeResolution))
+					viewPortPanel->OnStaicResultion();
+				glm::ivec2* size = viewPortPanel->GetStaicResultionSizePtr();
+				if(!*staticeResolution)
 				{
 					ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
 					ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
 				}
 					if (ImGui::DragInt2("Statice Size", glm::value_ptr(*size), 1.0f, 1, 8000))
-						viewPortPannel->OnStaicResultion();
+						viewPortPanel->OnStaicResultion();
 
-				if (!*staicresultion)
+				if (!*staticeResolution)
 				{
 					ImGui::PopItemFlag();
 					ImGui::PopStyleVar();
@@ -230,7 +210,8 @@ namespace Rynex {
 				ImGui::PushItemFlag(ImGuiItemFlags_Disabled, true);
 				ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * 0.5f);
 				int i = 0;
-				for(const auto& viewPort : viewPortPannel->GetViewPorts())
+			    const std::vector<Shared<ViewPort>>& viewPortVec = viewPortPanel->GetViewPorts();
+				for(const Shared<ViewPort>& viewPort : viewPortVec)
 				{
 					ImGui::Text("Viewport %i", i);
 					
@@ -377,21 +358,30 @@ namespace Rynex {
 		
 		if (m_FramTimerOpen)
 		{
-			ImGuiWindowFlags flags = ImGuiWindowFlags_None;
+            constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_None;
 			
 			ImGui::Begin("Frame Timer", &m_FramTimerOpen, flags);
 			constexpr float maxGraph = (1.0f / 50.0f) * 1000.0f;
 
 				
 
-			float textLineHeigth = 0.0f;
+			float textLineHeight = 0.0f;
 			ImVec2 region = ImGui::GetContentRegionAvail();
-			float regionSpaceX = region.x;
+			const float regionSpaceX = region.x;
 			region.x *= 6.0f / 8.0f;
-			float textSpaceX = regionSpaceX - region.x;
+			const float textSpaceX = regionSpaceX - region.x;
 			glm::vec4 color = glm::vec4{ 0.05f, 0.95f, 0.01f, 1.0f };
-			ImVec2 curserPosBegin = ImGui::GetCursorScreenPos();
-			textLineHeigth = ImGuiPerfomeceRendering::DrawVerticleBarVec("Frame Time", region, textSpaceX, m_FrameTimesVec, m_FirstFrameTimesIndex, m_EndFrameTimesIndex ,color, textLineHeigth);
+			const ImVec2 curserPosBegin = ImGui::GetCursorScreenPos();
+			textLineHeight = ImGuiPerfomeceRendering::DrawVerticleBarVec(
+			    "Frame Time"
+			    , region
+			    , textSpaceX
+			    , m_FrameTimesVec
+			    , m_FirstFrameTimesIndex
+			    , m_EndFrameTimesIndex
+			    , color
+			    , textLineHeight
+			);
 			ImGui::SetCursorScreenPos(curserPosBegin);
 			color.g = 0.0f;
 			color.b = 1.0f;
@@ -405,8 +395,8 @@ namespace Rynex {
 
 	
 
-	void RendererPannel::ImGuiRenderTimeAverage()
-	{
+	void RendererPannel::ImGuiRenderTimeAverage() const
+    {
 		ImGui::PushID("##ImGuiRenderTimeAverage");
 
 		ImGui::Text("Update Time: %.2f milsec", m_AveregeTime.SecFrame);
@@ -414,52 +404,45 @@ namespace Rynex {
 		ImGui::PopID();
 	}
 
-	void RendererPannel::ImGuiRenderTimeHigest()
-	{
-		float fps = m_HigestTS[1].GetFPS();
-		float sec = m_HigestTS[1].GetMillsecounds();
+	void RendererPannel::ImGuiRenderTimeHighest() const
+    {
+		const float fps = m_HigestTS[1].GetFPS();
+		const float sec = m_HigestTS[1].GetMillsecounds();
 		ImGui::PushID("##ImGuiRenderTimeHighest");
 #if 0
-		ImGui::Text("Higest: Time(%.1f) / FPS(%.1f)", sec, fps);
+		ImGui::Text("Highest: Time(%.1f) / FPS(%.1f)", sec, fps);
 #else
 		ImGui::Text("Highest: Time(%.1f)", sec, fps);
 #endif
 		ImGui::PopID();
 	}
 
-	void RendererPannel::ImGuiRenderTimeLowest()
-	{
-		float fps = m_LowestTS[1].GetFPS();
-		float sec = m_LowestTS[1].GetMillsecounds();
+	void RendererPannel::ImGuiRenderTimeLowest() const
+    {
+		const float sec = m_LowestTS[1].GetMillsecounds();
 
 		ImGui::PushID("##ImGuiRenderTimeLowest");
-#if 0
-		ImGui::Text("Lowest: Time(%.1f) / FPS(%.1f)", sec, fps);
-#else
-		ImGui::Text("Higest: Time(%.1f)", sec, fps);
-#endif
+		ImGui::Text("Highest: Time(%.1f)", sec);
 
 		ImGui::PopID();
 
 	}
 
-	void RendererPannel::ImGuiDrawRenderTimeMic(const std::string& name, int64_t renderUpdateTimeMicroSec)
-	{
+	void RendererPannel::ImGuiDrawRenderTimeMic(const std::string& name, const int64_t valueRenderUpdateTimeMicroSec) const
+    {
 
-		std::string idName = "##ImGuiImGuiDrawRenderTimeMic" + name;
+		const std::string idName = "##ImGuiImGuiDrawRenderTimeMic" + name;
 		const char* idNameStr = idName.c_str();
 		ImGui::PushID(idNameStr);
-		int renderUpdateTimeMicroSecI = static_cast<int>(renderUpdateTimeMicroSec);
-		int frameTimeMicroSec = static_cast<int>(m_FrameTimeMircoSecDisplay);
-
-		double renderUpdateTimeMicroSecD = static_cast<double>(renderUpdateTimeMicroSec);
-		double frameTimeMicroSecD = static_cast<double>(m_FrameTimeMircoSecDisplay);
 
 
-		double prozentFormFrameTime = (renderUpdateTimeMicroSecD / frameTimeMicroSecD) * 100.0;
+		const double renderUpdateTimeMicroSec = static_cast<double>(valueRenderUpdateTimeMicroSec);
+		const double frameTimeMicroSec = static_cast<double>(m_FrameTimeMircoSecDisplay);
+
+		const double percentFormFrameTime = (renderUpdateTimeMicroSec / frameTimeMicroSec) * 100.0f;
 
 		const char* nameStr = name.c_str();
-		ImGui::Text("%s: Time(%lli) microsec / Prozent from Frame Time: %.3lf %%", nameStr, renderUpdateTimeMicroSec, prozentFormFrameTime);
+		ImGui::Text("%s: Time(%lli) microsec / percent from Frame Time: %.3lf %%", nameStr, renderUpdateTimeMicroSec, percentFormFrameTime);
 
 		ImGui::PopID();
 	}
@@ -603,13 +586,14 @@ namespace Rynex {
 
 	void RendererPannel::ImGuiRenderComputeInvoction()
 	{
-		if(ViewPortPannel* viewPortPannel = m_EditorLayer->GetViewPortPannel())
+		if(ViewPortPannel* viewPortPanel = m_EditorLayer->GetViewPortPannel())
 		{
 			ImGui::Text("ViewPort Compute");
 
-			if (ImGui::InputInt3("Invoction Grupp", glm::value_ptr(m_ComputeInvoction)))
+			if (ImGui::InputInt3("Invocation Group", glm::value_ptr(m_ComputeInvoction)))
 			{
-				viewPortPannel->SetComputeInvocation(static_cast<glm::vec3>(m_ComputeInvoction));
+			    const glm::vec3 computeInvocationGroup(m_ComputeInvoction);
+				viewPortPanel->SetComputeInvocation(computeInvocationGroup);
 			}
 		}
 	}
@@ -630,10 +614,10 @@ namespace Rynex {
 		const char* nameStr = name.c_str();
 
 		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2{ 4, 4 });
-		bool opende = ImGui::TreeNodeEx(&id, flags, nameStr);
+		bool open = ImGui::TreeNodeEx(&id, flags, nameStr);
 		ImGui::PopStyleVar();
 
-		if(opende)
+		if(open)
 		{
 			for (const ViewPassStorage& viewPass : vec)
 			{
@@ -648,14 +632,14 @@ namespace Rynex {
 
 	void RendererPannel::ImGuiRenderViewPass(uint32_t id, const ViewPassStorage& viewPass)
 	{
-		int slot = viewPass.m_Slot;
-		std::string name = "Slot: " + std::to_string(slot);
+		const int slot = viewPass.m_Slot;
+		const std::string name = "Slot: " + std::to_string(slot);
 
-		std::string idName = name + std::to_string(id);
-		const char* idNameStr = idName.c_str();
+		const std::string nameId = name + std::to_string(id);
+		const char* nameIdStr = nameId.c_str();
 		
-		ImGui::PushID(idNameStr);
-		std::string_view viewStringViewPassType = magic_enum::enum_name(viewPass.m_Type);
+		ImGui::PushID(nameIdStr);
+		const std::string_view viewStringViewPassType = magic_enum::enum_name(viewPass.m_Type);
 		const char* nameStr = name.c_str();
 		const char* strViewPassType = viewStringViewPassType.data();
 
@@ -685,24 +669,29 @@ namespace Rynex {
 	{
 		RenderSettings& setings = Renderer::GetRenderSettings();
 		bool& testDrawCall = StaticeRenderProxys::GetTestDrawCall();
-		bool& renderProxyInstaecing = StaticeRenderProxys::GetRenderProxyInstaecing();
-		bool& useDyamincDatatStruct = StaticeRenderProxys::GetUseDyamincDatatStruct();
-        bool useDyamincDatatStructCopy = useDyamincDatatStruct;
+		bool& renderProxyInstancing = StaticeRenderProxys::GetRenderProxyInstaecing();
+		bool& useDynamicDatatStruct = StaticeRenderProxys::GetUseDyamincDatatStruct();
+        bool useDynamicDatatStructCopy = useDynamicDatatStruct;
 #ifdef RY_ALBEDO_TEXTURE_ARRAY
-		bool& testTexturArray = StaticeRenderProxys::GetTestTexturArray();
+		bool& testTextureArray = StaticeRenderProxys::GetTestTexturArray();
 #endif
 
 		ImGuiFlagsUser::CheckBoxBoolListUI({ 
 			IMGUI_BOOL_CHECK_BOX(setings.useSceneRenderModeInMainPass)
-			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawPipelinesFromRenderTarget)
-			, IMGUI_BOOL_CHECK_BOX(setings.m_SortBeforeDrawFromRenderTarget)
-			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawShaderDrawListFromRenderTarget)
-			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawRenderProxy)
-			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawPipelinesFromRenderPass)
-			, IMGUI_BOOL_CHECK_BOX(setings.m_SubmitSceneEntityTo3DRender)
+		    , IMGUI_BOOL_CHECK_BOX(setings.m_DrawRenderProxy)
+		    , IMGUI_BOOL_CHECK_BOX(setings.m_SubmitSceneEntityTo3DRender)
+
+			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawFromRenderPass)
+
+			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawFromRenderTarget)
+		    , IMGUI_BOOL_CHECK_BOX(setings.m_RenderTarget_Sort_RenderPiplineBase_Before_Render)
+
+			, IMGUI_BOOL_CHECK_BOX(setings.m_RenderFromRenderPiplineBase)
+			, IMGUI_BOOL_CHECK_BOX(setings.m_RenderFromShaderDrawResource)
+
 			, IMGUI_BOOL_CHECK_BOX(testDrawCall)
-			, IMGUI_BOOL_CHECK_BOX(renderProxyInstaecing)
-			, IMGUI_BOOL_CHECK_BOX(useDyamincDatatStruct)
+			, IMGUI_BOOL_CHECK_BOX(renderProxyInstancing)
+			, IMGUI_BOOL_CHECK_BOX(useDynamicDatatStruct)
 
 #ifdef RY_ALBEDO_TEXTURE_ARRAY
 			, IMGUI_BOOL_CHECK_BOX(testTexturArray)

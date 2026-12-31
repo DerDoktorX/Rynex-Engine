@@ -134,7 +134,7 @@ namespace Rynex {
     Shared<T> StoredBufferController<T>::Create(const StoredKey& key)
     {
         static_assert(false, "no default implementation!");
-        return Ref<T>(nullptr);
+        return Shared<T>(nullptr);
     }
 
     template<>
@@ -168,7 +168,7 @@ namespace Rynex {
     Shared<T> UniqueBufferController<T, N>::Create(const ConstructData& data)
     {
         static_assert(false, "no default implementation!");
-        return Ref<T>(nullptr);
+        return Shared<T>(nullptr);
     }
 
     template<>

@@ -1,45 +1,9 @@
 #pragma once
 // RenderPassCollectionView created in Project Rynex-Rendering on 27/12/2026.
-#include <Rynex/Renderer/Camera/Camera.h>
-#include <Rynex/Renderer/Rendering/PiplineVec.h>
-#include <Rynex/Renderer/Rendering/RenderTarget.h>
+#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
+
 
 namespace Rynex {
-    class RenderPassCollection;
-
-    struct CameraPackege
-    {
-        glm::mat4 m_ViewMatrix;
-        glm::mat4 m_ProjectionMatrix;
-        glm::mat4 m_ViewProjectionMatrix; // VP
-        // glm::mat4 ScaledTransformViewProjectionMatrix; // Matrix: STVP  that is M = VP * 0.5 + 0.5, for texure world space
-        glm::vec4 m_Position;
-        glm::vec4 m_Direction;
-    };
-    struct RenderPass
-    {
-        std::string m_Name;
-        glm::mat4 m_ModelMatrix;
-        CameraPackege m_CameraDataPackege;
-        glm::ivec4 m_ImageSize;
-        glm::mat4 m_DebugMatrix;
-        std::array<Plane, 6> m_BoundingArray;
-        PiplineSharedBaseVec m_PiplineRefBaseVec;
-        std::vector<ShaderDrawResource> m_ShaderDrawVec;
-
-        Shared<RenderTarget> m_RenderTarget;
-        Shared<UniformBuffer> m_ViewMatrixUB;
-        Shared<UniformBuffer> m_ProjectionMatrixUB;
-        Shared<UniformBuffer> m_ProjectionViewMatrixUB;
-        Shared<UniformBuffer> m_PositionUB;
-        Shared<UniformBuffer> m_CameraDataPackBufferUB;
-        Shared<UniformBuffer> m_ImageSizeUB;
-        Shared<UniformBuffer> m_DirectionUB;
-
-        RenderPass() = default;
-        RenderPass(const RenderPass&) = default;
-    };
-
 
     class RenderPassCollectionView
     {
@@ -68,13 +32,14 @@ namespace Rynex {
         RenderPassCollectionView& operator=(const RenderPassCollectionView& right);
     private:
 
-        explicit RenderPassCollectionView(RenderPass const* renderPass);
+        explicit RenderPassCollectionView(RenderPassCollectionScope renderPass);
 
 
     // private member variable -----------------------------------------------------------------------------------------------
-        RenderPass const* m_RenderPassPtr;
-    // private member variable -----------------------------------------------------------------------------------------------
+        RenderPassCollectionScope m_RenderPassCollectionScope;
+        // friend -----------------------------------------------------------------------------------------------------------------
         friend RenderPassCollection;
+        friend RenderPassCollectionScope;
     };
 
 }

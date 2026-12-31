@@ -3,7 +3,7 @@
 
 #include <Rynex/Renderer/Rendering/Renderer.h>
 #include <Rynex/Renderer/RenderCommand.h>
-
+#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
 
 namespace Rynex {
 
@@ -204,12 +204,12 @@ namespace Rynex {
 		return m_ManagingMode;
 	}
 
-	void SingleMeshPiplineRenderShade::DrawNow()
+	void SingleMeshPiplineRenderShade::DrawNow(RenderPassCollectionScope& renderPassCollectionScope)
 	{
-		DrawNow(m_RenderMode);
+		DrawNow(renderPassCollectionScope, m_RenderMode);
 	}
 
-	void SingleMeshPiplineRenderShade::DrawNow(int flags)
+	void SingleMeshPiplineRenderShade::DrawNow(RenderPassCollectionScope& renderPassCollectionScope, int flags)
 	{
 		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 
@@ -521,13 +521,14 @@ namespace Rynex {
 		return m_ManagingMode;
 	}
 
-	void SingleMeshPiplineRenderDepth::DrawNow()
+	void SingleMeshPiplineRenderDepth::DrawNow(RenderPassCollectionScope& renderPassCollectionScope)
 	{
-		DrawNow(m_RenderMode);
+		DrawNow(renderPassCollectionScope, m_RenderMode);
 	}
 
-	void SingleMeshPiplineRenderDepth::DrawNow(const int flags)
+	void SingleMeshPiplineRenderDepth::DrawNow(RenderPassCollectionScope& renderPassCollectionScope, const int flags)
 	{
+
 		const Shared<MeshSingle>& meshSingle = m_SingleMeshObject.m_MeshSingle;
 
 		if (nullptr == m_Shader
@@ -542,6 +543,7 @@ namespace Rynex {
 		const Mesh::PerDrawObject& drawElement = meshSingle->GetDepthPerDrawObjectIndirect();
 		RenderCommand::SetMode(flags);
 		BindResources();
+
 
 		RenderCommand::DrawElement(m_VertexArray, drawElement);
 	}

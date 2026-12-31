@@ -160,6 +160,7 @@ namespace Rynex {
 		storeSubmiteVAO.Check();
 		storeSubmiteVAO.Reset();
 		m_BatchRenderObjectVAOPtr = storeSubmiteVAO.GetDataEndPtr();
+	    RY_CORE_ASSERT(nullptr!=m_BatchRenderObjectVAOPtr, "No valid ptr received!");
 		PertepairNewDrawCall();
 	}
 
@@ -313,6 +314,7 @@ namespace Rynex {
 
 	void ProxyDrawCallGenarter::AddProxyDataDynamic()
 	{
+	    RY_CORE_ASSERT(nullptr!=m_BatchRenderObjectVAOPtr, "nullptr invalid");
 		AddDataArray(0, m_BatchRenderObjectVAOPtr->renderObjectDynamicElementStruct, m_BatchRenderObjectVAOPtr->currentIndex);
 		m_BatchRenderObjectVAOPtr->needUpdate = true;
 		m_BatchRenderObjectVAOPtr->currentIndex++;

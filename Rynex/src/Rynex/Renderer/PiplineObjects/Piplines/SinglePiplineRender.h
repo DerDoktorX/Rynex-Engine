@@ -126,8 +126,8 @@ namespace Rynex {
 		virtual void SetRenderFlags(int flags) override;
 		virtual int GetRenderFlags() const override;
 		
-		virtual void DrawNow() override;
-		virtual void DrawNow(int flags) override;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope) override;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope, int flags) override;
 
 		virtual uint32_t GetCurrentEntityRender() const override;
 		virtual uint32_t GetMaxEntityRender() const override;
@@ -302,8 +302,8 @@ namespace Rynex {
 		virtual void SetRenderFlags(int flags) override;
 		virtual int GetRenderFlags() const override;
 
-		virtual void DrawNow() override;
-		virtual void DrawNow(int flags) override;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope) override;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope, int flags) override;
 
 		virtual uint32_t GetCurrentEntityRender() const override;
 		virtual uint32_t GetMaxEntityRender() const override;

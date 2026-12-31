@@ -14,6 +14,7 @@
 #define RY_INSTANCE_MESH_PIPLINE_RENDER_DEPTH_TEMPLATE
 #define RY_INSTANCE_MESH_PIPLINE_RENDER_SHAPE_TEMPLATE
 namespace Rynex {
+    class RenderPassCollectionScope;
 
     class InstanceMeshPiplineRenderBase : public PiplineRenderBase
 	{
@@ -54,8 +55,8 @@ namespace Rynex {
 		virtual void SetRenderFlags(int flags) override { m_RenderMode = flags; }
 		virtual int GetRenderFlags() const override { return m_RenderMode; };
 
-		virtual void DrawNow() override;
-		virtual void DrawNow(int flags) override = 0;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope) override;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope, int flags) override = 0;
 
 		virtual uint32_t GetCurrentEntityRender() const override { return m_InstanceCount; }
 		virtual uint32_t GetMaxEntityRender() const override { return State_MaxEntityRender; }
@@ -88,26 +89,7 @@ namespace Rynex {
 			if (nullptr == b)
 				result = result | notValidState;
 		}
-        // template<typename ...Args>
-        // constexpr static uint64_t GetResourceNumber(const Args&... resourcePair)
-        // {
-        //     va_list ap;
-        //     va_start(ap, resourcePair);
-        //     int max = va_arg(ap, int);
-        //     return 0ull;
-        // }
-//
-        // template<typename T>
-        // constexpr static uint64_t GetResourceNumber(const std::pair<const Ref<T>&, const uint64_t>& resourcePair)
-        // {
-        //     uint64_t number = 0ull;
-        //     const Ref<T>& resource = resourcePair.first;
-        //     const uint64_t bindingSlot = resourcePair.second;
-        //     const uint64_t numberAlbedo = reinterpret_cast<uint64_t>(resource.get());
-        //     constexpr uint64_t bitsPerBinding = PiplineRenderBase::Hash_BindingPointMultiplyNumberBitMove;
-        //     number |= numberAlbedo << (bindingSlot * bitsPerBinding);
-        //     return number;
-        // }
+
 	protected:
 
 

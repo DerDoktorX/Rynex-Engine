@@ -422,6 +422,7 @@ namespace Rynex {
 
 #else
 		Shared<RenderTarget> target = Renderer::GetRenderTargetMain();
+	    RY_CORE_ASSERT(nullptr != target, "RenderTarget is nullptr!");
 		RenderTarget& targetMain = *(target.get());
 		Shared<UniformBuffer> camerPackedUB = Renderer::GetPackegeCameraUniformMain();
 		Shared<UniformBuffer> displayUB = Renderer::GetPackegeCameraUniformMain();

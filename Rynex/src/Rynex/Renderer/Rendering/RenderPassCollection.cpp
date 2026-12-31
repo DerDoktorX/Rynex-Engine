@@ -4,12 +4,12 @@
 
 #include <Rynex/Renderer/RenderMath.h>
 #include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
-
+#include <Rynex/Renderer/Rendering/RenderPassCollectionView.h>
 
 namespace Rynex {
     RenderPassCollection::RenderPassCollection()
         : m_RenderPassStorage()
-        , m_RenderPassCollectionView(nullptr)
+        , m_RenderPassCollectionScope(nullptr)
     {
         Prepare();
     }
@@ -22,45 +22,39 @@ namespace Rynex {
 
     void RenderPassCollection::SetName(const std::string& name)
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.SetName(name);
+        m_RenderPassCollectionScope.SetName(name);
     }
 
     void RenderPassCollection::SetRenderCamera(const glm::mat4& model, const Camera& camera)
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.SetRenderCamera(model, camera);
+        m_RenderPassCollectionScope.SetRenderCamera(model, camera);
     }
 
     void RenderPassCollection::SetRenderTarget(const Shared<RenderTarget>& renderTarget)
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.SetRenderTarget(renderTarget);
+        m_RenderPassCollectionScope.SetRenderTarget(renderTarget);
     }
 
     void RenderPassCollection::SetViewSize(const glm::ivec4& imageSize)
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.SetViewSize(imageSize);
+        m_RenderPassCollectionScope.SetViewSize(imageSize);
     }
 
     void RenderPassCollection::SetViewSizeUniform()
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.SetViewSizeUniform();
+        m_RenderPassCollectionScope.SetViewSizeUniform();
     }
 
     void RenderPassCollection::SetShaderDrawResource(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.SetShaderDrawResource(shaderDrawResourceSpan);
+        m_RenderPassCollectionScope.SetShaderDrawResource(shaderDrawResourceSpan);
     }
 
 
     void RenderPassCollection::Prepare()
     {
         m_RenderPassStorage.Check();
-        m_RenderPassCollectionView = RenderPassCollectionView(
+        m_RenderPassCollectionScope = RenderPassCollectionScope(
             m_RenderPassStorage.GetDataEndPtr()
         );
     }
@@ -77,14 +71,12 @@ namespace Rynex {
 
     void RenderPassCollection::ResetPipline()
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.ResetPipline();
+        m_RenderPassCollectionScope.ResetPipline();
     }
 
     void RenderPassCollection::ClearPipline()
     {
-        RenderPassCollectionScope scope = GetRenderPassCollectionScope();
-        scope.ClearPipline();
+        m_RenderPassCollectionScope.ClearPipline();
     }
 
     void RenderPassCollection::ResetFrame()
@@ -93,15 +85,11 @@ namespace Rynex {
         Prepare();
     }
 
-    RenderPassCollectionView RenderPassCollection::GetRenderPassView(const uint32_t viewIndex) const
+
+    RenderPassCollectionView RenderPassCollection::GetRenderPassCollectionView(const uint32_t viewIndex)
     {
-        const uint32_t count = GetCount();
-        RY_CORE_ASSERT(viewIndex < count, "index: {} outside valid range off {}!", viewIndex, count);
-        RenderPass const* renderPassPtr = m_RenderPassStorage.GetPtr(viewIndex);
-        const RenderPassCollectionView view(
-            renderPassPtr
-        );
-        return view;
+        RenderPassCollectionScope renderPassCollectionScope = GetRenderPassCollectionScope();
+        return RenderPassCollectionView(renderPassCollectionScope);
     }
 
     RenderPassCollectionScope RenderPassCollection::GetRenderPassCollectionScope(const uint32_t scopeIndex)
@@ -115,32 +103,32 @@ namespace Rynex {
 
     Shared<UniformBuffer> RenderPassCollection::GetPackegeCameraUniform() const
     {
-        return m_RenderPassCollectionView.GetPackegeCameraUniform();
+        return m_RenderPassCollectionScope.GetPackegeCameraUniform();
     }
 
     Shared<UniformBuffer> RenderPassCollection::GetProjectionUniform() const
     {
-        return m_RenderPassCollectionView.GetProjectionUniform();
+        return m_RenderPassCollectionScope.GetProjectionUniform();
     }
 
     Shared<UniformBuffer> RenderPassCollection::GetProjectionViewUniform() const
     {
-        return m_RenderPassCollectionView.GetProjectionViewUniform();
+        return m_RenderPassCollectionScope.GetProjectionViewUniform();
     }
 
     Shared<UniformBuffer> RenderPassCollection::GetPositionUniform() const
     {
-        return m_RenderPassCollectionView.GetPositionUniform();
+        return m_RenderPassCollectionScope.GetPositionUniform();
     }
 
     Shared<UniformBuffer> RenderPassCollection::GetImageSizeUniform() const
     {
-        return m_RenderPassCollectionView.GetImageSizeUniform();
+        return m_RenderPassCollectionScope.GetImageSizeUniform();
     }
 
     Shared<UniformBuffer> RenderPassCollection::GetViewUniform() const
     {
-        return m_RenderPassCollectionView.GetViewUniform();
+        return m_RenderPassCollectionScope.GetViewUniform();
     }
 
     PiplineSharedBaseVec& RenderPassCollection::GetRenderPipline()
@@ -151,42 +139,42 @@ namespace Rynex {
 
     const PiplineSharedBaseVec& RenderPassCollection::GetRenderPipline() const
     {
-        return m_RenderPassCollectionView.GetRenderPipline();
+        return m_RenderPassCollectionScope.GetRenderPiplineVec();
     }
 
     const CameraPackege& RenderPassCollection::GetCameraPackege() const
     {
-        return m_RenderPassCollectionView.GetCameraPackege();
+        return m_RenderPassCollectionScope.GetCameraPackege();
     }
 
     Span<const ShaderDrawResource> RenderPassCollection::GetShaderDrawResource() const
     {
-        return m_RenderPassCollectionView.GetShaderDrawResource();
+        return m_RenderPassCollectionScope.GetShaderDrawResourceSpan();
     }
 
     const std::array<Plane, 6>& RenderPassCollection::GetCameraFrustum() const
     {
-        return m_RenderPassCollectionView.GetCameraFrustum();
+        return m_RenderPassCollectionScope.GetCameraFrustum();
     }
 
     Shared<RenderTarget> RenderPassCollection::GetRenderTarget() const
     {
-        return m_RenderPassCollectionView.GetRenderTarget();
+        return m_RenderPassCollectionScope.GetRenderTarget();
     }
 
     Shared<Framebuffer> RenderPassCollection::GetFramebuffer() const
     {
-        return m_RenderPassCollectionView.GetFramebuffer();
+        return m_RenderPassCollectionScope.GetFramebuffer();
     }
 
     const std::string& RenderPassCollection::GetName() const
     {
-        return m_RenderPassCollectionView.GetName();
+        return m_RenderPassCollectionScope.GetName();
     }
 
     bool RenderPassCollection::IsEmpty() const
     {
-        return m_RenderPassCollectionView.IsEmpty() || m_RenderPassStorage.IsEmpty();
+        return m_RenderPassCollectionScope.IsEmpty() || m_RenderPassStorage.IsEmpty();
     }
 
     uint32_t RenderPassCollection::GetIndex() const
@@ -204,7 +192,5 @@ namespace Rynex {
         RenderPass* renderPassPtr = m_RenderPassStorage.GetDataEndPtr();
         return RenderPassCollectionScope(renderPassPtr);
     }
-
-
 
 }

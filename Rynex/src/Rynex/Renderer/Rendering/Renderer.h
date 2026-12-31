@@ -59,14 +59,25 @@ namespace Rynex {
 		bool useSceneRenderModeInMainPass = true;
 		bool m_GammaBackgroundCorrection = true;
 
+#if 0
 		bool m_DrawPipelinesFromRenderTarget = false;
 		bool m_SortBeforeDrawFromRenderTarget = false;// sortBeforeDrawFromRenderTarget
 		bool m_DrawPipelinesFromRenderPass = true;
 		bool m_DrawShaderDrawListFromRenderTarget = false;
 		bool m_DrawShaderDrawListFromRenderPass = true;
+#else
+	    bool m_DrawFromRenderTarget = false;
+	    bool m_RenderTarget_Sort_RenderPiplineBase_Before_Render = false;
+
+	    bool m_DrawFromRenderPass = true;
+
+	    bool m_RenderFromRenderPiplineBase = true;
+	    bool m_RenderFromShaderDrawResource = true;
+#endif
 
 		bool m_DrawRenderProxy = false;// true;
 		bool m_SubmitSceneEntityTo3DRender = true; // false;
+
 	};
 
 
@@ -550,25 +561,19 @@ namespace Rynex {
 
 
 
-		inline static void RenderingPassFromRenderPass(RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass);
-		inline static void RenderingPassFromRenderPass(RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass, const int mode);
-		inline static PiplineSharedBaseVec& GetRenderPiplineFromRenderPass(RenderPass& renderPass);
-		inline static std::vector<ShaderDrawResource>& GetShaderDrawResourceFromRenderPass(RenderPass& renderPass);
+		inline static void RenderingPassFromRenderPass(RenderPassCollectionScope& renderPassCollectionViewScope, StatusRenderPasses& statePass);
+		inline static void RenderingPassFromRenderPass(RenderPassCollectionScope& renderPassCollectionViewScope, StatusRenderPasses& statePass, int mode);
 
-		inline static void RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass);
-		inline static void RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, int mode);
+	    inline static void RenderPiplineRenderBaseSpan(RenderPassCollectionScope& renderPassCollectionViewScope, Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan);
+	    inline static void RenderPiplineRenderBaseSpan(RenderPassCollectionScope& renderPassCollectionViewScope, Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan, int mode);
 
-		static void DrawRenderFromRenderPass(Shared<RenderTarget>& target);
-		static void DrawRenderFromRenderPass(Shared<RenderTarget>& target, int mode);
-		static void DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target);
-		static void DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target, int mode);
 		static void ClearRenderTargetFromRenderPass(Shared<RenderTarget>& target);
 
-	    static void RenderShaderDrawResourceSpan(Span<const ShaderDrawResource> shaderDrawResourceSpan);
-	    static void RenderShaderDrawResourceSpan(Span<const ShaderDrawResource> shaderDrawResourceSpan, const int mode);
+	    static void RenderShaderDrawResourceSpan(Span<ShaderDrawResource> shaderDrawResourceSpan);
+	    static void RenderShaderDrawResourceSpan(Span<ShaderDrawResource> shaderDrawResourceSpan, int mode);
 
 	    static void RenderShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec);
-	    static void RenderShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec, const int mode);
+	    static void RenderShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec,  int mode);
 	    static void BindShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec);
 		inline static bool s_Init = false;
 	    inline static bool s_EditorInit = false;

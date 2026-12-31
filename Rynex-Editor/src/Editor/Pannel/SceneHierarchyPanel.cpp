@@ -1043,7 +1043,8 @@ namespace Rynex {
 
 
 		glm::ivec4 viewSsize = target->GetRenderViewSize();
-		if (UI::DrawIVec4ControllerR("RenderSize", viewSsize, glm::ivec4{ 1, 1, 0, 0 }, 80.0f))
+	    const glm::ivec4 resetValuesView( 1, 1, 0, 0 );
+		if (UI::DrawIVec4ControllerR("RenderSize", viewSsize, resetValuesView, 80.0f))
 		{
 			target->ResizeView(viewSsize);
 		}

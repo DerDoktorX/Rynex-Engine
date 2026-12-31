@@ -151,6 +151,7 @@ namespace Rynex {
 	private:
 		bool CreateDrawListMain();
 		bool CreateDrawListCurent();
+	    bool CreateDrawList(ProxyDrawCallGenarter* proxyDrawCallGenarter);
 
 		uint32_t CreateToDrawList(const DrawRenderResource& drawResources, uint32_t proxyIndex);
 

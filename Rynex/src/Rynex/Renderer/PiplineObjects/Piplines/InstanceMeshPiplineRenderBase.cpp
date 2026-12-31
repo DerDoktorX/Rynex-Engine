@@ -2,6 +2,7 @@
 #include "InstanceMeshPiplineRenderBase.h"
 #include <Rynex/Renderer/API/Buffer.h>
 #include <Rynex/Renderer/API/Shader.h>
+#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
 
 namespace Rynex {
 
@@ -32,27 +33,27 @@ namespace Rynex {
         m_OutPut = output;
     }
 
-    void InstanceMeshPiplineRenderBase::SetCameraUniformBuffer(Shared<UniformBuffer> camerbuffer)
+    void InstanceMeshPiplineRenderBase::SetCameraUniformBuffer(Shared<UniformBuffer> cameraBuffer)
     {
-        m_CameraBuffer = camerbuffer;
+        m_CameraBuffer = cameraBuffer;
 
     }
 
-    void InstanceMeshPiplineRenderBase::SetDisplayUniformBuffer(Shared<UniformBuffer> dispalaybuffer)
+    void InstanceMeshPiplineRenderBase::SetDisplayUniformBuffer(Shared<UniformBuffer> displayBuffer)
     {
     }
 
 
 
-    void InstanceMeshPiplineRenderBase::SetDataMangingFlags(PiplineManagingState flags)
+    void InstanceMeshPiplineRenderBase::SetDataMangingFlags(const PiplineManagingState flags)
     {
         RY_CORE_WARN("This PiplineManagingState is changing nothing on this is a one Render Object Call");
         m_ManagingMode = flags;
     }
 
-    void InstanceMeshPiplineRenderBase::DrawNow()
+    void InstanceMeshPiplineRenderBase::DrawNow(RenderPassCollectionScope& renderPassCollectionScope)
     {
-        DrawNow(m_RenderMode);
+        DrawNow(renderPassCollectionScope, m_RenderMode);
     }
 
     bool InstanceMeshPiplineRenderBase::IsExpectedOutPut(const Shared<Shader>& shader) const

@@ -54,9 +54,6 @@ namespace Rynex {
 		void SeteDisplayPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot);
 		void SeteDebugePackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot);
 
-		void DrawPass();
-		void DrawPass(int modes);
-
 		void DestoryBuffers();
 
 		uint32_t GetPilineBaseCount() const { return m_RenderTarget.GetPiplineListBaseCount(); }

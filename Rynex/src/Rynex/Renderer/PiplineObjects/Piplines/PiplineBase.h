@@ -17,6 +17,7 @@ namespace Rynex {
 	struct ViewPassStorage;
 	class Material;
 	class RenderTarget;
+    class RenderPassCollectionScope;
 
 
 	class ElementPiplineEntityPtr
@@ -144,10 +145,10 @@ namespace Rynex {
 		virtual int GetRenderFlags() const = 0;
 
 		// execute the current stored RenderObjects, withe the stored RenderFlags, withe a draw call auto clearing is a optione
-		virtual void DrawNow() = 0;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope) = 0;
 
 		// execute the current stored RenderObjects, use the passed renderFlags, withe a draw call auto clearing is a optione
-		virtual void DrawNow(int flags) = 0;
+		virtual void DrawNow(RenderPassCollectionScope& renderPassCollectionScope, int flags) = 0;
 
 		// how many Render Object has this Object At this timepoint.
 		virtual uint32_t GetCurrentEntityRender() const = 0;

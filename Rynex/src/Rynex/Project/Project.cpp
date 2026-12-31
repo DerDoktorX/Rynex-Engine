@@ -201,8 +201,8 @@ namespace Rynex {
         s_ActiveInstanceProject = CreateShared<Project>();
         ProjectConfig& pConfig = s_ActiveInstanceProject->m_Config;
         Utils::CreateProject(pConfig);
-        std::filesystem::path fileNamePath = pConfig.m_Name + ".ryproj";
-        std::filesystem::path filePath = pConfig.m_ProjectPath / filePath;
+        const std::filesystem::path fileNamePath = pConfig.m_Name + ".ryproj";
+        const std::filesystem::path filePath = pConfig.m_ProjectPath / fileNamePath;
         Project::SaveActive(filePath);
         Shared<EditorAssetManagerThread> editorAssetManager = s_ActiveInstanceProject->GetEditorAssetManger();
 
@@ -225,8 +225,8 @@ namespace Rynex {
         Shared<Project> project = CreateShared<Project>();
         ProjectConfig& pConfig = s_ActiveInstanceProject->m_Config;
         Utils::CreateProject(pConfig, projectPath, name);
-        std::filesystem::path fileNamePath = pConfig.m_Name + ".ryproj";
-        std::filesystem::path filePath = pConfig.m_ProjectPath / filePath;
+        const std::filesystem::path fileNamePath = pConfig.m_Name + ".ryproj";
+        const std::filesystem::path filePath = pConfig.m_ProjectPath / fileNamePath;
 
         Project::SaveActive(filePath);
         Shared<EditorAssetManagerThread> editorAssetManager = s_ActiveInstanceProject->GetEditorAssetManger();
@@ -259,8 +259,8 @@ namespace Rynex {
         
         Shared<Project> project = Project::New();
 
-        ProjectSerializer serialiazer(project);
-        if (serialiazer.Deserlize(path))
+        ProjectSerializer serializer(project);
+        if (serializer.Deserlize(path))
         {
             project->m_Config.m_ProjectPath = FileSystem::Path(path.parent_path()).GetAbsolutePath();
 
@@ -269,11 +269,11 @@ namespace Rynex {
             s_ActiveInstanceProject->m_AssetManger = editorAssetManager;
 
             // editorAssetManager->DeserializeAssetRegistry();
-            RY_CORE_ERROR("Project Loading For Editor Sucese");
+            RY_CORE_ERROR("Project Loading For Editor Success");
 
             return s_ActiveInstanceProject;
         }
-        RY_CORE_ERROR("Project Loading Faild");
+        RY_CORE_ERROR("Project Loading Failed");
         
         return nullptr;
     }

@@ -12,6 +12,7 @@
 #include <Rynex/Asset/Base/AssetManager.h>
 #include <Rynex/Renderer/PiplineObjects/Piplines/PiplineBase.h>
 #include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/Rendering/RenderPassCollectionView.h>
 
 #define RY_MULTY_IMAGE_RENDERING 1
 
@@ -151,49 +152,49 @@ namespace Rynex {
 	Shared<UniformBuffer> Renderer::GetPackegeCameraUniformMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-        const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+        const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetPackegeCameraUniform();
 	}
 
 	Shared<UniformBuffer> Renderer::GetProjectionUniformMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetProjectionUniform();
 	}
 
 	Shared<UniformBuffer> Renderer::GetProjectionViewUniformMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetProjectionViewUniform();
 	}
 
 	Shared<UniformBuffer> Renderer::GetPositionUniformMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetPositionUniform();
 	}
 
 	Shared<UniformBuffer> Renderer::GetImageSizeUniformMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetImageSizeUniform();
 	}
 
 	Shared<UniformBuffer> Renderer::GetViewUniformMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetViewUniform();
 	}
 
 	const PiplineSharedBaseVec& Renderer::GetRenderPiplineMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetRenderPipline();
 	}
 
@@ -201,7 +202,7 @@ namespace Rynex {
     {
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
-        return scope.GetRenderPipline();
+        return scope.GetRenderPiplineVec();
     }
 
     void Renderer::SetShaderDrawResourceMain(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
@@ -214,42 +215,42 @@ namespace Rynex {
     Span<const ShaderDrawResource> Renderer::GetShaderDrawResourceMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetShaderDrawResource();
 	}
 
 	const std::array<Plane, 6>& Renderer::GetCameraFrustumMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetCameraFrustum();
 	}
 
 	Shared<RenderTarget> Renderer::GetRenderTargetMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetRenderTarget();
 	}
 
 	Shared<Framebuffer> Renderer::GetFramebufferMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetFramebuffer();
 	}
 
 	const CameraPackege& Renderer::GetCameraPackegeMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetCameraPackege();
 	}
 
 	void Renderer::RenderingPassMain()
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    RenderPassCollectionScope renderPassCollectionViewScope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
 
 		StatusRenderPasses& status = s_State->m_MainPass;
 		const int mode = s_Settings->m_SceneRenderMode;
@@ -259,11 +260,11 @@ namespace Rynex {
 		}
 		if(s_Settings->useSceneRenderModeInMainPass)
 		{
-			RenderingPassFromRenderPass(renderPassCollectionView, status, mode);
+			RenderingPassFromRenderPass(renderPassCollectionViewScope, status, mode);
 		}
 		else
 		{
-			RenderingPassFromRenderPass(renderPassCollectionView, status);
+			RenderingPassFromRenderPass(renderPassCollectionViewScope, status);
 		}
 	}
 
@@ -279,7 +280,7 @@ namespace Rynex {
 	bool Renderer::IsInsideMainViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix)
 	{
 	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(index);
+	    RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
         const std::array<Plane, 6>& cameraFrustum = renderPassCollectionView.GetCameraFrustum();
 		return Math::IsInsideViewFrustum(cameraFrustum, aabb, modelMatrix);
 	}
@@ -427,22 +428,22 @@ namespace Rynex {
 
 	void Renderer::ForEchStoredPassedRenderPass(const std::function<void(RenderPassCollectionView passView)>& forEchElementFunc)
 	{
-	    const RenderPassCollection& collection = s_Storage->m_RenderPassCollection;
+	    RenderPassCollection& collection = s_Storage->m_RenderPassCollection;
 	    const uint32_t count = collection.GetIndex() + 1u;
 	    for (uint32_t i = 1u; i < count; i++)
 	    {
-	        RenderPassCollectionView renderPassCollectionView = collection.GetRenderPassView(i);
+	        const RenderPassCollectionView renderPassCollectionView = collection.GetRenderPassCollectionView(i);
 	        forEchElementFunc(renderPassCollectionView);
 	    }
 	}
 
 	void Renderer::ForEchStoredPassedRenderPassIndex(const std::function<void(RenderPassCollectionView passView, uint32_t index)>& forEchElementFunc)
 	{
-	    const RenderPassCollection& collection = s_Storage->m_RenderPassCollection;
+	    RenderPassCollection& collection = s_Storage->m_RenderPassCollection;
 	    const uint32_t count = collection.GetIndex() + 1u;
 		for (uint32_t i = 1u; i < count; i++)
 		{
-		    const RenderPassCollectionView renderPassCollectionView = collection.GetRenderPassView(i);
+		    const RenderPassCollectionView renderPassCollectionView = collection.GetRenderPassCollectionView(i);
 		    forEchElementFunc(renderPassCollectionView, i);
 
 		}
@@ -457,7 +458,7 @@ namespace Rynex {
 	void Renderer::RenderingPassCurrent()
 	{
 	    const uint32_t currentIndex = s_Storage->m_RenderPassCollection.GetIndex();
-		const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassView(currentIndex);
+		RenderPassCollectionScope renderPassCollectionViewScope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(currentIndex);
 	    uint32_t index = currentIndex + 1;
 		if (s_State->m_SecondaryPasses.size() <= index)
 		{
@@ -469,7 +470,7 @@ namespace Rynex {
 		{
 			Renderer3D::RenderProxysCurrent();
 		}
-		RenderingPassFromRenderPass(renderPassCollectionView, status);
+		RenderingPassFromRenderPass(renderPassCollectionViewScope, status);
 	}
 
 	void Renderer::ClearCurrentPipline()
@@ -536,7 +537,7 @@ namespace Rynex {
 		return s_Settings->m_SubmitSceneEntityTo3DRender;
 	}
 
-	void Renderer::SetSceneMode(int mode)
+	void Renderer::SetSceneMode(const int mode)
 	{
 		s_Settings->m_SceneRenderMode = mode;
 	}
@@ -551,83 +552,16 @@ namespace Rynex {
 #pragma region RenderPassFunc
 
 
-
-
-	inline void Renderer::RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass)
-	{
-		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget>& target = renderPass.m_RenderTarget;
-		statePass.m_DrawCallsCount = target->GetDrawListCount();
-		statePass.m_PiplineCallsCount = target->GetPiplineListBaseCount();
-
-		DrawRenderFromRenderPass(target);
-	}
-
-
-
-	inline void Renderer::RenderFromRenderPass(RenderPass& renderPass, StatusRenderPasses& statePass, int mode)
-	{
-		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget>& target = renderPass.m_RenderTarget;
-		statePass.m_DrawCallsCount = target->GetDrawListCount();
-		statePass.m_PiplineCallsCount = target->GetPiplineListBaseCount();
-
-
-		DrawRenderFromRenderPass(target, mode);
-	}
-
-	inline void Renderer::DrawRenderFromRenderPass(Shared<RenderTarget>& target)
-	{
-		target->BindFramebuffer();
-		target->ClearFramebufferImageList();
-		target->ClearFramebufferDepth();
-
-		if (s_Settings->m_SortBeforeDrawFromRenderTarget)
-		{
-			target->SortedPiplineList();
-		}
-	}
-
-	inline void Renderer::DrawRenderFromRenderPass(Shared<RenderTarget>& target, int mode)
-	{
-		DrawRenderFromRenderPass(target);
-		DrawRenderTargetFromRenderPass(target, mode);
-		ClearRenderTargetFromRenderPass(target);
-	}
-
-	inline void Renderer::DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target)
-	{
-		target->DrawPiplineList();
-		target->DrawBufferList();
-#if 0
-		target->DrawPilinesBase();
-#endif
-		target->SortedPiplineAlphaList();
-		target->DrawAlphaPiplineList();
-	}
-
-	inline void Renderer::DrawRenderTargetFromRenderPass(Shared<RenderTarget>& target, int mode)
-	{
-		target->DrawPiplineList(mode);
-		target->DrawBufferList(mode);
-#if 0
-		target->DrawPilinesBase(mode);
-#endif
-		target->SortedPiplineAlphaList();
-		target->DrawAlphaPiplineList(mode);
-	}
-
 	inline void Renderer::ClearRenderTargetFromRenderPass(Shared<RenderTarget>& target)
 	{
 		target->ClearPiplineList();
-		target->ClearAlphaPiplineList();
 	}
 
-	inline void Renderer::RenderingPassFromRenderPass(const RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass)
+	inline void Renderer::RenderingPassFromRenderPass(RenderPassCollectionScope& renderPassCollectionScope, StatusRenderPasses& statePass)
 	{
 		RY_PROFILE_FUNCTION();
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget> renderTarget = renderPassCollectionView.GetRenderTarget();
+		Shared<RenderTarget> renderTarget = renderPassCollectionScope.GetRenderTarget();
 
 		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
 		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
@@ -636,56 +570,32 @@ namespace Rynex {
 		renderTarget->ClearFramebufferImageList();
 		renderTarget->ClearFramebufferDepth();
 
+	    if (s_Settings->m_DrawFromRenderTarget)
+	    {
+	        if (s_Settings->m_RenderTarget_Sort_RenderPiplineBase_Before_Render)
+	            renderTarget->SortedPiplineList();
+	        const Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan = renderTarget->GetPiplineBaseSpan();
+	        RenderPiplineRenderBaseSpan(renderPassCollectionScope, piplineRenderBaseSpan);
 
+	        const Span<ShaderDrawResource> shadeDrawResourceSpan = renderTarget->GetShadeDrawResourceSpan();
+	        RenderShaderDrawResourceSpan(shadeDrawResourceSpan);
+	    }
 
-		if (s_Settings->m_DrawPipelinesFromRenderTarget && s_Settings->m_SortBeforeDrawFromRenderTarget)
-		{
-			renderTarget->SortedPiplineList();
-			renderTarget->DrawPiplineList();
-		}
-		else if (s_Settings->m_DrawPipelinesFromRenderTarget)
-		{
-			renderTarget->DrawPiplineList();
-		}
+	    if (s_Settings->m_DrawFromRenderPass)
+	    {
+	        const Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan = renderPassCollectionScope.GetRenderPiplineSpan();
+	        RenderPiplineRenderBaseSpan(renderPassCollectionScope, piplineRenderBaseSpan);
 
-		if (s_Settings->m_DrawShaderDrawListFromRenderTarget)
-		{
-			renderTarget->DrawBufferList();
-		}
-
-		if (s_Settings->m_DrawPipelinesFromRenderPass)
-		{
-		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
-		    //       That you can call not const methodes from a object child and the parent is const).
-		    const PiplineSharedBaseVec& piplineRefBaseConstVec = renderPassCollectionView.GetRenderPipline();
-		    PiplineSharedBaseVec& piplineRefBaseVec = const_cast<PiplineSharedBaseVec&>(piplineRefBaseConstVec);
-		    // TODO: ende
-			for (Shared<PiplineRenderBase>& pipline : piplineRefBaseVec)
-			{
-				pipline->DrawNow();
-			}
-		}
-		if (s_Settings->m_DrawShaderDrawListFromRenderPass)
-		{
-		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
-		    //       That you can call not const methodes from a object child and the parent is const).
-            Span<const ShaderDrawResource> shaderDrawResourceConstSpan = renderPassCollectionView.GetShaderDrawResource();
-		    // TODO: ende
-			RenderShaderDrawResourceSpan(shaderDrawResourceConstSpan);
-		}
-
-		if (s_Settings->m_DrawPipelinesFromRenderTarget)
-		{
-			renderTarget->DrawAlphaPiplineList();
-		}
-
+	        Span<ShaderDrawResource> shaderDrawResourceConstSpan = renderPassCollectionScope.GetShaderDrawResourceSpan();
+	        RenderShaderDrawResourceSpan(shaderDrawResourceConstSpan);
+	    }
 	}
 
-	inline void Renderer::RenderingPassFromRenderPass(const RenderPassCollectionView renderPassCollectionView, StatusRenderPasses& statePass, const int mode)
+	inline void Renderer::RenderingPassFromRenderPass(RenderPassCollectionScope& renderPassCollectionScope, StatusRenderPasses& statePass, const int mode)
 	{
 		RY_PROFILE_FUNCTION();
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
-		Shared<RenderTarget> renderTarget = renderPassCollectionView.GetRenderTarget();
+		Shared<RenderTarget> renderTarget = renderPassCollectionScope.GetRenderTarget();
 
 		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
 		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
@@ -695,57 +605,31 @@ namespace Rynex {
 		renderTarget->ClearFramebufferImageList();
 		renderTarget->ClearFramebufferDepth();
 
-		if (s_Settings->m_DrawPipelinesFromRenderTarget)
-		{
-		    if (s_Settings->m_SortBeforeDrawFromRenderTarget)
-			    renderTarget->SortedPiplineList();
-			renderTarget->DrawPiplineList(mode);
-		}
+	    if (s_Settings->m_DrawFromRenderTarget)
+	    {
+	        if (s_Settings->m_RenderTarget_Sort_RenderPiplineBase_Before_Render)
+	            renderTarget->SortedPiplineList();
+	        const Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan = renderTarget->GetPiplineBaseSpan();
+	        RenderPiplineRenderBaseSpan(renderPassCollectionScope, piplineRenderBaseSpan, mode);
 
-		if (s_Settings->m_DrawShaderDrawListFromRenderTarget)
-		{
-			renderTarget->DrawBufferList(mode);
-		}
+	        const Span<ShaderDrawResource> shadeDrawResourceSpan = renderTarget->GetShadeDrawResourceSpan();
+	        RenderShaderDrawResourceSpan(shadeDrawResourceSpan, mode);
+	    }
+
+	    if (s_Settings->m_DrawFromRenderPass)
+	    {
+	        const Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan = renderPassCollectionScope.GetRenderPiplineSpan();
+	        RenderPiplineRenderBaseSpan(renderPassCollectionScope, piplineRenderBaseSpan);
+
+	        Span<ShaderDrawResource> shaderDrawResourceConstSpan = renderPassCollectionScope.GetShaderDrawResourceSpan();
+	        RenderShaderDrawResourceSpan(shaderDrawResourceConstSpan, mode);
+	    }
 
 
-
-		if (s_Settings->m_DrawPipelinesFromRenderPass)
-		{
-		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
-		    //       That you can call not const methodes from a object child and the parent is const).
-		    const PiplineSharedBaseVec& piplineRefBaseConstVec = renderPassCollectionView.GetRenderPipline();
-		    PiplineSharedBaseVec& piplineRefBaseVec = const_cast<PiplineSharedBaseVec&>(piplineRefBaseConstVec);
-		    // TODO: ende
-			for (Shared<PiplineRenderBase>& pipline : piplineRefBaseVec)
-			{
-				pipline->DrawNow(mode);
-			}
-		}
-		if (s_Settings->m_DrawShaderDrawListFromRenderPass)
-		{
-		    // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
-		    //       That you can call not const methodes from a object child and the parent is const).
-		    Span<const ShaderDrawResource> shaderDrawResourceConstSpan = renderPassCollectionView.GetShaderDrawResource();
-		    // TODO: ende
-		    RenderShaderDrawResourceSpan(shaderDrawResourceConstSpan, mode);
-		}
-
-		if (s_Settings->m_DrawPipelinesFromRenderTarget)
-		{
-			renderTarget->DrawAlphaPiplineList(mode);
-		}
+	    renderTarget->UnbindFB();
 	}
 
 
-	inline PiplineSharedBaseVec& Renderer::GetRenderPiplineFromRenderPass(RenderPass& renderPass)
-	{
-		return renderPass.m_PiplineRefBaseVec;
-	}
-
-	inline std::vector<ShaderDrawResource>& Renderer::GetShaderDrawResourceFromRenderPass(RenderPass& renderPass)
-	{
-		return renderPass.m_ShaderDrawVec;
-	}
 
 
 
@@ -754,32 +638,48 @@ namespace Rynex {
 #pragma endregion
 
 
-
-
-
-    void Renderer::RenderShaderDrawResourceSpan(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    void Renderer::RenderPiplineRenderBaseSpan(RenderPassCollectionScope& renderPassCollectionViewScope, Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan)
     {
-	    for (const ShaderDrawResource& shaderDrawConst : shaderDrawResourceSpan)
-	    {
-	        // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
-	        //       That you can call not const methodes from a object child and the parent is const).
-	        ShaderDrawResource& shaderDraw = const_cast<ShaderDrawResource&>(shaderDrawConst);
-	        // TODO: ende
-	        Renderer::RenderShaderDrawResource(shaderDraw);
+	    if (!s_Settings->m_RenderFromRenderPiplineBase)
+	        return;
 
+	    for (Shared<PiplineRenderBase>& piplineRenderBase : piplineRenderBaseSpan)
+	    {
+	        piplineRenderBase->DrawNow(renderPassCollectionViewScope);
 	    }
     }
 
-    void Renderer::RenderShaderDrawResourceSpan(Span<const ShaderDrawResource> shaderDrawResourceSpan, const int mode)
-    {
-	    for (const ShaderDrawResource& shaderDrawConst : shaderDrawResourceSpan)
-	    {
-	        // TODO: finde a way to awoid const. Not all compiler [MSVC Visuel studio] exapt this logic.
-	        //       That you can call not const methodes from a object child and the parent is const).
-	        ShaderDrawResource& shaderDraw = const_cast<ShaderDrawResource&>(shaderDrawConst);
-	        // TODO: ende
-	        Renderer::RenderShaderDrawResource(shaderDraw, mode);
+    void Renderer::RenderPiplineRenderBaseSpan(RenderPassCollectionScope& renderPassCollectionViewScope, Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan, int mode)
+	{
+	    if (!s_Settings->m_RenderFromRenderPiplineBase)
+	        return;
 
+	    for (Shared<PiplineRenderBase>& piplineRenderBase : piplineRenderBaseSpan)
+	    {
+	        piplineRenderBase->DrawNow(renderPassCollectionViewScope, mode);
+	    }
+	}
+
+
+    void Renderer::RenderShaderDrawResourceSpan(const Span<ShaderDrawResource> shaderDrawResourceSpan)
+    {
+	    if (!s_Settings->m_RenderFromShaderDrawResource)
+	        return;
+
+	    for (ShaderDrawResource& shaderDraw : shaderDrawResourceSpan)
+	    {
+	        Renderer::RenderShaderDrawResource(shaderDraw);
+	    }
+    }
+
+    void Renderer::RenderShaderDrawResourceSpan(const Span<ShaderDrawResource> shaderDrawResourceSpan, const int mode)
+    {
+	    if (!s_Settings->m_RenderFromShaderDrawResource)
+	        return;
+
+	    for (ShaderDrawResource& shaderDraw : shaderDrawResourceSpan)
+	    {
+	        Renderer::RenderShaderDrawResource(shaderDraw, mode);
 	    }
     }
 

@@ -4,11 +4,18 @@
 
 #include <Rynex/Renderer/RenderMath.h>
 #include <Rynex/Renderer/Rendering/RenderPassCollection.h>
+#include <Rynex/Renderer/Rendering/PiplineVec.h>
 
 namespace Rynex {
     RenderPassCollectionScope::RenderPassCollectionScope(RenderPass* renderPassPtr)
         : m_RenderPassPtr(renderPassPtr)
     {
+    }
+
+    RenderPassCollectionScope& RenderPassCollectionScope::operator=(const RenderPassCollectionScope& right)
+    {
+        m_RenderPassPtr = right.m_RenderPassPtr;
+        return *this;
     }
 
     void RenderPassCollectionScope::SetName(const std::string& name)
@@ -20,10 +27,9 @@ namespace Rynex {
     {
         SetCameraData(model, camera);
         SetCameraUniformBuffer();
-
     }
 
-    PiplineSharedBaseVec& RenderPassCollectionScope::GetRenderPipline()
+    PiplineSharedBaseVec& RenderPassCollectionScope::GetRenderPiplineVec()
     {
         return m_RenderPassPtr->m_PiplineRefBaseVec;
     }
@@ -77,7 +83,6 @@ namespace Rynex {
         Shared<RenderTarget>& renderTarget = m_RenderPassPtr->m_RenderTarget;
         RY_CORE_ASSERT(nullptr != renderTarget, "RenderTarget is expected to be set!");
         renderTarget->ClearPiplineList();
-        renderTarget->ClearAlphaPiplineList();
         renderTarget->ClearShaderDrawList();
     }
 
@@ -164,6 +169,112 @@ namespace Rynex {
             , BufferFlag::Dynamic
         );
     }
+
+    Shared<UniformBuffer> RenderPassCollectionScope::GetPackegeCameraUniform() const
+    {
+        return m_RenderPassPtr->m_CameraDataPackBufferUB;
+    }
+
+    Shared<UniformBuffer> RenderPassCollectionScope::GetProjectionUniform() const
+    {
+        return m_RenderPassPtr->m_ProjectionMatrixUB;
+    }
+
+    Shared<UniformBuffer> RenderPassCollectionScope::GetProjectionViewUniform() const
+    {
+        return m_RenderPassPtr->m_ProjectionViewMatrixUB;
+    }
+
+    Shared<UniformBuffer> RenderPassCollectionScope::GetPositionUniform() const
+    {
+        return m_RenderPassPtr->m_PositionUB;
+    }
+
+    Shared<UniformBuffer> RenderPassCollectionScope::GetImageSizeUniform() const
+    {
+        return m_RenderPassPtr->m_DirectionUB;
+    }
+
+    Shared<UniformBuffer> RenderPassCollectionScope::GetViewUniform() const
+    {
+        return m_RenderPassPtr->m_ViewMatrixUB;
+    }
+
+    const  PiplineSharedBaseVec& RenderPassCollectionScope::GetRenderPiplineVec() const
+    {
+        return m_RenderPassPtr->m_PiplineRefBaseVec;
+    }
+
+    const CameraPackege& RenderPassCollectionScope::GetCameraPackege() const
+    {
+        return m_RenderPassPtr->m_CameraDataPackege;
+    }
+
+    Span<const ShaderDrawResource> RenderPassCollectionScope::GetShaderDrawResourceSpan() const
+    {
+        const std::vector<ShaderDrawResource>& shaderDrawResourceVec = m_RenderPassPtr->m_ShaderDrawVec;
+        const Span<const ShaderDrawResource> shaderDrawResourceSpan(
+            shaderDrawResourceVec.data(), shaderDrawResourceVec.size()
+        );
+        return shaderDrawResourceSpan;
+    }
+
+    Span<ShaderDrawResource> RenderPassCollectionScope::GetShaderDrawResourceSpan()
+    {
+        std::vector<ShaderDrawResource>& shaderDrawResourceVec = m_RenderPassPtr->m_ShaderDrawVec;
+        const Span<ShaderDrawResource> shaderDrawResourceSpan(
+            shaderDrawResourceVec.data(), shaderDrawResourceVec.size()
+        );
+        return shaderDrawResourceSpan;
+    }
+
+    Span<const Shared<PiplineRenderBase>> RenderPassCollectionScope::GetRenderPiplineSpan() const
+    {
+        const PiplineSharedBaseVec& piplineSharedBaseVec = m_RenderPassPtr->m_PiplineRefBaseVec;
+        const Span<const Shared<PiplineRenderBase>> shaderDrawResourceSpan(
+            piplineSharedBaseVec.GetData(), piplineSharedBaseVec.GetIndexSize()
+        );
+        return shaderDrawResourceSpan;
+    }
+
+    Span<Shared<PiplineRenderBase>> RenderPassCollectionScope::GetRenderPiplineSpan()
+    {
+        PiplineSharedBaseVec& piplineSharedBaseVec = m_RenderPassPtr->m_PiplineRefBaseVec;
+        const Span<Shared<PiplineRenderBase>> shaderDrawResourceSpan(
+            piplineSharedBaseVec.GetData(), piplineSharedBaseVec.GetIndexSize()
+        );
+        return shaderDrawResourceSpan;
+    }
+
+    const std::array<Plane, 6>& RenderPassCollectionScope::GetCameraFrustum() const
+    {
+        return m_RenderPassPtr->m_BoundingArray;
+    }
+
+    Shared<RenderTarget> RenderPassCollectionScope::GetRenderTarget() const
+    {
+        return m_RenderPassPtr->m_RenderTarget;
+    }
+
+    Shared<Framebuffer> RenderPassCollectionScope::GetFramebuffer() const
+    {
+        const Shared<RenderTarget>& renderTarget = m_RenderPassPtr->m_RenderTarget;
+        return renderTarget->GetFramebuffer();
+    }
+
+
+    const std::string& RenderPassCollectionScope::GetName() const
+    {
+        return m_RenderPassPtr->m_Name;
+    }
+
+    bool RenderPassCollectionScope::IsEmpty() const
+    {
+        return nullptr == m_RenderPassPtr;
+    }
+
+
+
 
 
 }

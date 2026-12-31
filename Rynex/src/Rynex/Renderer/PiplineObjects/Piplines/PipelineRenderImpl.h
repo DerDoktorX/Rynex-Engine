@@ -4,6 +4,7 @@
 #include <Rynex/Renderer/RenderCommand.h>
 
 #include <Rynex/Renderer/PiplineObjects/Piplines/InstanceMeshPiplineRenderBase.h>
+#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
 
 namespace Rynex {
 
@@ -200,7 +201,7 @@ namespace Rynex {
 
         }
 
-        void DrawNow(int flags) override
+        void DrawNow(RenderPassCollectionScope& renderPassCollectionScope, int flags) override
         {
             if (nullptr == m_Shader
                 || nullptr == m_VertexArray
@@ -223,7 +224,7 @@ namespace Rynex {
 
 
             Span<const ShaderDrawResource> shaderDrawResourcesSpan(&drawList, 1);
-            Renderer::SetShaderDrawResourceMain(shaderDrawResourcesSpan);
+            renderPassCollectionScope.SetShaderDrawResource(shaderDrawResourcesSpan);
         }
 
         virtual Shared<PiplineRenderBase> Copy() const override

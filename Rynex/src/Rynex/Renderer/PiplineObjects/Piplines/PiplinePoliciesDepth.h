@@ -24,14 +24,14 @@ namespace Rynex {
             static BufferLayout GetVertexLayout()
             {
                 constexpr uint32_t instanceAddIndex = 1u;
-                constexpr bool aktive = true;
-                constexpr bool normilze = false;
+                constexpr bool active = true;
+                constexpr bool normelizer = false;
                 constexpr uint32_t countElements = 0u;
                 BufferLayout layout({
-                    BufferElement( SDT::Float4, "a_ModelMatrix[0]", aktive, countElements, normilze ),
-                    BufferElement( SDT::Float4, "a_ModelMatrix[1]", aktive, countElements, normilze ),
-                    BufferElement( SDT::Float4, "a_ModelMatrix[2]", aktive, countElements, normilze ),
-                    BufferElement( SDT::Float4, "a_ModelMatrix[3]", aktive, countElements, normilze )
+                    BufferElement( SDT::Float4, "a_ModelMatrix[0]", active, countElements, normelizer ),
+                    BufferElement( SDT::Float4, "a_ModelMatrix[1]", active, countElements, normelizer ),
+                    BufferElement( SDT::Float4, "a_ModelMatrix[2]", active, countElements, normelizer ),
+                    BufferElement( SDT::Float4, "a_ModelMatrix[3]", active, countElements, normelizer )
                 }, instanceAddIndex);
                 // layout.SetAutoCompress(true);
                 return layout;

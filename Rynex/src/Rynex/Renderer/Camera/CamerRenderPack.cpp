@@ -185,29 +185,6 @@ namespace Rynex {
 		list->GetBindUniform()[bindSlot] = m_DebugePackage.GetBuffer();
 	}
 
-	void CamerRenderPackages::DrawPass()
-	{
-		UpdateBuffers();
-		m_RenderTarget.DrawPiplineList();
-		m_RenderTarget.DrawBufferList();
-
-		m_RenderTarget.SortedPiplineAlphaList();
-		m_RenderTarget.DrawAlphaPiplineList();
-
-		m_RenderTarget.ClearPiplineList();
-		m_RenderTarget.ClearAlphaPiplineList();
-	}
-
-	void CamerRenderPackages::DrawPass(int modes)
-	{
-		UpdateBuffers();
-		m_RenderTarget.DrawPiplineList(modes);
-		m_RenderTarget.DrawBufferList(modes);
-		
-		m_RenderTarget.SortedPiplineAlphaList();
-		m_RenderTarget.DrawAlphaPiplineList(modes);
-
-	}
 
 	void CamerRenderPackages::DestoryBuffers()
 	{	

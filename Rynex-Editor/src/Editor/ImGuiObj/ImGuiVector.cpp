@@ -123,7 +123,7 @@ namespace Rynex::UI {
 
         static bool AttributeControllerReset(const char* label, const char* dragLabel, int& value, const glm::vec3 color, const ImVec2& buttenSize, const int resetValue, const float hoverColorDifference = -0.075f, const float activeColorDifference = 0.1f)
         {
-            return AttributeControllerResetType(label, dragLabel, value, color, buttenSize, resetValue, hoverColorDifference, activeColorDifference, "Reset Value %i", "%i", &ImGui::DragInt);
+            return AttributeControllerResetType(label, dragLabel, value, color, buttenSize, resetValue, hoverColorDifference, activeColorDifference, "Reset Value %d", "%d", &ImGui::DragInt);
         }
 
         template<typename T, int componentCount>

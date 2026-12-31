@@ -190,9 +190,8 @@ namespace Rynex {
 
 		Iterator end() noexcept
 		{
-			Iterator itBegin = m_PiplineVec.begin();
-			itBegin = itBegin + m_PiplineIndex;
-			return itBegin;
+			const Iterator itBegin = m_PiplineVec.begin();
+			return itBegin + m_PiplineIndex;
 		}
 
 
@@ -203,16 +202,25 @@ namespace Rynex {
 
 		ConstIterator end() const noexcept
 		{
-			ConstIterator itBegin = m_PiplineVec.begin();
-			itBegin = itBegin + m_PiplineIndex;
-			return itBegin;
+			const ConstIterator itBegin = m_PiplineVec.begin();
+			return itBegin + m_PiplineIndex;
+		}
+
+	    Shared<PiplineRenderBase>* GetData()
+		{
+		    return m_PiplineVec.data();
+		}
+
+	    const Shared<PiplineRenderBase>* GetData() const
+		{
+		    return m_PiplineVec.data();
 		}
 	private:
 		template<typename T>
-		Shared<PiplineRenderBase> GetPiplineAtType(uint32_t index)
+		Shared<PiplineRenderBase> GetPiplineAtType(const uint32_t index)
 		{
 			Shared<PiplineRenderBase> pipline = nullptr;
-			uint32_t count = m_PiplineVec.size();
+			const uint32_t count = m_PiplineVec.size();
 			if (index < count)
 			{
 				pipline = m_PiplineVec.at(index);
@@ -228,7 +236,7 @@ namespace Rynex {
 
 		Shared<PiplineRenderBase>& GetPiplineAtRef(uint32_t index)
 		{
-			uint32_t count = m_PiplineVec.size();
+			const uint32_t count = m_PiplineVec.size();
 			if (count <= index)
 			{
 				RY_CORE_ASSERT(index == count, "Requested Index is not next higher Index");

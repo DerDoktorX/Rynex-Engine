@@ -1,7 +1,7 @@
 #pragma once
 // RenderPassCollection created in Project Rynex-Rendering on 25/12/2026.
-#include <Rynex/Renderer/Rendering/RenderPassCollectionView.h>
 #include <Rynex/Renderer/Rendering/StoreSubmite.h>
+#include <Rynex/Renderer/Rendering/RenderPassCollectionView.h>
 
 namespace Rynex {
 
@@ -11,8 +11,6 @@ namespace Rynex {
         uint32_t m_DrawCallsCount;
         uint32_t m_PiplineCallsCount;
     };
-
-    class RenderPassCollectionScope;
 
 
     class RenderPassCollection
@@ -44,7 +42,7 @@ namespace Rynex {
         void ResetFrame();
 
         // Only committed passes [0, GetCount()).
-        RenderPassCollectionView GetRenderPassView(uint32_t viewIndex) const;
+        RenderPassCollectionView GetRenderPassCollectionView(uint32_t viewIndex);
         RenderPassCollectionScope GetRenderPassCollectionScope(uint32_t scopeIndex);
 
         Shared<UniformBuffer> GetPackegeCameraUniform() const;
@@ -78,7 +76,7 @@ namespace Rynex {
         Memory::StoreSubmite<RenderPass> m_RenderPassStorage;
 
         // Read current RenderPass, no double implementation problem with getters methods.
-        RenderPassCollectionView m_RenderPassCollectionView;
+        RenderPassCollectionScope m_RenderPassCollectionScope;
     };
 
 

@@ -31,10 +31,10 @@ namespace Rynex {
 		void OnImGuiRender();
 		
 	private:
-		void ImGuiRenderTimeAverage();
-		void ImGuiRenderTimeHigest();
-		void ImGuiRenderTimeLowest();
-		void ImGuiDrawRenderTimeMic(const std::string& name, int64_t renderUpdateTimeMicroSec);
+		void ImGuiRenderTimeAverage() const;
+		void ImGuiRenderTimeHighest() const;
+		void ImGuiRenderTimeLowest() const;
+		void ImGuiDrawRenderTimeMic(const std::string& name, int64_t renderUpdateTimeMicroSec) const;
 		void ImGuiRenderStatePass(const std::string& name, StatusRenderPasses& pass);
 		void ImGuiVSyncCheckBox();
 		void ImGuiRenderTimeAutoRest();
