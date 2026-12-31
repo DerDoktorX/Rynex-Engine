@@ -6,13 +6,11 @@
 
 int main(int argc, char** argv)
 {
-    std::filesystem::path workingDir = std::filesystem::current_path();
-    workingDir = workingDir.parent_path();
-    std::filesystem::current_path(workingDir);
+
 
     ::testing::InitGoogleTest(&argc, argv);
-    Rynex::Log::Get().Init();
-    Rynex::Log::Get().LogAssetConsole(false);
+    Rynex::Log::Get().Init(false);
+    Rynex::FileSystem::Path::SetupWorkingAppDirectory();
     Rynex::AssertHook::Set(&Rynex::Testing::ThrowHandler);
 
 

@@ -297,9 +297,31 @@ namespace Rynex::FileSystem {
 		return workingDiretory;
 	}
 
-	
+    void Path::SetupWorkingAppDirectory()
+    {
+	    static bool isSetup = false;
+	    if (isSetup)
+	        return;
 
-	std::tuple<std::filesystem::path, Path::Origin> Path::ConvertPathNoMarker(const std::string& pathStr, Origin origin)
+	    std::filesystem::path workingDirectory = std::filesystem::current_path();
+	    workingDirectory = workingDirectory.parent_path();
+	    std::filesystem::current_path(workingDirectory);
+	    isSetup = true;
+    }
+
+    std::string Path::SetupLogFolder(const std::string& logFolderName)
+    {
+	    static bool isSetup = false;
+	    if (isSetup)
+	        return std::string();
+	    const std::filesystem::path logFolderPath(logFolderName);
+	    std::filesystem::path logFolderPathAbsolute = std::filesystem::absolute(logFolderPath);
+	    std::filesystem::create_directory(logFolderPathAbsolute);
+	    return logFolderPathAbsolute.generic_string();
+    }
+
+
+    std::tuple<std::filesystem::path, Path::Origin> Path::ConvertPathNoMarker(const std::string& pathStr, Origin origin)
 	{
 		int16_t state = State::None;
 		std::filesystem::path path;

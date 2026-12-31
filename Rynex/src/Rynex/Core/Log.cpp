@@ -1,8 +1,9 @@
 #include <rypch.h>
+#include <Rynex/Asset/EditorAssetManager.h>
 #include <Rynex/Core/Log.h>
 
-#include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/sinks/basic_file_sink.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
 
 namespace Rynex {
 
@@ -12,19 +13,23 @@ namespace Rynex {
 
 	Log::Log()
 	{
+
 	}
 
 	Log::~Log()
 	{
 	}
 
-	void Log::Init()
+	void Log::Init(const bool assetLogEnable)
 	{
-		m_NummberFormating = 0u;
+	    m_FolderName = Log::CreateLoggTimePointString();
+
+	    m_NummberFormating = 0u;
 		{
 			std::vector<spdlog::sink_ptr> logSinks;
-			logSinks.emplace_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
-			logSinks.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("Rynex.log", true));
+			logSinks.emplace_back(CreateShared<spdlog::sinks::stdout_color_sink_mt>());
+	        const std::string filename = GetFilename("Rynex");
+			logSinks.emplace_back(CreateShared<spdlog::sinks::basic_file_sink_mt>(filename, true));
 
 
 			logSinks[0]->set_pattern("%^[%T] %n: %v%$");
@@ -45,7 +50,8 @@ namespace Rynex {
 		{
 			{
 				std::vector<spdlog::sink_ptr> logSinksGrafics;
-				logSinksGrafics.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("RynexGraficCreate.log", true));
+			    const std::string filename = GetFilename("RynexGraficCreate" );
+				logSinksGrafics.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename, true));
 				logSinksGrafics[0]->set_pattern("[%T] [%l] %n: %v");
 
 				m_CoreGraficsCreateLogger = std::make_shared<spdlog::logger>("CREATE", begin(logSinksGrafics), end(logSinksGrafics));
@@ -58,7 +64,8 @@ namespace Rynex {
 
 			{
 				std::vector<spdlog::sink_ptr> logSinksGrafics;
-				logSinksGrafics.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("RynexGraficDelete.log", true));
+			    const std::string filename = GetFilename("RynexGraficDelete");
+				logSinksGrafics.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename, true));
 				logSinksGrafics[0]->set_pattern("[%T] [%l] %n: %v");
 
 				m_CoreGraficsDeleteLogger = std::make_shared<spdlog::logger>("DELETE", begin(logSinksGrafics), end(logSinksGrafics));
@@ -69,13 +76,14 @@ namespace Rynex {
 			}
 		}
 
-	    CreateAssetLogger(true);
+	    CreateAssetLogger(assetLogEnable);
 
 		{
 			std::vector<spdlog::sink_ptr> logSinksThread;
 
 			logSinksThread.emplace_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
-			logSinksThread.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("RynexThread.log", true));
+	        const std::string filename  = GetFilename("RynexThread");;
+			logSinksThread.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename, true));
 			logSinksThread[0]->set_pattern("%^[%T] %n: %v%$");
 			logSinksThread[1]->set_pattern("[%T] [%l] %n: %v");
 
@@ -87,12 +95,13 @@ namespace Rynex {
 		}
 	}
 
-    void Log::CreateAssetLogger(bool value)
+    void Log::CreateAssetLogger(const bool value)
     {
 	    std::vector<spdlog::sink_ptr> logSinksAsset;
 	    if (value)
 		    logSinksAsset.emplace_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
-		logSinksAsset.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("RynexAsset.log", true));
+	    const std::string filename = GetFilename("RynexAsset");
+		logSinksAsset.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(filename, true));
 	    constexpr const char* filePatter = "[%T] [%l] %n: %v";
 	    constexpr const char* consolePatter = "%^[%T] %n: %v%$";
 	    if (value) // enable Asset console log mode.
@@ -117,7 +126,24 @@ namespace Rynex {
 	    m_CoreAssetLogger = assetLogger;
     }
 
-	void Log::Shutdown()
+    std::string Log::CreateLoggTimePointString()
+    {
+	    std::string initTimePoint = AssetRegistry::GetCurrentTimeStr();
+
+	    initTimePoint.at(10) = '_';
+	    initTimePoint.at(13) = '-';
+	    initTimePoint.at(16) = '-';
+	    const std::string logFolderName = "Log_"+initTimePoint;
+	    return FileSystem::Path::SetupLogFolder(logFolderName);;
+    }
+
+    std::string Log::GetFilename(const std::string_view filename) const
+    {
+	    const std::string completeFilename(m_FolderName+"/"+filename.data()+".log");
+	    return completeFilename;
+    }
+
+    void Log::Shutdown()
 	{
 		RY_CORE_WARN("Shutdown Log System!!!");
 	    spdlog::shutdown();
@@ -138,11 +164,6 @@ namespace Rynex {
 		return s_LogInstance;
 	}
 
-
-    void Log::LogAssetConsole(bool value)
-    {
-	    CreateAssetLogger(value);
-    }
 
 	void Log::EnableLockNumberLoging()
 	{

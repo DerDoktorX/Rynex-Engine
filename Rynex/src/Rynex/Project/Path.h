@@ -249,11 +249,13 @@ namespace Rynex::FileSystem {
         {
             return m_Path < path.m_Path;
         }
-        // --- public static methods ------------------------------------------------------------------------------------------
+    // --- public static methods ------------------------------------------------------------------------------------------
         static std::filesystem::path GetProjectDirectory();
         static std::filesystem::path GetEngineDirectory();
         static std::filesystem::path GetWorkingDirectory();
 
+        static void SetupWorkingAppDirectory();
+        static std::string SetupLogFolder(const std::string& logFolderName);
     private:
         static void LogPathState(int16_t state);
 
@@ -305,7 +307,7 @@ namespace Rynex::FileSystem {
         static size_t GetPathChartersCount(const char* pathPtr);
         static size_t GetPathChartersCount(const wchar_t* pathPtr);
 
-    private:
+    // --- private member methode ---------------------------------------------------------------------------------------------
         void ConvertInternalPath();
 
 
@@ -313,7 +315,7 @@ namespace Rynex::FileSystem {
         std::filesystem::path GetResolveAbsoluteToMarkedPath(Origin origin) const;
         std::filesystem::path GetRelativePathFromAbsolutePath() const;
 
-        // --- private variables --------------------------------------------------------------------------------------------------
+    // --- private member variable --------------------------------------------------------------------------------------------
         std::filesystem::path m_Path;
         Origin m_Origin;
     };
@@ -326,7 +328,7 @@ namespace robin_hood {
 	template<>
 	struct hash<Rynex::FileSystem::Path>
 	{
-		[[nodiscard]] static std::size_t operator()(const Rynex::FileSystem::Path& path) noexcept
+		[[nodiscard]] std::size_t operator()(const Rynex::FileSystem::Path& path) noexcept
 		{
 			std::size_t hash = path.GetHash();
 			return hash;
@@ -338,7 +340,7 @@ namespace std {
 	template<>
 	struct hash<Rynex::FileSystem::Path>
 	{
-		[[nodiscard]] static std::size_t operator()(const Rynex::FileSystem::Path& path) noexcept
+		[[nodiscard]] std::size_t operator()(const Rynex::FileSystem::Path& path) noexcept
 		{
 			std::size_t hash = path.GetHash();
 			return hash;

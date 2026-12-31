@@ -21,7 +21,7 @@ namespace Rynex {
 	public:
 		Log();
 		~Log();
-		void Init();
+		void Init(bool assetLogEnable = true);
 		void Shutdown();
 		static Log& Get();
 
@@ -34,7 +34,7 @@ namespace Rynex {
 		inline std::shared_ptr<spdlog::logger>& GetCoreMemoryLogger() { return m_CoreMemoryLogger; }
 
 		inline std::shared_ptr<spdlog::logger>& GetThreadLogger() { return m_ThreadLogger; }
-        void LogAssetConsole(bool value);
+
 		void EnableLockNumberLoging();
 		void DisableLockNumberLoging();
 	// --- public static constexpr function -----------------------------------------------------------------------------------
@@ -54,6 +54,8 @@ namespace Rynex {
 
 	private:
         void CreateAssetLogger(bool value);
+        static std::string CreateLoggTimePointString();
+        std::string GetFilename(std::string_view filename) const;
     // --- private static varibels --------------------------------------------------------------------------------------------
 		static Log s_LogInstance;
 	// --- private member varibels --------------------------------------------------------------------------------------------
@@ -66,6 +68,7 @@ namespace Rynex {
 		std::shared_ptr<spdlog::logger> m_ClientLogger;
 		std::shared_ptr<spdlog::logger> m_ThreadLogger;
 		std::atomic<uint32_t> m_NummberFormating;
+        std::string m_FolderName;
 	};
 	
 	
