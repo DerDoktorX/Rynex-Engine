@@ -762,7 +762,7 @@ namespace Rynex {
 
 		Camera mainCamera = Camera(editorCamera->GetProjection());
 		const glm::mat4& viewMatrix = editorCamera->GetViewMatrix();
-		const glm::vec3& worldPostionCenterView = editorCamera->GetWorldPostionCenterView();
+		const glm::vec3& worldPositionCenterView = editorCamera->GetWorldPostionCenterView();
 
 		const glm::uvec2& size = framebuffer->GetFramebufferSize();
 		glm::mat4 modelCamera = glm::inverse(viewMatrix);
