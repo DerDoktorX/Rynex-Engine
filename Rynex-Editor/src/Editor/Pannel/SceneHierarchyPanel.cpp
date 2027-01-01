@@ -713,8 +713,8 @@ namespace Rynex {
 				(*countStopAddPtr)++;
 
 			});
-		staticRenderProxySystem.RenderProxysMainGenarte();
-		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
+		staticRenderProxySystem.RenderProxysMainGenerate();
+		staticRenderProxySystem.RenderProxysMainSubmitDrawList();
 		countStopAdd = 0;
 		view3dStaticMesh.each([&staticRenderProxySystem, countStopAddPtr](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
@@ -742,8 +742,8 @@ namespace Rynex {
 				}
 
 			});
-		staticRenderProxySystem.RenderProxysMainGenarte();
-		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
+		staticRenderProxySystem.RenderProxysMainGenerate();
+		staticRenderProxySystem.RenderProxysMainSubmitDrawList();
 
 		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
@@ -766,8 +766,8 @@ namespace Rynex {
 				}
 
 			});
-		staticRenderProxySystem.RenderProxysMainGenarte();
-		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
+		staticRenderProxySystem.RenderProxysMainGenerate();
+		staticRenderProxySystem.RenderProxysMainSubmitDrawList();
 
 		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
@@ -801,8 +801,8 @@ namespace Rynex {
 				}
 
 			});
-		staticRenderProxySystem.RenderProxysMainGenarte();
-		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
+		staticRenderProxySystem.RenderProxysMainGenerate();
+		staticRenderProxySystem.RenderProxysMainSubmitDrawList();
 		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{
 
@@ -814,8 +814,8 @@ namespace Rynex {
 
 			}
 		);
-		staticRenderProxySystem.RenderProxysMainGenarte();
-		staticRenderProxySystem.RenderProxysMainSubmiteDrawList();
+		staticRenderProxySystem.RenderProxysMainGenerate();
+		staticRenderProxySystem.RenderProxysMainSubmitDrawList();
 
 		view3dStaticMesh.each([&staticRenderProxySystem](entt::entity e, ModelMatrixComponent& transformC, ModelMangerComponent& meshCompC) -> void
 			{

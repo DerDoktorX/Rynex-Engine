@@ -66,8 +66,6 @@ namespace Rynex {
 		bool m_DrawShaderDrawListFromRenderTarget = false;
 		bool m_DrawShaderDrawListFromRenderPass = true;
 #else
-	    bool m_DrawFromRenderTarget = false;
-	    bool m_RenderTarget_Sort_RenderPiplineBase_Before_Render = false;
 
 	    bool m_DrawFromRenderPass = true;
 
@@ -249,7 +247,7 @@ namespace Rynex {
 #else
 	
 
-	using RenderPassPtr = RenderPass*;
+
 #endif
 	struct ViewPassData
 	{
@@ -313,12 +311,12 @@ namespace Rynex {
 	{
 		ViewPassType m_Type;
 		uint32_t m_Slot;
-		CamerRenderPackages m_CameraPackege;
+		CameraRenderPackages m_CameraPackege;
 
 		ViewPassStorage()
 			: m_Type(ViewPassType())
 			, m_Slot(0u)
-			, m_CameraPackege(CamerRenderPackages())
+			, m_CameraPackege(CameraRenderPackages())
 		{
 		}
 
@@ -330,21 +328,21 @@ namespace Rynex {
 
 		Shared<UniformBuffer> GetUniformCamera()
 		{
-			const CamerRenderPackages::CamerPackage& packed = m_CameraPackege.GetCamerPackage();
+			const CameraRenderPackages::CameraPackage& packed = m_CameraPackege.GetCameraPackage();
 			Shared<UniformBuffer> uniformBuffer = packed.GetBuffer();
 			return uniformBuffer;
 		}
 
 		Shared<UniformBuffer> GetUniformDisplay()
 		{
-			const CamerRenderPackages::DisplayPackage& packed = m_CameraPackege.GetDisplayPackage();
+			const CameraRenderPackages::DisplayPackage& packed = m_CameraPackege.GetDisplayPackage();
 			Shared<UniformBuffer> uniformBuffer = packed.GetBuffer();
 			return uniformBuffer;
 		}
 
 		Shared<UniformBuffer> GetUniformDebug()
 		{
-			const CamerRenderPackages::DebugCamerPackage& packed = m_CameraPackege.GetDebugPackage();
+			const CameraRenderPackages::DebugCameraPackage& packed = m_CameraPackege.GetDebugPackage();
 			Shared<UniformBuffer> uniformBuffer = packed.GetBuffer();
 			return uniformBuffer;
 		}
@@ -436,12 +434,14 @@ namespace Rynex {
 		static constexpr const size_t s_Count = 10;
 	}
 
+
 	class RYNEX_API Renderer
 	{
 	public:
-	    enum PassIndex
+	    using PassIndexUnit = uint32_t;
+	    enum PassIndex : PassIndexUnit
 	    {
-	        Main = 0,
+	        Main = 0u,
 	    };
 		static void Init();
 		static void InitEditor();
@@ -449,87 +449,123 @@ namespace Rynex {
 		static void ShutdownEditor();
 
 		static void BeginFrame();
-		static void EndeFrame();
+		static void EndFrame();
 
 		static StatusRender& GetStatus();
 		static void ClearState();
 
-		static void SetRenderPassNameMain(const std::string& name);
-		static void SetRenderCameraMain(const glm::mat4& model, const Camera& camera);
-		static void SetRenderTargetMain(const Shared<RenderTarget>& target);
+        /**
+         * Copy Camera fata From RenderPass to current RenderPass in Use
+         * @param index RenderPass src for Camera Data
+         */
+        static void CopyRenderPassCameraData(PassIndexUnit index);
+	    /**
+         * Copy Camera data from RenderPass Src to RenderPass Dst in Use
+         * @param indexSrc RenderPass src for Camera Data
+         * @param indexDst RenderPass dst for Camera Data
+         */
+	    static void CopyRenderPassCameraData(PassIndexUnit indexSrc, PassIndexUnit indexDst);
+		static void SetRenderPassName(PassIndexUnit index, const std::string& name);
+		static void SetRenderPassCamera(PassIndexUnit index, const glm::mat4& model, const Camera& camera);
+		static void SetRenderPassRenderTarget(PassIndexUnit index, const Shared<RenderTarget>& target);
 		// imageSize [ Size(x,y) / Offset(z,w) ]
-		static void SetViewSizeMain(const glm::ivec4& imageSize);
+		static void SetRenderPassViewSize(PassIndexUnit index, const glm::ivec4& imageSize);
+
+		static Shared<UniformBuffer> GetPackegeCameraUniformBuffer(PassIndexUnit index);
+		static Shared<UniformBuffer> GetProjectionUniformBuffer(PassIndexUnit index);
+		static Shared<UniformBuffer> GetProjectionViewUniformBuffer(PassIndexUnit index);
+		static Shared<UniformBuffer> GetPositionUniformBuffer(PassIndexUnit index);
+		static Shared<UniformBuffer> GetImageSizeUniformBuffer(PassIndexUnit index);
+		static Shared<UniformBuffer> GetViewUniformBuffer(PassIndexUnit index);
+		static const PiplineSharedBaseVec& GetRenderPipline(PassIndexUnit index);
+	    static PiplineSharedBaseVec& GetRenderPiplineRef(PassIndexUnit index);
+	    static void SetShaderDrawResource(PassIndexUnit index, Span<const ShaderDrawResource> shaderDrawResourceSpan);
+		static Span<const ShaderDrawResource> GetShaderDrawResource(PassIndexUnit index);
+		static const std::array<Plane, 6>& GetCameraFrustum(PassIndexUnit index);
+		static Shared<RenderTarget> GetRenderTarget(PassIndexUnit index);
+		static Shared<Framebuffer> GetFramebuffer(PassIndexUnit index);
+		static const CameraPackege& GetCameraPackege(PassIndexUnit index);
+
+		static void RenderRenderPass(PassIndexUnit index);
+		static void ClearRenderPiplineBase(PassIndexUnit index);
+		static bool IsInsideViewFrustum(PassIndexUnit index, const AABB& aabb, const glm::mat4& modelMatrix);
 
 
-		static Shared<UniformBuffer> GetPackegeCameraUniformMain();
-		static Shared<UniformBuffer> GetProjectionUniformMain();
-		static Shared<UniformBuffer> GetProjectionViewUniformMain();
-		static Shared<UniformBuffer> GetPositionUniformMain();
-		static Shared<UniformBuffer> GetImageSizeUniformMain();
-		static Shared<UniformBuffer> GetViewUniformMain();
-		static const PiplineSharedBaseVec& GetRenderPiplineMain();
-	    static PiplineSharedBaseVec& GetRenderPiplineMainRef();
-	    static void SetShaderDrawResourceMain(Span<const ShaderDrawResource> shaderDrawResourceSpan);
-		static Span<const ShaderDrawResource> GetShaderDrawResourceMain();
-		static const std::array<Plane, 6>& GetCameraFrustumMain();
-		static Shared<RenderTarget> GetRenderTargetMain();
-		static Shared<Framebuffer> GetFramebufferMain();
-		static const CameraPackege& GetCameraPackegeMain();
+		static Renderer::PassIndexUnit GetRenderPassIndex();
+		static bool IsRenderPassEmpty();
+		static void SetNextRenderPass();
 
-		static void RenderingPassMain();
-		static void ClearMainPipline();
-		static bool IsInsideMainViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix);
+		static void IncrementRenderPass();
 
 
-		static uint32_t GetCurrentIndex();
-		static bool IsCurrentEmpty();
-		static void SetNextCurrentRenderPass(uint32_t& index);
+        /**
+         * Set internal RenderPass @Main Index on current RenderPass Index.
+         * But only if @Main indices is not already set (Assert Check).
+         */
+        static void MarkRenderPassAsMain();
 
-		static void IncrementCurrentRenderPass();
-		static void ResetCurrentRenderPassFrame();
+	    /**
+        * Set internal @Main RenderPassIndex on passed RenderPassIndex.
+        * But only if main indices is not already set or the passed RenderPassIndex is Currently in Use or in frame defined (Assert Check).
+        * @param index index off render pass that should be in current frame @Main RenderPassIndex.
+        */
+	    static void MarkRenderPassAsMain(PassIndexUnit index);
 
+	    /**
+         * gives a RenderPassIndex back that is invalid. For Compare Action, mark a stored index as invalid
+         * @return RenderPassIndex in valid
+         */
+	    static Renderer::PassIndexUnit GetInvalidRenderPassIndex();
 
+        /**
+         * gives blinde the internal RenderPassMain Index back. Could be maby not jet set!
+         * if you try to use this index that is not jet set.
+         * Every methode that has a index input is implemented, to safe check the input index by an assert.
+         * @return RenderPassMain Index
+         *      can be used @false GetMainRenderPassIndex() == GetInvalidRenderPassIndex()
+         *      CAN NOT be used @true GetMainRenderPassIndex() == GetInvalidRenderPassIndex()
+         */
+        static Renderer::PassIndexUnit GetMainRenderPassIndex();
 
-		static bool SetCurrentPassOnOldIndex(uint32_t index);
+		static bool SetRenderPassOnIndex(PassIndexUnit index);
+		static void SetRenderPassName(const std::string& name);
+		static void SetRenderPassCamera(const glm::mat4& model, const Camera& camera);
 
-
-		static void SetRenderPassNameCurrent(const std::string& name);
-
-
-		static void SetRenderCameraCurrent(const glm::mat4& model, const Camera& camera);
-
-		static void SetRenderTargetCurrent(const Shared<RenderTarget>& target);
+		static void SetRenderPassRenderTarget(const Shared<RenderTarget>& target);
 
 		// imageSize [ Size(x,y) / Offset(z,w) ]
-		static void SetViewSizeCurrent(const glm::ivec4& imageSize);
-		static void SetViewSizeCurrentUB();
+		static void SetRenderPassViewSize(const glm::ivec4& imageSize);
 
-		static Shared<UniformBuffer> GetPackegeCameraUniformCurrent();
-		static Shared<UniformBuffer> GetViewUniformCurrent();
-		static Shared<UniformBuffer> GetProjectionUniformCurrent();
-		static Shared<UniformBuffer> GetProjectionViewUniformCurrent();
-		static Shared<UniformBuffer> GetPositionUniformCurrent();
-		static Shared<UniformBuffer> GetImageSizeUniformCurrent();
-		static Shared<RenderTarget> GetRenderTargetCurrent();
-		static Shared<Framebuffer> GetFramebufferCurrent();
-		static const PiplineSharedBaseVec& GetRenderPiplineCurrent();
-	    static PiplineSharedBaseVec& GetRenderPiplineCurrentRef();
-	    static void SetShaderDrawResourceCurrent(Span<const ShaderDrawResource> shaderDrawResourceSpan);
-		static Span<const ShaderDrawResource> GetShaderDrawResourceCurrent();
+        /**
+         * Reset the RenderPass List prepare for the next frame.
+         */
 
-		static const std::array<Plane, 6>& GetCameraFrustumCurrent();
-		static const CameraPackege& GetCameraPackegeCurrent();
+		static Shared<UniformBuffer> GetPackegeCameraUniformBuffer();
+		static Shared<UniformBuffer> GetViewUniformBuffer();
+		static Shared<UniformBuffer> GetProjectionUniformBuffer();
+		static Shared<UniformBuffer> GetProjectionViewUniformBuffer();
+		static Shared<UniformBuffer> GetPositionUniformBuffer();
+		static Shared<UniformBuffer> GetImageSizeUniformBuffer();
+		static Shared<RenderTarget> GetRenderTarget();
+		static Shared<Framebuffer> GetFramebuffer();
+		static const PiplineSharedBaseVec& GetRenderPipline();
+	    static PiplineSharedBaseVec& GetRenderPiplineRef();
+	    static void SetShaderDrawResource(Span<const ShaderDrawResource> shaderDrawResourceSpan);
+		static Span<const ShaderDrawResource> GetShaderDrawResource();
+
+		static const std::array<Plane, 6>& GetCameraFrustum();
+		static const CameraPackege& GetCameraPackege();
 		static void ResetCurrentRenderPassPipline();
 
-		static void RenderingPassCurrent();
-		static void ClearCurrentPipline();
+		static void RenderRenderPass();
+		static void ClearRenderPiplineBase();
 
 
 		static void ForEchStoredPassedRenderPass(const std::function<void(RenderPassCollectionView renderPassCollectionView)>& forEchElementFunc);
 		static void ForEchStoredPassedRenderPassIndex(const std::function<void(RenderPassCollectionView renderPassCollectionView, uint32_t index)>& forEchElementFunc);
 		static void PassedRenderPassToStart();
 
-		static void RenderSubmitSceneMain();
+		static void RenderSubmitScene(PassIndexUnit index);
 
 		static void OnWindowsResize(uint32_t width, uint32_t height);
 		static void SetBackgroundGamma(bool mode);
@@ -577,7 +613,7 @@ namespace Rynex {
 	    static void BindShaderDrawResource(ShaderDrawResource& shaderDrawResourceVec);
 		inline static bool s_Init = false;
 	    inline static bool s_EditorInit = false;
-	// private friend class --------------------------------------------------------------------------------------------------
+	// friend -----------------------------------------------------------------------------------------------------------------
 		friend Renderer3D;
 	};
 }

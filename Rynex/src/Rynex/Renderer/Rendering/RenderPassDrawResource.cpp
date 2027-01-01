@@ -5,8 +5,6 @@
 
 namespace Rynex {
 
-        
-
         RenderPassDrawResource::RenderPassDrawResource()
         {
         }

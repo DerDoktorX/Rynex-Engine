@@ -45,30 +45,45 @@ namespace Rynex {
 			return viewPassData;
 		}
 
-		static void RenderDataMain(Camera& camera, const glm::mat4& view, const glm::mat4& model, const Shared<Framebuffer>& fb, const glm::vec4& color, Shared<RenderTarget>& renderTarget)
+		static void RenderDataMain(const Camera& camera, const glm::mat4& view, const glm::mat4& model, const Shared<Framebuffer>& framebuffer, const glm::vec4& color, Shared<RenderTarget>& renderTarget)
 		{
 			if (nullptr == renderTarget)
 			{
-				renderTarget = CreateShared<RenderTarget>(fb);
+				renderTarget = CreateShared<RenderTarget>(framebuffer);
 				renderTarget->SetClearColorAttachment(1, -1);
 			}
-			const glm::uvec2& size = fb->GetFramebufferSize();
-			glm::ivec2 sizeInt = static_cast<glm::ivec2>(size);
-			glm::ivec4 viewSize = { sizeInt.x, sizeInt.y, 0, 0, };
+			const glm::uvec2& size = framebuffer->GetFramebufferSize();
+			const glm::ivec2 sizeInt = static_cast<glm::ivec2>(size);
+			const glm::ivec4 viewSize{ sizeInt.x, sizeInt.y, 0, 0, };
 
-			Renderer::SetRenderTargetMain(renderTarget);
-			Renderer::SetViewSizeMain(viewSize);
-			Renderer::SetRenderCameraMain(model, camera);
+		    Renderer::PassIndexUnit mainRenderPassIndex = Renderer::GetMainRenderPassIndex();
+		    const Renderer::PassIndexUnit invalidRenderPassIndex = Renderer::GetInvalidRenderPassIndex();
+		    const Renderer::PassIndexUnit workingRenderPassIndex = Renderer::GetRenderPassIndex();
+		    RY_CORE_ASSERT(mainRenderPassIndex != workingRenderPassIndex, "MainRenderPassIndex ({}) is already set on our WorkingRenderPassIndex ({}).", mainRenderPassIndex, workingRenderPassIndex);
+		    RY_CORE_ASSERT(mainRenderPassIndex == invalidRenderPassIndex, "Main is valid. (But we didn't set the index [{}] for new frame)!", mainRenderPassIndex);
+
+		    Renderer::MarkRenderPassAsMain();
+		    mainRenderPassIndex = Renderer::GetMainRenderPassIndex();
+		    RY_CORE_ASSERT(mainRenderPassIndex == workingRenderPassIndex, "MainRenderPassIndex ({}) is not set on our WorkingRenderPassIndex ({}).", mainRenderPassIndex, workingRenderPassIndex);
+		    RY_CORE_ASSERT(mainRenderPassIndex != invalidRenderPassIndex, "Main is still invalid.");
+			Renderer::SetRenderPassRenderTarget(renderTarget);
+			Renderer::SetRenderPassViewSize(viewSize);
+			Renderer::SetRenderPassCamera(model, camera);
 			glm::vec4 clearColor = color;
 			if (Renderer::GetBackgroundGamma())
 			{
-				float gammaCorection = Renderer::GetGammaValue();
-				glm::vec3 backgroundRGB = glm::vec3(clearColor);
-				glm::vec3 scale = glm::vec3(gammaCorection);
-				glm::vec3 vecColorPow = glm::pow(backgroundRGB, scale);
+				const float gammaCorrection = Renderer::GetGammaValue();
+				const glm::vec3 backgroundRGB = glm::vec3(clearColor);
+				const glm::vec3 scale = glm::vec3(gammaCorrection);
+				const glm::vec3 vecColorPow = glm::pow(backgroundRGB, scale);
 				clearColor = glm::vec4(vecColorPow, color.a);
 			}
-			renderTarget->SetClearColorAttachment(0, clearColor);			
+			renderTarget->SetClearColorAttachment(0, clearColor);
+
+		    Shared<RenderTarget> renderTagetTest = Renderer::GetRenderTarget(mainRenderPassIndex);
+		    RY_CORE_ASSERT(renderTarget == renderTagetTest, "Render targets are different!");
+
+		    Renderer::IncrementRenderPass();
 		}
 
 
@@ -157,10 +172,10 @@ namespace Rynex {
 		{
 			
 
-			glm::mat4 porjetionOth = glm::ortho(-25.0f, 25.0f, -25.0f, 25.0f, 0.0f, 100.f);
+			glm::mat4 porjectionOth = glm::ortho(-25.0f, 25.0f, -25.0f, 25.0f, 0.0f, 100.f);
 			glm::mat4 viewIn = glm::inverse(modelMatrix);
 			glm::mat4 viewLo = glm::lookAt(glm::vec3(modelMatrix[3]), glm::vec3(0.f, 0.f, 0.f), glm::vec3(0.f, 1.f, 0.f));
-			return porjetionOth * viewLo;
+			return porjectionOth * viewLo;
 		}
 
 		inline static glm::mat4 CalculateSpotShadowMapsCamera(const glm::mat4& modelMatrix, float outer, float farClip)
@@ -675,16 +690,16 @@ namespace Rynex {
 			m_Registry.view<ModelMatrixComponent, SpotLightComponent>()
 		};
 
-		EnttCameraView cameraView = m_Registry.view<ModelMatrixComponent, CameraComponent>();
+		const EnttCameraView cameraView = m_Registry.view<ModelMatrixComponent, CameraComponent>();
 		glm::mat4* modelMatrixPtr = nullptr;
 		Camera* cameraPtr = nullptr;
 
-		for (entt::entity camerE : cameraView)
+		for (const entt::entity cameraE : cameraView)
 		{
-			auto [modelC, camerC] = cameraView.get<ModelMatrixComponent, CameraComponent>(camerE);
-			if (camerC.m_Primary)
+			auto [modelC, cameraC] = cameraView.get<ModelMatrixComponent, CameraComponent>(cameraE);
+			if (cameraC.m_Primary)
 			{
-				cameraPtr = &camerC.m_Camera;
+				cameraPtr = &cameraC.m_Camera;
 				modelMatrixPtr = &modelC.m_Global;
 				break;
 			}
@@ -725,8 +740,10 @@ namespace Rynex {
 
 	void Scene::OnRenderEditor(const Shared<Framebuffer>& framebuffer, const Shared<EditorCamera>& editorCamera)
 	{
+	    Renderer::EndFrame();
+	    Renderer::BeginFrame();
 		RY_PROFILE_SCOPE("Scene-OnRenderEditor");
-		Renderer3D::UpdateEventProxys();
+
 
 		EnttView3D enttView3D = {
 			m_Registry.view<ModelMatrixComponent, DynamicMeshComponent>(),
@@ -780,6 +797,7 @@ namespace Rynex {
 		}
 		RenderNowMain();
 		ResetRenderTaregtMain();
+
 	}
 
 
@@ -930,7 +948,7 @@ namespace Rynex {
 #pragma region RenderTarget
 	void Scene::RenderRenderTargetView(EnttRenderTargetView& renderTargetView, EnttRender3DStaticModelView& view3dStaticMesh)
 	{
-		Renderer::ResetCurrentRenderPassFrame();
+
 		renderTargetView.each([&view3dStaticMesh](entt::entity e, RenderTargetComponent& renderTargetC, CameraComponent& cameraC, ModelMatrixComponent& modelC)
 			{
 				if (cameraC.m_Primary || nullptr == renderTargetC.m_Target || nullptr == renderTargetC.m_Target->GetFramebuffer())
@@ -942,52 +960,56 @@ namespace Rynex {
 				{
 					Submit3DStaticeEntitysCurent(view3dStaticMesh);
 				}
-				RenderNowCurent();
-				ResetRenderTaregtCurent();
+				RenderNowCurrent();
+				ResetRenderTaregtCurrent();
 
-				Renderer::IncrementCurrentRenderPass();
+				Renderer::IncrementRenderPass();
 			});
 	}
 
 	void Scene::SubmitRenderTargetCurrent(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC)
 	{
-		Renderer::SetNextCurrentRenderPass(targetC.m_StoreIndex);
-		Renderer::SetRenderPassNameCurrent(targetC.m_RenderPassName);
+		Renderer::SetNextRenderPass();
+		Renderer::SetRenderPassName(targetC.m_RenderPassName);
 
-		Renderer::SetRenderCameraCurrent(model, camera);
+		Renderer::SetRenderPassCamera(model, camera);
 
-		Renderer::SetRenderTargetCurrent(targetC.m_Target);
+		Renderer::SetRenderPassRenderTarget(targetC.m_Target);
 		const glm::ivec4& viewSize = targetC.m_Target->GetRenderViewSize();
 
 
-		Renderer::SetViewSizeCurrent(viewSize);
+		Renderer::SetRenderPassViewSize(viewSize);
 	}
 
 	void Scene::SubmitRenderTargetMain(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC)
 	{
-		Renderer::SetRenderPassNameMain(targetC.m_RenderPassName);
-		Renderer::SetRenderCameraMain(model, camera);
+	    const  Renderer::PassIndexUnit mainRenderPassIndex = Renderer::GetMainRenderPassIndex();
+		Renderer::SetRenderPassName(mainRenderPassIndex, targetC.m_RenderPassName);
+		Renderer::SetRenderPassCamera(mainRenderPassIndex, model, camera);
 	}
 
 	void Scene::RenderNowMain()
 	{
+	    const Renderer::PassIndexUnit mainRenderPassIndex = Renderer::GetMainRenderPassIndex();
 		Renderer2D::SubmitRenderDrawList();
-		Renderer::RenderSubmitSceneMain();
+		Renderer::RenderSubmitScene(mainRenderPassIndex);
+
 	}
 
-	void Scene::RenderNowCurent()
+	void Scene::RenderNowCurrent()
 	{
-		Renderer::RenderingPassCurrent();
+		Renderer::RenderRenderPass();
 	}
 
 	void Scene::ResetRenderTaregtMain()
 	{
-		Renderer::ClearMainPipline();
+	    const Renderer::PassIndexUnit mainRenderPassIndex = Renderer::GetMainRenderPassIndex();
+		Renderer::ClearRenderPiplineBase(mainRenderPassIndex);
 	}
 
-	void Scene::ResetRenderTaregtCurent()
+	void Scene::ResetRenderTaregtCurrent()
 	{
-		Renderer::ClearCurrentPipline();
+		Renderer::ClearRenderPiplineBase();
 	}
 
 

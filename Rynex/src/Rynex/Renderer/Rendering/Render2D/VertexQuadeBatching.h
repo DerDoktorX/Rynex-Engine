@@ -161,7 +161,7 @@ namespace Rynex {
 			return count;
 		};
 
-		void AddShadeDrawListToRenderTarget(RenderTarget& target, const Shared<UniformBuffer>& camerbuffer, const Shared<UniformBuffer>& displaybuffer)
+		void AddShadeDrawListToRenderTarget(RenderTarget& target, const Shared<UniformBuffer>& cameraBuffer, const Shared<UniformBuffer>& displayBuffer)
 		{
 			uint32_t count = 0u;
 			count = FlushData();
@@ -188,9 +188,9 @@ namespace Rynex {
 
 			UniformBindArray& uniformBindArray = m_DrawList->GetBindUniform();
 			if (-1 != m_CameraSlot)
-				uniformBindArray[m_CameraSlot] = camerbuffer;
+				uniformBindArray[m_CameraSlot] = cameraBuffer;
 			if (-1 != m_DisplaySlot)
-				uniformBindArray[m_DisplaySlot] = displaybuffer;
+				uniformBindArray[m_DisplaySlot] = displayBuffer;
 
 			TextureBindArray& textureBindArray = m_DrawList->GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
@@ -214,9 +214,9 @@ namespace Rynex {
 
 			UniformBindArray& uniformBindArray = m_DrawList.GetBindUniform();
 			if(-1 != m_CameraSlot)
-				uniformBindArray[m_CameraSlot] = camerbuffer;
+				uniformBindArray[m_CameraSlot] = cameraBuffer;
 			if (-1 != m_DisplaySlot)
-				uniformBindArray[m_DisplaySlot] = displaybuffer;
+				uniformBindArray[m_DisplaySlot] = displayBuffer;
 
 			TextureBindArray& textureBindArray = m_DrawList.GetBindTexture();
 			for (uint32_t i = 0; i < m_TextureSlotsIndex; i++)
@@ -224,11 +224,6 @@ namespace Rynex {
 				if (Shared<Texture> tex = m_TextureSlots[i].lock())
 					textureBindArray[i] = tex;
 			}
-
-			target.AddDrawPass(m_DrawList);
-
-
-			
 #endif
 		}
 

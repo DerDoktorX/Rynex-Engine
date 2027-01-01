@@ -340,7 +340,7 @@ namespace Rynex {
         }
     }
 
-    bool RenderProxysListData::CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenarter& drawCallGenrater)
+    bool RenderProxysListData::CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenerate& drawCallGenrater)
     {
 #ifdef RY_SORT_KEY
         if (proxyCount <= proxyIndex)

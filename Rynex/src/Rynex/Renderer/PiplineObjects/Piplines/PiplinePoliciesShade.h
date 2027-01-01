@@ -108,8 +108,8 @@ namespace Rynex {
             {
                 if (nullptr == m_Shadow || nullptr == m_LightUB)
                 {
-                    CamerRenderPackages& viewPassPackege = viewPass.m_CameraPackege;
-                    CamerRenderPackages::CamerPackage& cameraPackage = viewPassPackege.GetCamerPackage();
+                    CameraRenderPackages& viewPassPackege = viewPass.m_CameraPackege;
+                    CameraRenderPackages::CameraPackage& cameraPackage = viewPassPackege.GetCameraPackage();
                     const Shared<UniformBuffer>& cameraBuffer = cameraPackage.GetBuffer();
                     m_LightUB = cameraBuffer;
 

@@ -5,7 +5,7 @@
 #include <Rynex/Renderer/RenderProxy/RenderProxysListData.h>
 
 #include <Rynex/Renderer/PiplineObjects/Batching/BatchManager.h>
-#include <Rynex/Renderer/RenderProxy/ProxyDrawCallGenarter.h>
+#include <Rynex/Renderer/RenderProxy/ProxyDrawCallGenerate.h>
 
 #include <Rynex/Renderer/Rendering/RenderTarget.h>
 #include <Rynex/Memory/ThreadQueue.h>
@@ -122,7 +122,7 @@ namespace Rynex {
 		
 	public:
 		using IndicesPair = std::pair<uint32_t, uint32_t>;
-	public:
+
 		StaticeRenderProxys();
 		~StaticeRenderProxys();
 
@@ -131,31 +131,31 @@ namespace Rynex {
 		void BatchesClear();
 
 		void Add(int entity, uint32_t subMesh, const Shared<MeshSingle>& mesh, const Shared<Material>& materiel, const glm::mat4& model);
-		void UpdateTrasform(int entity, const glm::mat4& model);
+		void UpdateTransform(int entity, const glm::mat4& model);
 		void UpdateTransform(int entity, uint32_t subMesh, const glm::mat4& model);
 
 		void Remove(int entity);
 		bool HasEntity(int entity);
 
 		void EventCallback();
-		void RenderProxysMainGenarte();
-		void RenderProxysMainSubmiteDrawList();
+		void RenderProxysMainGenerate();
+		void RenderProxysMainSubmitDrawList();
 
-		void RenderProxysCurentGenarte();
-		void RenderProxysCurentSubmiteDrawList();
+		void RenderProxysCurrentGenerate();
+		void RenderProxysCurrentSubmitDrawList();
 
 
-		static bool& GetTestDrawCall() { return s_TestDrawCall; }
-		static bool& GetRenderProxyInstaecing() { return s_RenderProxyInstaecing; }
-		static bool& GetUseDyamincDatatStruct() { return ProxyDrawCallGenarter::GetUseDyamincDatatStruct(); }
+		static bool* GetTestDrawCall() { return &s_TestDrawCall; }
+		static bool* GetRenderProxyInstancing() { return &s_RenderProxyInstancing; }
+		static bool* GetUseDynamicDatatStruct() { return ProxyDrawCallGenerate::GetUseDynamicDatatStruct(); }
 	private:
 		bool CreateDrawListMain();
-		bool CreateDrawListCurent();
-	    bool CreateDrawList(ProxyDrawCallGenarter* proxyDrawCallGenarter);
+		bool CreateDrawListCurrent();
+	    bool CreateDrawList(ProxyDrawCallGenerate* proxyDrawCallGenerate);
 
 		uint32_t CreateToDrawList(const DrawRenderResource& drawResources, uint32_t proxyIndex);
 
-		void GenarteDrawCall(const DrawRenderResource& drawResources, const DrawCallResource& drawCallResource);
+		void GenerateDrawCall(const DrawRenderResource& drawResources, const DrawCallResource& drawCallResource);
 		void SubmitDrawList();
 		uint32_t RenderProxysMainBatch(uint32_t proxyIndex, const RenderProxy& first, uint32_t proxyCount);
 
@@ -165,20 +165,17 @@ namespace Rynex {
 		static void UploadeVertexBufferRenderObject(BatchedRenderObjectVAO& batchedRenderObjectVAO);
 
 
-		bool CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenarter& drawCallGenrater);
+		bool CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenerate& drawCallGenerate);
 
-
-	private:
-
-		ProxyDrawCallGenarter m_ProxyDrawCallGenarterMain;
-		ProxyDrawCallGenarter m_ProxyDrawCallGenarterCurent;
+		ProxyDrawCallGenerate m_ProxyDrawCallGenerateMain;
+		ProxyDrawCallGenerate m_ProxyDrawCallGenerateCurrent;
 
 		RenderProxysListData m_RenderProxysListData;
 		BatchManager m_BatchManager;
 		std::vector<ShaderDrawResource> m_DrawCallsVec;
-	private:
+
 		inline static bool s_TestDrawCall = true;
-		inline static bool s_RenderProxyInstaecing = true;
+		inline static bool s_RenderProxyInstancing = true;
 
 
 	};

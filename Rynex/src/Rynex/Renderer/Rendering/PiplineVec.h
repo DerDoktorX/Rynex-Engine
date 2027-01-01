@@ -93,7 +93,6 @@ namespace Rynex {
 				m_PiplineIndex++;
 
 				pipline = GetPiplineAtType<T>(index);
-				target.AddPipline(pipline);
 			}
 
 
@@ -142,7 +141,6 @@ namespace Rynex {
 				m_PiplineIndex++;
 
 				pipline = PiplineSharedBaseVec::GetPiplineAtType<T>(index);
-				target->AddPipline(pipline);
 			}
 
 
@@ -290,7 +288,6 @@ namespace Rynex {
 				m_PiplineIndex++;
 
 				pipline = GetPiplineAt(index);
-				target.AddPipline(pipline);
 			}
 
 
@@ -313,7 +310,6 @@ namespace Rynex {
 				m_PiplineIndex++;
 
 				pipline = GetPiplineAt(index);
-				target->AddPipline(pipline);
 			}
 
 
@@ -331,10 +327,10 @@ namespace Rynex {
 			return pipline;
 		}
 	private:
-		Shared<PiplineRenderBase> GetPiplineAt(uint32_t index)
+		Shared<PiplineRenderBase> GetPiplineAt(const uint32_t index)
 		{
 			Shared<PiplineRenderBase> pipline = nullptr;
-			uint32_t count = m_PiplineVec.size();
+			const uint32_t count = m_PiplineVec.size();
 			if (index < count)
 			{
 				pipline = m_PiplineVec.at(index);
@@ -349,143 +345,4 @@ namespace Rynex {
 		}
 	};
 
-#if 0
-	template<typename ...Args>
-	class PiplineDataPackedBaseVec 
-	{
-	public:
-		using Piplines = typename std::variant<typename ...Args>;
-		using Iterator = typename std::vector<typename Piplines>::iterator;
-		using ConstIterator = typename std::vector<typename Piplines>::const_iterator;
-	public:
-#if 0
-		virtual ~PiplineRefBaseVec() {};
-		virtual void Destroy() = 0;
-		virtual void ResetFramePipline() = 0;
-
-		virtual Ref<PiplineRenderBase> GetNextPipline() = 0;
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, RenderTarget& target) = 0;
-		virtual Ref<PiplineRenderBase> GetPipline(uint32_t i, Ref<RenderTarget>& target) = 0;
-
-
-		virtual uint32_t GetIndexSize() const = 0;
-		virtual uint32_t GetPiplineCount() const = 0;
-
-
-		template<typename N>
-		static Ref<PiplineRenderBase> GetPiplineAtType(uint32_t index, std::vector<Ref<PiplineRenderBase>>& vec)
-		{
-			static_assert(std::is_base_of_v<PiplineRenderBase, N>, "This Func can only be used by types they are Direitif from PiplineRenderBase!");
-			Ref<T> pipline = nullptr;
-			uint32_t count = vec.size();
-			if (index < count)
-			{
-				pipline = vec.at(index);
-			}
-			else
-			{
-				RY_CORE_ASSERT(index == count, "Requested Index is not next higher Index");
-				pipline = CreateShared<N>();
-				vec.emplace_back(pipline);
-			}
-			return pipline;
-		}
-#else
-		PiplineDataPackedBaseVec()
-			: m_PiplineIndex(0u)
-			, m_PiplineVec()
-			, m_OutPutLayout()
-		{
-		}
-
-		~PiplineDataPackedBaseVec()
-		{
-			Destroy();
-		};
-
-
-		void Destroy()
-		{
-			m_PiplineIndex = 0u;
-			m_PiplineVec.clear();
-		}
-
-		void ResetFramePipline()
-		{
-			uint32_t count = m_PiplineVec.size();
-			RY_CORE_ASSERT(m_PiplineIndex <= count, "PiplineIndex should be not be greater then the stack at max only equal!");
-
-			for (uint32_t i = 0; i < m_PiplineIndex; i++)
-			{
-				auto& piplineBase = m_PiplineVec.at(i);
-				piplineBase->Clear();
-			}
-			m_PiplineIndex = 0u;
-		}
-
-		void ResetExpextedIndex()
-		{
-			uint32_t count = m_PiplineVec.size();
-			RY_CORE_ASSERT(m_PiplineIndex <= count, "PiplineIndex should be not be greater then the stack at max only equal but equal is also not expected!");
-
-			m_PiplineIndex = 0u;
-		}
-
-		uint32_t GetIndexSize() const { return m_PiplineIndex; }
-		uint32_t GetPiplineCount() const { return m_PiplineVec.size(); }
-
-
-		void SetVaildOutPut(const BufferLayout& layout);
-		const BufferLayout& GetVaildOutPut() const;
-
-		
-		Piplines& GetPipline(uint32_t index)
-		{
-			if (index < m_PiplineVec.size())
-			{
-				m_PiplineIndex = m_PiplineVec.size();
-				return m_PiplineVec.emplace_back<T>(T());
-			}
-			else
-			{
-				return m_PiplineVec.at(index);
-			}
-			
-		}
-
-		Iterator begin() noexcept
-		{
-			return m_PiplineVec.begin();
-		}
-
-		Iterator end() noexcept
-		{
-			Iterator itBegin = m_PiplineVec.begin();
-			itBegin = itBegin + m_PiplineIndex;
-			return itBegin;
-		}
-
-
-		ConstIterator begin() const noexcept
-		{
-			return m_PiplineVec.begin();
-		}
-
-		ConstIterator end() const noexcept
-		{
-			ConstIterator itBegin = m_PiplineVec.begin();
-			itBegin = itBegin + m_PiplineIndex;
-			return itBegin;
-		}
-	
-	protected:
-		BufferLayout m_OutPutLayout;
-	protected:
-		uint32_t m_PiplineIndex;
-		std::vector<Piplines> m_PiplineVec;
-#endif
-	};
-
-	
-#endif
 }

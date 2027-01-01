@@ -33,30 +33,30 @@ namespace Rynex {
 
 	}
 
-	CamerRenderPackages::CamerRenderPackages()
+	CameraRenderPackages::CameraRenderPackages()
 		: m_RenderTarget()
-		, m_CamerPackage(CamerPackage())
+		, m_CamerPackage(CameraPackage())
 		, m_DisplayPackage(DisplayPackage())
-		, m_DebugePackage(DebugCamerPackage())
+		, m_DebugePackage(DebugCameraPackage())
 	{
 	}
 
-	CamerRenderPackages::CamerRenderPackages(const Shared<Framebuffer>& fb, const glm::ivec4& display, const glm::mat4& model, const glm::mat4& projection)
+	CameraRenderPackages::CameraRenderPackages(const Shared<Framebuffer>& fb, const glm::ivec4& display, const glm::mat4& model, const glm::mat4& projection)
 		: m_RenderTarget(fb)
-		, m_CamerPackage(CamerPackage())
+		, m_CamerPackage(CameraPackage())
 		, m_DisplayPackage(display)
-		, m_DebugePackage(DebugCamerPackage())
+		, m_DebugePackage(DebugCameraPackage())
 	{
 		CameraData& camerData = m_CamerPackage.ConfigData();
 		camerData.m_ProjectionMatrix = projection;
-		SetCamerDataModel(model);
+		SetCameraDataModel(model);
 	}
 
-	CamerRenderPackages::CamerRenderPackages(const Shared<Framebuffer>& fb, const glm::mat4& model, const glm::mat4& projection)
+	CameraRenderPackages::CameraRenderPackages(const Shared<Framebuffer>& fb, const glm::mat4& model, const glm::mat4& projection)
 		: m_RenderTarget(fb)
-		, m_CamerPackage(CamerPackage())
+		, m_CamerPackage(CameraPackage())
 		, m_DisplayPackage(DisplayPackage(DisplayData()))
-		, m_DebugePackage(DebugCamerPackage())
+		, m_DebugePackage(DebugCameraPackage())
 	{
 		DisplayData diplayData = m_DisplayPackage.ConfigData();
 		const glm::uvec3& size = fb->GetFramebufferSize();
@@ -67,17 +67,17 @@ namespace Rynex {
 
 		CameraData& camerData = m_CamerPackage.ConfigData();
 		camerData.m_ProjectionMatrix = projection;
-		SetCamerDataModel(model);
+		SetCameraDataModel(model);
 	}
 
 	
 
-	CamerRenderPackages::~CamerRenderPackages()
+	CameraRenderPackages::~CameraRenderPackages()
 	{
 		DestoryBuffers();
 	}
 
-	void CamerRenderPackages::SetFromViewPass(const ViewPassData& viewPass)
+	void CameraRenderPackages::SetFromViewPass(const ViewPassData& viewPass)
 	{
 		CameraData& camerData = m_CamerPackage.ConfigData();
 		glm::vec3 forward = glm::normalize(
@@ -100,12 +100,12 @@ namespace Rynex {
 		glm::mat4 debugMat4 = glm::inverse(camerData.m_ViewProjectionMatrix);
 		m_DebugePackage.SetData(debugMat4);
 
-		SetFrambuffer(viewPass.m_FrameBuffer);
+		SetFramebuffer(viewPass.m_FrameBuffer);
 	}
 
 	
 
-	void CamerRenderPackages::SetCamerDataModel(const glm::mat4& model)
+	void CameraRenderPackages::SetCameraDataModel(const glm::mat4& model)
 	{
 		CameraData& camerData = m_CamerPackage.ConfigData();
 		glm::mat4 view = glm::inverse(model);
@@ -119,7 +119,7 @@ namespace Rynex {
 		m_DebugePackage.SetData(debugMat4);
 	}
 
-	void CamerRenderPackages::SetCamerDataView(const glm::mat4& view)
+	void CameraRenderPackages::SetCameraDataView(const glm::mat4& view)
 	{ 
 		CameraData& camerData = m_CamerPackage.ConfigData();
 		glm::mat4 model = glm::inverse(view);
@@ -132,7 +132,7 @@ namespace Rynex {
 		m_DebugePackage.SetData(debugMat4);
 	}
 
-	void CamerRenderPackages::SetCamerDataProjection(const glm::mat4& projection)
+	void CameraRenderPackages::SetCameraDataProjection(const glm::mat4& projection)
 	{
 		CameraData& camerData = m_CamerPackage.ConfigData();
 		camerData.m_ProjectionMatrix = projection;
@@ -143,7 +143,7 @@ namespace Rynex {
 		m_DebugePackage.SetData(debugMat4);
 	}
 
-	void CamerRenderPackages::SetCamerDataViewProjection(const glm::mat4& view, const glm::mat4& projection)
+	void CameraRenderPackages::SetCameraDataViewProjection(const glm::mat4& view, const glm::mat4& projection)
 	{
 		CameraData& camerData = m_CamerPackage.ConfigData();
 
@@ -160,43 +160,42 @@ namespace Rynex {
 		m_DebugePackage.SetData(debugMat4);
 	}
 
-	void CamerRenderPackages::SetDisplayDataModel(const glm::ivec4& display)
+	void CameraRenderPackages::SetDisplayDataModel(const glm::ivec4& display)
 	{
 		m_DisplayPackage.SetData(display);
 		m_RenderTarget.ResizeView(display);
 	}
 
 
-	void CamerRenderPackages::SetCamerPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
+	void CameraRenderPackages::SetCameraPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
 	{
 		RY_CORE_ASSERT(bindSlot < list->GetBindUniform().size(), "Data Overflow!");
 		list->GetBindUniform()[bindSlot] = m_CamerPackage.GetBuffer();
 	}
 
-	void CamerRenderPackages::SeteDisplayPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
+	void CameraRenderPackages::SetDisplayPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
 	{
 		RY_CORE_ASSERT(bindSlot < list->GetBindUniform().size(), "Data Overflow!");
 		list->GetBindUniform()[bindSlot] = m_DisplayPackage.GetBuffer();
 	}
 
-	void CamerRenderPackages::SeteDebugePackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
+	void CameraRenderPackages::SetDebugPackageOnSlot(Shared<ShaderDrawList>& list, uint32_t bindSlot)
 	{
 		RY_CORE_ASSERT(bindSlot < list->GetBindUniform().size(), "Data Overflow!");
 		list->GetBindUniform()[bindSlot] = m_DebugePackage.GetBuffer();
 	}
 
 
-	void CamerRenderPackages::DestoryBuffers()
+	void CameraRenderPackages::DestoryBuffers()
 	{	
 		m_CamerPackage.DestroyPackege();
 		m_DisplayPackage.DestroyPackege();
 		m_DebugePackage.DestroyPackege();
 
-		m_RenderTarget.ClearShaderDrawList();
 		m_RenderTarget.ClearFramebuffer();
 	}
 
-	void CamerRenderPackages::UpdateBuffers()
+	void CameraRenderPackages::UpdateBuffers()
 	{
 		if (m_CamerPackage.IsNotRady())
 			Utils::UpdatePackegeBuffer(m_CamerPackage, s_DefaultBindSlotCamerPackage);

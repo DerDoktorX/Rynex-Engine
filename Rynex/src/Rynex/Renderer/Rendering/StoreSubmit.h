@@ -4,7 +4,7 @@ namespace Rynex {
 	namespace Memory {
 
 		template<typename T>
-		class StoreSubmite
+		class StoreSubmit
 		{
 		public:
 			using Iterator = typename std::vector<T>::iterator;
@@ -12,8 +12,7 @@ namespace Rynex {
 			using DifferenceType = typename std::vector<T>::difference_type; // type for using store ptr as numbers
 			using SizeType = typename std::vector<T>::size_type;
 
-
-			StoreSubmite()
+			StoreSubmit()
 				: m_FirstPtr(nullptr)
 				, m_LastPtr(nullptr)
 				, m_EndPtr(nullptr)
@@ -21,7 +20,7 @@ namespace Rynex {
 			{
 			};
 #if 0
-			StoreSubmite(StoreSubmite<T>&& store) noexcept
+			StoreSubmite(StoreSubmit<T>&& store) noexcept
 				: m_FirstPtr(nullptr)
 				, m_LastPtr(nullptr)
 				, m_EndPtr(nullptr)
@@ -42,7 +41,7 @@ namespace Rynex {
 
 			};
 #elif 1
-			StoreSubmite(const StoreSubmite<T>& store)
+			StoreSubmit(const StoreSubmit<T>& store)
 				: m_FirstPtr(nullptr)
 				, m_LastPtr(nullptr)
 				, m_EndPtr(nullptr)
@@ -55,7 +54,7 @@ namespace Rynex {
 				m_EndPtr = m_FirstPtr + pos;
 			};
 #endif
-			~StoreSubmite() = default;
+			~StoreSubmit() = default;
 
 			void Create(SizeType count)
 			{
@@ -87,7 +86,7 @@ namespace Rynex {
 			}
 
 
-			bool IsCurentStoreIndex(SizeType storeIndex) const
+			bool IsCurrentStoreIndex(SizeType storeIndex) const
 			{
 				DifferenceType offsetCount = GetCurentCount();
 				DifferenceType storeIndexDiff = static_cast<DifferenceType>(storeIndex);
@@ -99,7 +98,7 @@ namespace Rynex {
 			template<typename Dif = DifferenceType>
 			DifferenceType GetCurentCount() const
 			{
-				DifferenceType curentCount = GetDiferenzBetweenPtrAndFirstPtr(m_EndPtr);
+				DifferenceType curentCount = GetDifferentBetweenPtrAndFirstPtr(m_EndPtr);
 				Dif curentDifByteSize = CastSafeFunc<Dif>(curentCount);
 				return curentDifByteSize;
 			}
@@ -121,7 +120,7 @@ namespace Rynex {
 			template<typename Dif = DifferenceType>
 			DifferenceType GetAllocCount() const
 			{
-				DifferenceType allocCount = GetDiferenzBetweenPtrAndFirstPtr(m_LastPtr);
+				DifferenceType allocCount = GetDifferentBetweenPtrAndFirstPtr(m_LastPtr);
 				Dif alocDifCount = CastSafeFunc<Dif>(allocCount);
 				return alocDifCount;
 			}
@@ -140,7 +139,7 @@ namespace Rynex {
 
 			T* GetDataEndPtr()
 			{
-				RY_CORE_ASSERT(IsCurentPosEndVaild(), "We Overflow the Ptr Data or don't even set them!");
+				RY_CORE_ASSERT(IsCurrentPosEndValid(), "We Overflow the Ptr Data or don't even set them!");
 				return m_EndPtr;
 			}
 			
@@ -153,7 +152,7 @@ namespace Rynex {
 				{
 					storeIndex = CastSafeFunc<N>(offsetCount);
 				}
-				RY_CORE_ASSERT(IsCurentPosEndVaild(), "We Overflow the Ptr Data or don't even set them!");
+				RY_CORE_ASSERT(IsCurrentPosEndValid(), "We Overflow the Ptr Data or don't even set them!");
 				return m_EndPtr;
 			}
 
@@ -161,7 +160,7 @@ namespace Rynex {
 
 			T& GetDataRef()
 			{
-				RY_CORE_ASSERT(IsCurentPosEndVaild(), "We Overflow the Ptr Data or don't even set them!");
+				RY_CORE_ASSERT(IsCurrentPosEndValid(), "We Overflow the Ptr Data or don't even set them!");
 				return (*m_EndPtr);
 			}
 
@@ -174,7 +173,7 @@ namespace Rynex {
 				{
 					storeIndex = CastSafeFunc<N>(offsetCount);
 				}
-				RY_CORE_ASSERT(IsCurentPosEndVaild(), "We Overflow the Ptr Data or don't even set them!");
+				RY_CORE_ASSERT(IsCurrentPosEndValid(), "We Overflow the Ptr Data or don't even set them!");
 				return m_EndPtr;
 			}
 
@@ -204,9 +203,10 @@ namespace Rynex {
 				RY_CORE_ASSERT(m_EndPtr <= m_LastPtr, "We Overflow the Ptr Data more by one!");
 				SizeType count = m_DataVec.size();
 				SizeType n = 3;
-				SizeType lastCountDivadeByN = count / n;
-				SizeType lastCountDivadeByNAndAddByOne = lastCountDivadeByN + 1;
-				SizeType newCount = count + lastCountDivadeByNAndAddByOne;
+
+				SizeType lastCountDivideByN = count / n;
+				SizeType lastCountDivideByNNAndAddByOne = lastCountDivideByN + 1;
+				SizeType newCount = count + lastCountDivideByNNAndAddByOne;
 				Resize2D(newCount);
 			}
 
@@ -232,17 +232,17 @@ namespace Rynex {
 				CheckPtr();
 			}
 
-			void Incroment()
+			void Increment()
 			{
 				m_EndPtr++;
 			}
 
-			void Deincroment()
+			void Decrement()
 			{
 				m_EndPtr--;
 			}
 
-			bool IsCurentPosEndVaild() const
+			bool IsCurrentPosEndValid() const
 			{
 				return IsPtrInsideRange(m_EndPtr);
 			}
@@ -254,33 +254,33 @@ namespace Rynex {
 
 			Iterator begin() noexcept
 			{
-				Iterator itBeginn = m_DataVec.begin();
-				return itBeginn;
+				Iterator itBegin = m_DataVec.begin();
+				return itBegin;
 			}
 
 			Iterator end() noexcept
 			{
-				Iterator itBeginn = m_DataVec.begin();
+				Iterator itBegin = begin();
 				DifferenceType offsetValue = GetCurentCount();
-				Iterator itEnde = itBeginn + offsetValue;
+				Iterator itEnde = itBegin + offsetValue;
 				return itEnde;
 			}
 
 			ConstIterator begin() const noexcept
 			{
-				ConstIterator itBeginn = m_DataVec.begin();
-				return itBeginn;
+				ConstIterator itBegin = m_DataVec.begin();
+				return itBegin;
 			}
 
 			ConstIterator end() const noexcept
 			{
-				ConstIterator itBeginn = m_DataVec.begin();
+				ConstIterator itBegin = m_DataVec.begin();
 				DifferenceType offsetValue = GetCurentCount();
-				ConstIterator itEnde = itBeginn + offsetValue;
-				return itBeginn;
+				ConstIterator itEnde = itBegin + offsetValue;
+				return itBegin;
 			}
 
-			// returns first Elemment Ptr
+			// returns first Element Ptr
 			const T* GetDataPtr() const { return m_FirstPtr; }
 
 		protected:
@@ -315,7 +315,7 @@ namespace Rynex {
 
 
 			// offset = ptr - first
-			inline DifferenceType GetDiferenzBetweenPtrAndFirstPtr(const T *const ptr) const
+			inline DifferenceType GetDifferentBetweenPtrAndFirstPtr(const T *const ptr) const
 			{
 				DifferenceType offset = ptr - m_FirstPtr;
 				return offset;
@@ -323,14 +323,14 @@ namespace Rynex {
 
 
 			// offset = last - ptr
-			DifferenceType GetDiferenzBetweenLastPtrAndPtr(const T *const ptr) const
+			DifferenceType GetDifferentBetweenLastPtrAndPtr(const T *const ptr) const
 			{
 				DifferenceType offset = static_cast<DifferenceType>(m_LastPtr - ptr);
 				return offset;
 			}
 
 			// offset = (last - 1) - ptr
-			DifferenceType GetVaildPlaces(const T *const ptr) const
+			DifferenceType GetValidPlaces(const T *const ptr) const
 			{
 				DifferenceType offset = static_cast<DifferenceType>((m_LastPtr - 1) - ptr);
 				return offset;
@@ -352,7 +352,7 @@ namespace Rynex {
 				const T* vecFirstDataPtr = m_DataVec.data();
 				SizeType count = m_DataVec.size();
 				const T* vecLastDataPtr = vecFirstDataPtr + count;
-				bool state = m_FirstPtr == vecFirstDataPtr && m_LastPtr == vecLastDataPtr && nullptr != m_EndPtr;
+				const bool state = m_FirstPtr == vecFirstDataPtr && m_LastPtr == vecLastDataPtr && nullptr != m_EndPtr;
 				RY_CORE_ASSERT(state, "Size Not the same Result!");
 				return state;
 			}
@@ -368,103 +368,6 @@ namespace Rynex {
 			
 			std::vector<T> m_DataVec;
 		};
-
-#if 0
-		template<typename T>
-		class StoreSubmiteCurentPtr : public StoreSubmite<T>
-		{
-		public:
-			using Parent = StoreSubmite<T>;
-			using Iterator =  Parent::Iterator;
-			using ConstIterator = Parent::ConstIterator;
-			using DifferenceType = Parent::DifferenceType; // type for using store ptr as numbers
-			using SizeType = Parent::SizeType;
-
-		public:
-			StoreSubmiteCurentPtr()
-				: StoreSubmite<T>()
-			{
-
-			}
-
-			~StoreSubmiteCurentPtr() = default;
-
-
-
-			void Create(SizeType count)
-			{
-				m_UsePtr = nullptr;
-				Parent::Create(count);
-			}
-
-			void Destroy()
-			{
-				m_UsePtr = nullptr;
-				Parent::Destroy();
-			}
-
-			void Check()
-			{
-				if (IsInVaildRange())
-					return;
-
-				SizeType count = this->m_DataVec.size();
-				SizeType n = 3;
-				SizeType lastCountDivadeByN = count / n;
-				SizeType lastCountDivadeByNAndAddByOne = lastCountDivadeByN + 1;
-				SizeType newCount = count + lastCountDivadeByNAndAddByOne;
-				Resize2D(newCount);
-
-			}
-
-			void Resize2D(SizeType count)
-			{
-				DifferenceType offsetCurent = Parent::GetDiferenzBetweenPtrAndFirstPtr(m_UsePtr);
-				Parent::Resize2D(count);
-				SizeType size = static_cast<SizeType>(offsetCurent);
-				SetUseToIndex(size);
-			}
-
-			inline bool IsInVaildRange() const
-			{
-				T* endPtr = this->GetEndPtr();
-				return Parent::IsPtrInVaildRange(endPtr) && Parent::IsPtrInVaildRange(m_UsePtr);
-			}
-
-			bool IsCurentUsePosVaild() const
-			{
-				return IsPtrInsideRange(m_UsePtr);
-			}
-
-			T* GetDataUse()
-			{
-				RY_CORE_ASSERT(this->IsCurentPosVaild(), "We Overflow the Ptr Data or don't even set them!");
-				return m_UsePtr;
-			}
-
-			template<typename N>
-			T* GetDataUse(N& storeIndex)
-			{
-				DifferenceType curentCount = this->GetCurentCount();
-				DifferenceType storeIndexDiff = CastSafeFunc<DifferenceType>(storeIndex);
-				if (offsetCount != storeIndexDiff)
-				{
-					storeIndex = CastSafeFunc<N>(offsetCount);
-				}
-				RY_CORE_ASSERT(this->IsUsePosVaild(), "We Overflow the Ptr Data or don't even set them!");
-				return m_UsePtr;
-			}
-
-			void SetUseToIndex(SizeType size)
-			{
-				T* fistrPtr = Parent::GetFirstPtr();
-				m_UsePtr = fistrPtr + offsetCurent;				
-			}
-		private:
-			T* m_UsePtr;
-
-		};
-#endif
 		
 
 	}

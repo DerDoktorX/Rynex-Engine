@@ -61,7 +61,7 @@ namespace Rynex {
 
     void RenderPassCollection::Next()
     {
-        m_RenderPassStorage.Incroment();
+        m_RenderPassStorage.Increment();
 
         Prepare();
         const uint32_t maxCount = 4;
@@ -88,7 +88,7 @@ namespace Rynex {
 
     RenderPassCollectionView RenderPassCollection::GetRenderPassCollectionView(const uint32_t viewIndex)
     {
-        RenderPassCollectionScope renderPassCollectionScope = GetRenderPassCollectionScope();
+        RenderPassCollectionScope renderPassCollectionScope = GetRenderPassCollectionScope(viewIndex);
         return RenderPassCollectionView(renderPassCollectionScope);
     }
 

@@ -395,8 +395,8 @@ namespace Rynex {
         std::function<void(Entity e)> func = std::bind(&RenderEntityAndParentRecusiv, &drawCount, std::placeholders::_1);
         slelcted.ExecuteOnChildrens(func);
 #endif
-        Renderer::RenderingPassCurrent();
-        Renderer::ClearCurrentPipline();
+        Renderer::RenderRenderPass();
+        Renderer::ClearRenderPiplineBase();
 #endif 
         return drawCount != 0;
 #endif
@@ -627,7 +627,7 @@ namespace Rynex {
 #ifndef RY_RENERER_DESIGN_CURENT_MAIN
         uint32_t size = Renderer::GetPassViewSepertSize("Shadow");
 #else
-        uint32_t size = Renderer::GetCurrentIndex();
+        uint32_t size = Renderer::GetRenderPassIndex();
 #endif
         if (m_ShadowBuffersAttechements.size() != size + 1ull)
             m_ShadowBuffersAttechements.resize(size + 1ull);

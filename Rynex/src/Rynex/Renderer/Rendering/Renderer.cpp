@@ -23,23 +23,9 @@ namespace Rynex {
 
 	struct Storage
 	{
-
+	    static constexpr Renderer::PassIndexUnit s_InvalidIndex = std::numeric_limits<Renderer::PassIndexUnit>::max();
+        Renderer::PassIndexUnit m_MainRenderPassIndex = s_InvalidIndex;
 		RenderPassCollection m_RenderPassCollection;
-	};
-
-
-
-	struct RenderStorage
-	{
-		glm::mat4 m_Model;
-		glm::mat4 m_View;
-		glm::mat4 m_Projection;
-		std::array<Plane, 6> m_BoundingArray;
-
-
-
-		Shared<UniformBuffer> m_CameraUB;
-		Shared<UniformBuffer> m_DisplayUB;
 	};
 
 
@@ -101,10 +87,14 @@ namespace Rynex {
 
 	void Renderer::BeginFrame()
 	{
+	    Renderer3D::UpdateEventProxys();
 	}
 
-	void Renderer::EndeFrame()
+	void Renderer::EndFrame()
 	{
+	    Renderer3D::FrameFinshed();
+	    s_Storage->m_MainRenderPassIndex = GetInvalidRenderPassIndex();
+	    s_Storage->m_RenderPassCollection.ResetFrame();
 	}
 
 	StatusRender& Renderer::GetStatus()
@@ -118,140 +108,141 @@ namespace Rynex {
 	}
 
 
-#pragma region Main
 
 
-	void Renderer::SetRenderPassNameMain(const std::string& name)
+
+
+#pragma region SelectedPass
+	void Renderer::SetRenderPassName(const PassIndexUnit index, const std::string& name)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
 	    scope.SetName(name);
 	}
 
-	void Renderer::SetRenderCameraMain(const glm::mat4& model, const Camera& camera)
+	void Renderer::SetRenderPassCamera(const PassIndexUnit index, const glm::mat4& model, const Camera& camera)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
 	    scope.SetRenderCamera(model, camera);
 	}
 
-	void Renderer::SetRenderTargetMain(const Shared<RenderTarget>& target)
+	void Renderer::SetRenderPassRenderTarget(const PassIndexUnit index, const Shared<RenderTarget>& target)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
 	    scope.SetRenderTarget(target);
 	}
 
-	void Renderer::SetViewSizeMain(const glm::ivec4& imgeSize)
+	void Renderer::SetRenderPassViewSize(const PassIndexUnit index, const glm::ivec4& imgeSize)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
 	    scope.SetViewSize(imgeSize);
 	}
 
-	Shared<UniformBuffer> Renderer::GetPackegeCameraUniformMain()
+    Shared<UniformBuffer> Renderer::GetPackegeCameraUniformBuffer(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
         const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetPackegeCameraUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetProjectionUniformMain()
+	Shared<UniformBuffer> Renderer::GetProjectionUniformBuffer(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetProjectionUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetProjectionViewUniformMain()
+	Shared<UniformBuffer> Renderer::GetProjectionViewUniformBuffer(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetProjectionViewUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetPositionUniformMain()
+	Shared<UniformBuffer> Renderer::GetPositionUniformBuffer(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetPositionUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetImageSizeUniformMain()
+	Shared<UniformBuffer> Renderer::GetImageSizeUniformBuffer(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetImageSizeUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetViewUniformMain()
+	Shared<UniformBuffer> Renderer::GetViewUniformBuffer(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetViewUniform();
 	}
 
-	const PiplineSharedBaseVec& Renderer::GetRenderPiplineMain()
+	const PiplineSharedBaseVec& Renderer::GetRenderPipline(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetRenderPipline();
 	}
 
-    PiplineSharedBaseVec& Renderer::GetRenderPiplineMainRef()
+    PiplineSharedBaseVec& Renderer::GetRenderPiplineRef(const PassIndexUnit index)
     {
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
         return scope.GetRenderPiplineVec();
     }
 
-    void Renderer::SetShaderDrawResourceMain(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    void Renderer::SetShaderDrawResource(const PassIndexUnit index, const Span<const ShaderDrawResource> shaderDrawResourceSpan)
     {
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
 	    scope.SetShaderDrawResource(shaderDrawResourceSpan);
     }
 
-    Span<const ShaderDrawResource> Renderer::GetShaderDrawResourceMain()
+    Span<const ShaderDrawResource> Renderer::GetShaderDrawResource(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetShaderDrawResource();
 	}
 
-	const std::array<Plane, 6>& Renderer::GetCameraFrustumMain()
+	const std::array<Plane, 6>& Renderer::GetCameraFrustum(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetCameraFrustum();
 	}
 
-	Shared<RenderTarget> Renderer::GetRenderTargetMain()
+	Shared<RenderTarget> Renderer::GetRenderTarget(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetRenderTarget();
 	}
 
-	Shared<Framebuffer> Renderer::GetFramebufferMain()
+	Shared<Framebuffer> Renderer::GetFramebuffer(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetFramebuffer();
 	}
 
-	const CameraPackege& Renderer::GetCameraPackegeMain()
+	const CameraPackege& Renderer::GetCameraPackege(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
 	    return renderPassCollectionView.GetCameraPackege();
 	}
 
-	void Renderer::RenderingPassMain()
+	void Renderer::RenderRenderPass(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope renderPassCollectionViewScope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
-
 		StatusRenderPasses& status = s_State->m_MainPass;
 		const int mode = s_Settings->m_SceneRenderMode;
 		if (s_Settings->m_DrawRenderProxy)
@@ -270,17 +261,17 @@ namespace Rynex {
 
 
 
-	void Renderer::ClearMainPipline()
+	void Renderer::ClearRenderPiplineBase(const PassIndexUnit index)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
 	    RenderPassCollectionScope scope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(index);
 	    scope.ClearPipline();
 	}
 
-	bool Renderer::IsInsideMainViewFrustum(const AABB& aabb, const glm::mat4& modelMatrix)
+	bool Renderer::IsInsideViewFrustum(const PassIndexUnit index, const AABB& aabb, const glm::mat4& modelMatrix)
 	{
-	    constexpr uint32_t index = Renderer::PassIndex::Main;
-	    RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
+	    RY_CORE_ASSERT(Storage::s_InvalidIndex != index, "index is not valid!");
+	    const RenderPassCollectionView renderPassCollectionView = s_Storage->m_RenderPassCollection.GetRenderPassCollectionView(index);
         const std::array<Plane, 6>& cameraFrustum = renderPassCollectionView.GetCameraFrustum();
 		return Math::IsInsideViewFrustum(cameraFrustum, aabb, modelMatrix);
 	}
@@ -291,131 +282,151 @@ namespace Rynex {
 
 #pragma region Curent
 
-	uint32_t Renderer::GetCurrentIndex()
+	Renderer::PassIndexUnit Renderer::GetRenderPassIndex()
 	{
-		const uint32_t index = s_Storage->m_RenderPassCollection.GetIndex();
+		const PassIndexUnit index = s_Storage->m_RenderPassCollection.GetIndex();
 		return index;
 	}
 
-	bool Renderer::IsCurrentEmpty()
+	bool Renderer::IsRenderPassEmpty()
 	{
 		return s_Storage->m_RenderPassCollection.IsEmpty();
 	}
 
-	bool Renderer::SetCurrentPassOnOldIndex(uint32_t index)
+    Renderer::PassIndexUnit Renderer::GetInvalidRenderPassIndex()
+    {
+	    return Storage::s_InvalidIndex;
+    }
+
+    Renderer::PassIndexUnit Renderer::GetMainRenderPassIndex()
+    {
+	    const PassIndexUnit index = s_Storage->m_MainRenderPassIndex;
+	    RY_CORE_WARN_IF(index == Renderer::GetInvalidRenderPassIndex(), "RenderPassIndex is not valid!");
+	    return index;
+    }
+
+
+    bool Renderer::SetRenderPassOnIndex(PassIndexUnit index)
 	{
 		RY_REMBER_FUNC_CHANGE("Finsh Implemt from Func");
 		return false;
 	}
 
 
-	void Renderer::SetRenderPassNameCurrent(const std::string& name)
+	void Renderer::SetRenderPassName(const std::string& name)
 	{
 		s_Storage->m_RenderPassCollection.SetName(name);
 	}
 
-	void Renderer::SetNextCurrentRenderPass(uint32_t& index)
+	void Renderer::SetNextRenderPass()
 	{
 	    s_Storage->m_RenderPassCollection.Next();
-		index = s_Storage->m_RenderPassCollection.GetIndex();
 	}
 
-	void Renderer::ResetCurrentRenderPassFrame()
-	{
-		s_Storage->m_RenderPassCollection.ResetFrame();
-	}
 
-	void Renderer::IncrementCurrentRenderPass()
+    void Renderer::MarkRenderPassAsMain()
+    {
+	    const PassIndexUnit renderPassIndex = GetRenderPassIndex();
+	    MarkRenderPassAsMain(renderPassIndex);
+    }
+
+    void Renderer::MarkRenderPassAsMain(const PassIndexUnit index)
+    {
+	    RY_CORE_ASSERT(index != GetInvalidRenderPassIndex(), "You can not a invalid RenderPassIndex set to use in general!");
+
+	    const uint32_t renderPassCount =  s_Storage->m_RenderPassCollection.GetCount();
+	    RY_CORE_ASSERT(index < renderPassCount, "index ({}) is in this frame not jet defined as a RenderPass!", index);
+	    const uint32_t renderPassBeforeMainIndex = GetMainRenderPassIndex();
+	    RY_CORE_ASSERT(renderPassBeforeMainIndex == GetInvalidRenderPassIndex(), "Main index ({}) is already defined in this frame! and can not be swaped on index ({})!", renderPassBeforeMainIndex, index);
+	    s_Storage->m_MainRenderPassIndex = index;
+    }
+
+    void Renderer::IncrementRenderPass()
 	{
 		s_Storage->m_RenderPassCollection.Next();
 	}
 
-	void Renderer::SetRenderCameraCurrent(const glm::mat4& model, const Camera& camera)
+	void Renderer::SetRenderPassCamera(const glm::mat4& model, const Camera& camera)
 	{
 		s_Storage->m_RenderPassCollection.SetRenderCamera(model, camera);
 	}
 
-	void Renderer::SetRenderTargetCurrent(const Shared<RenderTarget>& target)
+	void Renderer::SetRenderPassRenderTarget(const Shared<RenderTarget>& target)
 	{
 		s_Storage->m_RenderPassCollection.SetRenderTarget(target);
 	}
 
-	void Renderer::SetViewSizeCurrent(const glm::ivec4& imageSize)
+	void Renderer::SetRenderPassViewSize(const glm::ivec4& imageSize)
 	{
 		s_Storage->m_RenderPassCollection.SetViewSize(imageSize);
 	}
 
-	void Renderer::SetViewSizeCurrentUB()
-	{
-		s_Storage->m_RenderPassCollection.SetViewSizeUniform();
-	}
-
-	Shared<UniformBuffer> Renderer::GetPackegeCameraUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetPackegeCameraUniformBuffer()
 	{
 	    return s_Storage->m_RenderPassCollection.GetPackegeCameraUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetViewUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetViewUniformBuffer()
 	{
 		return s_Storage->m_RenderPassCollection.GetViewUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetProjectionUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetProjectionUniformBuffer()
 	{
 		return s_Storage->m_RenderPassCollection.GetProjectionUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetProjectionViewUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetProjectionViewUniformBuffer()
 	{
 		return s_Storage->m_RenderPassCollection.GetProjectionViewUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetPositionUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetPositionUniformBuffer()
 	{
 		return s_Storage->m_RenderPassCollection.GetPositionUniform();
 	}
 
-	Shared<UniformBuffer> Renderer::GetImageSizeUniformCurrent()
+	Shared<UniformBuffer> Renderer::GetImageSizeUniformBuffer()
 	{
 		return s_Storage->m_RenderPassCollection.GetImageSizeUniform();
 	}
 
-	Shared<RenderTarget> Renderer::GetRenderTargetCurrent()
+	Shared<RenderTarget> Renderer::GetRenderTarget()
 	{
 		return s_Storage->m_RenderPassCollection.GetRenderTarget();
 	}
 
-	Shared<Framebuffer> Renderer::GetFramebufferCurrent()
+	Shared<Framebuffer> Renderer::GetFramebuffer()
 	{
 		return s_Storage->m_RenderPassCollection.GetFramebuffer();
 	}
 
-	const PiplineSharedBaseVec& Renderer::GetRenderPiplineCurrent()
+	const PiplineSharedBaseVec& Renderer::GetRenderPipline()
 	{
 		return s_Storage->m_RenderPassCollection.GetRenderPipline();
 	}
 
-    PiplineSharedBaseVec& Renderer::GetRenderPiplineCurrentRef()
+    PiplineSharedBaseVec& Renderer::GetRenderPiplineRef()
     {
 	    return s_Storage->m_RenderPassCollection.GetRenderPipline();
     }
 
-    void Renderer::SetShaderDrawResourceCurrent(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
+    void Renderer::SetShaderDrawResource(const Span<const ShaderDrawResource> shaderDrawResourceSpan)
     {
 	    s_Storage->m_RenderPassCollection.SetShaderDrawResource(shaderDrawResourceSpan);
     }
 
-    Span<const ShaderDrawResource> Renderer::GetShaderDrawResourceCurrent()
+    Span<const ShaderDrawResource> Renderer::GetShaderDrawResource()
 	{
 	    return s_Storage->m_RenderPassCollection.GetShaderDrawResource();
 	}
 
-	const std::array<Plane, 6>& Renderer::GetCameraFrustumCurrent()
+	const std::array<Plane, 6>& Renderer::GetCameraFrustum()
 	{
 	    return s_Storage->m_RenderPassCollection.GetCameraFrustum();
 	}
 
-	const CameraPackege& Renderer::GetCameraPackegeCurrent()
+	const CameraPackege& Renderer::GetCameraPackege()
 	{
 		return s_Storage->m_RenderPassCollection.GetCameraPackege();
 	}
@@ -455,7 +466,7 @@ namespace Rynex {
 	}
 
 
-	void Renderer::RenderingPassCurrent()
+	void Renderer::RenderRenderPass()
 	{
 	    const uint32_t currentIndex = s_Storage->m_RenderPassCollection.GetIndex();
 		RenderPassCollectionScope renderPassCollectionViewScope = s_Storage->m_RenderPassCollection.GetRenderPassCollectionScope(currentIndex);
@@ -473,31 +484,32 @@ namespace Rynex {
 		RenderingPassFromRenderPass(renderPassCollectionViewScope, status);
 	}
 
-	void Renderer::ClearCurrentPipline()
+	void Renderer::ClearRenderPiplineBase()
 	{
 		s_Storage->m_RenderPassCollection.ClearPipline();
 	}
 
 #pragma endregion
 
-	void Renderer::RenderSubmitSceneMain()
+	void Renderer::RenderSubmitScene(PassIndexUnit index)
 	{
 		RY_PROFILE_FUNCTION();
 
-		int renderMode = Renderer::GetMode();
-		Renderer::RenderingPassMain();
-		Renderer::ClearMainPipline();
+		const int renderMode = Renderer::GetMode();
+	    const PassIndexUnit mainRenderPassIndex = GetMainRenderPassIndex();
+		Renderer::RenderRenderPass(mainRenderPassIndex);
+		Renderer::ClearRenderPiplineBase(mainRenderPassIndex);
 		Renderer::SetMode(renderMode);
 		RenderCommand::RestPipline();
-		Renderer3D::FrameFinshed();
+
 	}
 
-	void Renderer::OnWindowsResize(uint32_t width, uint32_t height)
+	void Renderer::OnWindowsResize(const uint32_t width, const uint32_t height)
 	{
 		RenderCommand::SetViewPort(0, 0, width, height);
 	}
 
-	void Renderer::SetBackgroundGamma(bool mode)
+	void Renderer::SetBackgroundGamma(const bool mode)
 	{
 		s_Settings->m_GammaBackgroundCorrection = mode;
 	}
@@ -507,7 +519,7 @@ namespace Rynex {
 		return s_Settings->m_GammaBackgroundCorrection;
 	}
 
-	void Renderer::SetGammaValue(float gamma)
+	void Renderer::SetGammaValue(const float gamma)
 	{
 		s_Settings->m_GammaCorrection = gamma;
 	}
@@ -517,7 +529,7 @@ namespace Rynex {
 		return s_Settings->m_GammaCorrection;
 	}
 
-	void Renderer::SetMode(int mode)
+	void Renderer::SetMode(const int mode)
 	{
 		RenderCommand::SetMode(mode);
 	}
@@ -554,7 +566,7 @@ namespace Rynex {
 
 	inline void Renderer::ClearRenderTargetFromRenderPass(Shared<RenderTarget>& target)
 	{
-		target->ClearPiplineList();
+
 	}
 
 	inline void Renderer::RenderingPassFromRenderPass(RenderPassCollectionScope& renderPassCollectionScope, StatusRenderPasses& statePass)
@@ -563,23 +575,11 @@ namespace Rynex {
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
 		Shared<RenderTarget> renderTarget = renderPassCollectionScope.GetRenderTarget();
 
-		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
-		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
+
 
 		renderTarget->BindFramebuffer();
 		renderTarget->ClearFramebufferImageList();
 		renderTarget->ClearFramebufferDepth();
-
-	    if (s_Settings->m_DrawFromRenderTarget)
-	    {
-	        if (s_Settings->m_RenderTarget_Sort_RenderPiplineBase_Before_Render)
-	            renderTarget->SortedPiplineList();
-	        const Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan = renderTarget->GetPiplineBaseSpan();
-	        RenderPiplineRenderBaseSpan(renderPassCollectionScope, piplineRenderBaseSpan);
-
-	        const Span<ShaderDrawResource> shadeDrawResourceSpan = renderTarget->GetShadeDrawResourceSpan();
-	        RenderShaderDrawResourceSpan(shadeDrawResourceSpan);
-	    }
 
 	    if (s_Settings->m_DrawFromRenderPass)
 	    {
@@ -597,24 +597,10 @@ namespace Rynex {
 		RY_SCOPE_TIMER(statePass.m_TimeElapsed);
 		Shared<RenderTarget> renderTarget = renderPassCollectionScope.GetRenderTarget();
 
-		statePass.m_DrawCallsCount = renderTarget->GetDrawListCount();
-		statePass.m_PiplineCallsCount = renderTarget->GetPiplineListBaseCount();
-
 
 		renderTarget->BindFramebuffer();
 		renderTarget->ClearFramebufferImageList();
 		renderTarget->ClearFramebufferDepth();
-
-	    if (s_Settings->m_DrawFromRenderTarget)
-	    {
-	        if (s_Settings->m_RenderTarget_Sort_RenderPiplineBase_Before_Render)
-	            renderTarget->SortedPiplineList();
-	        const Span<Shared<PiplineRenderBase>> piplineRenderBaseSpan = renderTarget->GetPiplineBaseSpan();
-	        RenderPiplineRenderBaseSpan(renderPassCollectionScope, piplineRenderBaseSpan, mode);
-
-	        const Span<ShaderDrawResource> shadeDrawResourceSpan = renderTarget->GetShadeDrawResourceSpan();
-	        RenderShaderDrawResourceSpan(shadeDrawResourceSpan, mode);
-	    }
 
 	    if (s_Settings->m_DrawFromRenderPass)
 	    {
@@ -626,7 +612,7 @@ namespace Rynex {
 	    }
 
 
-	    renderTarget->UnbindFB();
+	    renderTarget->UnbindFramebuffer();
 	}
 
 

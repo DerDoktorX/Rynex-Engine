@@ -28,7 +28,7 @@ namespace Rynex {
 		return storeSubmite;
 	}
 
-	BatchVAO& BatchManager::GetBatchVAO(const Batch3DKey& key)
+	BatchVAO& BatchManager::GetBatchVertexAttributeObject(const Batch3DKey& key)
 	{
 		return m_VertexAttributeObjectHashMap[key];
 	}

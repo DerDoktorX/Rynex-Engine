@@ -200,7 +200,7 @@ namespace Rynex {
 		};
 		void* dataPtr = quadVerticesLayout;
 
-	    FileSystem::Path pathShaderQuadT("Engine-Resources/Editor-Assets/shaders/TextureTransform2.glsl");
+	    const FileSystem::Path pathShaderQuadT("Engine-Resources/Editor-Assets/shaders/TextureTransform2.glsl");
 		s_Storarage2D->QuadesT.Create(
 			pathShaderQuadT,
 			1u,
@@ -226,7 +226,7 @@ namespace Rynex {
 			"u_Textures"
 			);
 #endif
-	    FileSystem::Path pathShaderText("Engine-Resources/Editor-Assets/shaders/TextShader.glsl");
+	    const FileSystem::Path pathShaderText("Engine-Resources/Editor-Assets/shaders/TextShader.glsl");
 		s_Storarage2D->Text.Create(
 			pathShaderText,
 			1u,
@@ -281,7 +281,7 @@ namespace Rynex {
 		};
 		void* dataPtr = quadVerticesLayout;
 
-	    FileSystem::Path pathQuadsSingle("Engine-Resources/Editor-Assets/shaders/TextureTransform2.glsl");
+	    const FileSystem::Path pathQuadsSingle("Engine-Resources/Editor-Assets/shaders/TextureTransform2.glsl");
 		s_Storarage2D->QuadesSingle.Create(
 			pathQuadsSingle,
 			1u,
@@ -421,17 +421,18 @@ namespace Rynex {
 
 
 #else
-		Shared<RenderTarget> target = Renderer::GetRenderTargetMain();
+	    const Renderer::PassIndexUnit renderPassMainIndex = Renderer::GetMainRenderPassIndex();
+		const Shared<RenderTarget> target = Renderer::GetRenderTarget(renderPassMainIndex);
 	    RY_CORE_ASSERT(nullptr != target, "RenderTarget is nullptr!");
 		RenderTarget& targetMain = *(target.get());
-		Shared<UniformBuffer> camerPackedUB = Renderer::GetPackegeCameraUniformMain();
-		Shared<UniformBuffer> displayUB = Renderer::GetPackegeCameraUniformMain();
+		const Shared<UniformBuffer> cameraPackedUB = Renderer::GetPackegeCameraUniformBuffer(renderPassMainIndex);
+		const Shared<UniformBuffer> displayUB = Renderer::GetPackegeCameraUniformBuffer(renderPassMainIndex);
 
 #endif		
 		
-		SubmitRenderDrawListQuad(targetMain, camerPackedUB, displayUB);
-		SubmitRenderDrawListText(targetMain, camerPackedUB, displayUB);
-		SubmitRenderDrawListIcon(targetMain, camerPackedUB, displayUB);
+		SubmitRenderDrawListQuad(targetMain, cameraPackedUB, displayUB);
+		SubmitRenderDrawListText(targetMain, cameraPackedUB, displayUB);
+		SubmitRenderDrawListIcon(targetMain, cameraPackedUB, displayUB);
 
 	}
 
@@ -562,16 +563,14 @@ namespace Rynex {
 
 	void Renderer2D::SubmitRenderDrawListQuad(RenderTarget& target, const Shared<UniformBuffer>& cameraBuffer, const Shared<UniformBuffer>& displayBuffer)
 	{
-
-
 		if(s_Storarage2D->QuadesT.GenartateShaderDrawList(cameraBuffer, displayBuffer))
 		{
-
-			ShaderDrawResource shaderDrawResourceCopy = ShaderDrawResource(
+			const ShaderDrawResource shaderDrawResourceCopy = ShaderDrawResource(
 			    s_Storarage2D->QuadesT.GetShaderDrawList()
 			);
-		    Span<const ShaderDrawResource> shaderDrawResourcesSpan(&shaderDrawResourceCopy, 1);
-		    Renderer::SetShaderDrawResourceMain(shaderDrawResourcesSpan);
+		    const Span<const ShaderDrawResource> shaderDrawResourcesSpan(&shaderDrawResourceCopy, 1);
+		    const Renderer::PassIndexUnit mainRenderPassIndex = Renderer::GetMainRenderPassIndex();
+		    Renderer::SetShaderDrawResource(mainRenderPassIndex, shaderDrawResourcesSpan);
 
 		}
 
@@ -583,10 +582,10 @@ namespace Rynex {
 
 	void Renderer2D::DrawQuads()
 	{
-
-		const Shared<UniformBuffer>& cameraB = Renderer::GetPackegeCameraUniformMain();
+	    const Renderer::PassIndexUnit renderPassMainIndex = Renderer::GetMainRenderPassIndex();
+	    const Shared<UniformBuffer> cameraB = Renderer::GetPackegeCameraUniformBuffer(renderPassMainIndex);
 		
-		uint32_t count = s_Storarage2D->QuadesT.FlushData();
+		const uint32_t count = s_Storarage2D->QuadesT.FlushData();
 
 		if (count > 0)
 		{
@@ -746,18 +745,18 @@ namespace Rynex {
 	{
 
 		
+	    Renderer::PassIndexUnit renderPassMainIndex = Renderer::GetMainRenderPassIndex();
 
-
-		const Shared<UniformBuffer>& camerB = Renderer::GetPackegeCameraUniformMain();
-		Shared<Framebuffer> framebuffer = Renderer::GetFramebufferMain();
+		const Shared<UniformBuffer> cameraB = Renderer::GetPackegeCameraUniformBuffer(renderPassMainIndex);
+		const Shared<Framebuffer> framebuffer = Renderer::GetFramebuffer(renderPassMainIndex);
 
 		framebuffer->Bind();
-		camerB->Bind(0);
+		cameraB->Bind(0);
 
-		uint32_t count = s_Storarage2D->Text.Bind("u_Textures");
+		const uint32_t count = s_Storarage2D->Text.Bind("u_Textures");
 		if (count > 0)
 		{
-			Shared<VertexArray> vertexArray = s_Storarage2D->Text.GetVertexArray();
+			const Shared<VertexArray> vertexArray = s_Storarage2D->Text.GetVertexArray();
 			RenderCommand::DrawIndexedMesh(vertexArray, count);
 			s_Storarage2D->Text.Clear();
 			s_Storarage2D->Text.RestTextur();
@@ -830,17 +829,17 @@ namespace Rynex {
 	{
 
 
-
-		const Shared<UniformBuffer> cameraB = Renderer::GetPackegeCameraUniformMain();
-		Shared<UniformBuffer> displayB = Renderer::GetViewUniformMain();
+	    const Renderer::PassIndexUnit renderPassMainIndex = Renderer::GetMainRenderPassIndex();
+		Shared<UniformBuffer> cameraB = Renderer::GetPackegeCameraUniformBuffer(renderPassMainIndex);
+		Shared<UniformBuffer> displayB = Renderer::GetViewUniformBuffer(renderPassMainIndex);
 
 		cameraB->Bind(0);
 		displayB->Bind(1);
 
-		uint32_t count = s_Storarage2D->Icon.Bind("u_Textures");
+		const uint32_t count = s_Storarage2D->Icon.Bind("u_Textures");
 		if (count > 0)
 		{
-			Shared<VertexArray> vertexArray = s_Storarage2D->Icon.GetVertexArray();
+			const Shared<VertexArray> vertexArray = s_Storarage2D->Icon.GetVertexArray();
 			RenderCommand::DrawIndexedMesh(vertexArray, count);
 			// s_Storarage2D->Icon.UnBind();
 			s_Storarage2D->Icon.Clear();

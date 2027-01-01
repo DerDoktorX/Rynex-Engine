@@ -1,6 +1,6 @@
 #pragma once
 #include <Rynex/Renderer/API/ProtypeAPI.h>
-#include <Rynex/Renderer/Rendering/StoreSubmite.h>
+#include <Rynex/Renderer/Rendering/StoreSubmit.h>
 namespace Rynex {
 
 	namespace BatchedRender {
@@ -45,7 +45,7 @@ namespace Rynex {
 		bool UpdateBuffer(Shared<N>& buffer);
 
 	private:
-		Memory::StoreSubmite<T> m_DataStore;
+		Memory::StoreSubmit<T> m_DataStore;
 		
 		bool m_Changed;
 	};
@@ -79,7 +79,7 @@ namespace Rynex {
 	template<typename T>
 	inline bool BatchedRenderData<T>::SetObject(int entity, uint32_t& storeIndex, const T& data)
 	{
-		if(!m_DataStore.IsCurentPosEndVaild())
+		if(!m_DataStore.IsCurrentPosEndValid())
 			return false;
 
 		T& storeData = m_DataStore.template GetDataRef<uint32_t>(storeIndex);
@@ -88,19 +88,19 @@ namespace Rynex {
 			storeData = data;
 			m_Changed = true;
 		}
-		m_DataStore.Incroment();
+		m_DataStore.Increment();
 		return true;
 	}
 	template<typename T>
 	inline bool BatchedRenderData<T>::ForceObject(int entity, uint32_t& storeIndex, const T& data)
 	{
-		if (!m_DataStore.IsCurentPosEndVaild())
+		if (!m_DataStore.IsCurrentPosEndValid())
 			return false;
 
 		T& storeData = m_DataStore.template GetDataRef<uint32_t>(storeIndex);
 		storeData = data;
 		m_Changed = true;
-		m_DataStore.Incroment();
+		m_DataStore.Increment();
 
 		return true;
 	}
@@ -140,7 +140,7 @@ namespace Rynex {
 	template<typename T>
 	inline void BatchedRenderData<T>::Clear()
 	{
-		RY_CORE_WARN("StoreSubmite can't not be Cleared! but we will reset the range");
+		RY_CORE_WARN("StoreSubmit can't not be Cleared! but we will reset the range");
 		Reset();
 	}
 

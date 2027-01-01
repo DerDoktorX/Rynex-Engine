@@ -82,8 +82,6 @@ namespace Rynex {
         ResetPipline();
         Shared<RenderTarget>& renderTarget = m_RenderPassPtr->m_RenderTarget;
         RY_CORE_ASSERT(nullptr != renderTarget, "RenderTarget is expected to be set!");
-        renderTarget->ClearPiplineList();
-        renderTarget->ClearShaderDrawList();
     }
 
     void RenderPassCollectionScope::SetCameraData(const glm::mat4& model, const Camera& camera)

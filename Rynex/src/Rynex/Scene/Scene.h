@@ -146,9 +146,9 @@ namespace Rynex {
 		static void SubmitRenderTargetMain(Camera& camera, const glm::mat4& model, RenderTargetComponent& targetC);
 
 		void RenderNowMain();
-		static void RenderNowCurent();
+		static void RenderNowCurrent();
 		void ResetRenderTaregtMain();
-		static void ResetRenderTaregtCurent();
+		static void ResetRenderTaregtCurrent();
 
 
 		static void Submit3DStaticeEntitysRenderProxy(EnttRender3DStaticModelView& view3dStaticMesh);

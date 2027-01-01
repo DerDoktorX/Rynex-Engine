@@ -2,7 +2,7 @@
 #include <Rynex/Core/Application.h>
 #include <Rynex/Memory/ThreadQueue.h>
 #include <Rynex/Renderer/API/ProtypeAPI.h>
-#include <Rynex/Renderer/RenderProxy/ProxyDrawCallGenarter.h>
+#include <Rynex/Renderer/RenderProxy/ProxyDrawCallGenerate.h>
 #include <Rynex/Renderer/RenderProxy/RenderProxyConectionEntity.h>
 #include <Rynex/Renderer/PiplineObjects/Batching/BatchManager.h>
 
@@ -189,7 +189,7 @@ namespace Rynex {
 			m_HasChagedCurent.at(StateRendering) = false;
 		}
 
-		bool CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenarter& drawCallGenrater);
+		bool CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenerate& drawCallGenrater);
 	private:
 		void Remove(int entity, uint32_t subMesh);
 

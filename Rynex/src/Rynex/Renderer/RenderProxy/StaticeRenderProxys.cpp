@@ -14,8 +14,8 @@ namespace Rynex {
 
 
     StaticeRenderProxys::StaticeRenderProxys()
-        : m_ProxyDrawCallGenarterMain()
-        , m_ProxyDrawCallGenarterCurent()
+        : m_ProxyDrawCallGenerateMain()
+        , m_ProxyDrawCallGenerateCurrent()
         , m_RenderProxysListData()
         , m_BatchManager()
         , m_DrawCallsVec()
@@ -33,8 +33,8 @@ namespace Rynex {
         m_BatchManager.Clear();
         m_DrawCallsVec.clear();
 
-        m_ProxyDrawCallGenarterMain.Clear();
-        m_ProxyDrawCallGenarterCurent.Clear();
+        m_ProxyDrawCallGenerateMain.Clear();
+        m_ProxyDrawCallGenerateCurrent.Clear();
 
         m_RenderProxysListData.Clear();
     }
@@ -42,8 +42,8 @@ namespace Rynex {
     void StaticeRenderProxys::BatchesClear()
     {
         m_BatchManager.Clear();
-        m_ProxyDrawCallGenarterMain.ClearBatchManger();
-        m_ProxyDrawCallGenarterCurent.ClearBatchManger();
+        m_ProxyDrawCallGenerateMain.ClearBatchManger();
+        m_ProxyDrawCallGenerateCurrent.ClearBatchManger();
     }
 
     void StaticeRenderProxys::Add(int entity, uint32_t subMesh, const Shared<MeshSingle>& mesh, const Shared<Material>& materiel, const glm::mat4& model)
@@ -70,7 +70,7 @@ namespace Rynex {
         return m_RenderProxysListData.HasEntity(entity);
     }
 
-    void StaticeRenderProxys::RenderProxysMainSubmiteDrawList()
+    void StaticeRenderProxys::RenderProxysMainSubmitDrawList()
     {
         SubmitDrawList();
     }
@@ -80,7 +80,7 @@ namespace Rynex {
     }
 
 
-    void StaticeRenderProxys::RenderProxysMainGenarte()
+    void StaticeRenderProxys::RenderProxysMainGenerate()
     {
 
         if(s_TestDrawCall)
@@ -88,7 +88,7 @@ namespace Rynex {
   
             if (m_RenderProxysListData.HasChangedMain())
             {
-                m_ProxyDrawCallGenarterMain.ClearDrawList();
+                m_ProxyDrawCallGenerateMain.ClearDrawList();
 
                 if (CreateDrawListMain())
                     m_RenderProxysListData.ResetChangedMain();
@@ -97,35 +97,35 @@ namespace Rynex {
         }
         else
         {
-            m_ProxyDrawCallGenarterMain.ClearDrawList();
+            m_ProxyDrawCallGenerateMain.ClearDrawList();
             CreateDrawListMain();
         }
 
     }
 
-    void StaticeRenderProxys::RenderProxysCurentGenarte()
+    void StaticeRenderProxys::RenderProxysCurrentGenerate()
     {
         if (s_TestDrawCall)
         {
             if (m_RenderProxysListData.HasChangedCurent())
             { 
-                m_ProxyDrawCallGenarterCurent.ClearDrawList();
+                m_ProxyDrawCallGenerateCurrent.ClearDrawList();
 
-                if (CreateDrawListCurent())
+                if (CreateDrawListCurrent())
                     m_RenderProxysListData.ResetChangedCurent();
 
             }
         }
         else
         {
-            m_ProxyDrawCallGenarterCurent.ClearDrawList();
-            CreateDrawListCurent();
+            m_ProxyDrawCallGenerateCurrent.ClearDrawList();
+            CreateDrawListCurrent();
         }
     }
 
-    void StaticeRenderProxys::RenderProxysCurentSubmiteDrawList()
+    void StaticeRenderProxys::RenderProxysCurrentSubmitDrawList()
     {
-        m_ProxyDrawCallGenarterCurent.SubmiteShaderDrawListCurent();
+        m_ProxyDrawCallGenerateCurrent.SubmitShaderDrawListCurrent();
     }
 
 
@@ -135,7 +135,7 @@ namespace Rynex {
 
 
 
-        m_ProxyDrawCallGenarterMain.SetRenderTargetLayout(BufferLayout({
+        m_ProxyDrawCallGenerateMain.SetRenderTargetLayout(BufferLayout({
            { SDT::Float4, "Color" },
            { SDT::Int, "Entity" }
         }));
@@ -149,24 +149,24 @@ namespace Rynex {
             RenderProxy& proxy = renderProxyVec.AtSortedProxy(proxyIndex);
 
 
-            m_ProxyDrawCallGenarterMain.NextDrawCall(proxy);
+            m_ProxyDrawCallGenerateMain.NextDrawCall(proxy);
 
             // Renderer::GetDrawContext().PushScope("Entity", proxyIndex);
 #if 1
-            m_ProxyDrawCallGenarterMain.AddProxyData();
+            m_ProxyDrawCallGenerateMain.AddProxyData();
             // Renderer::GetDrawContext().PopScope();
 
             proxyIndex++;
 #endif
-            while(CheckProxyFromIndex(proxyIndex, proxyCount, m_ProxyDrawCallGenarterMain))
+            while(CheckProxyFromIndex(proxyIndex, proxyCount, m_ProxyDrawCallGenerateMain))
             {
                 // Renderer::GetDrawContext().PushScope("Entity", proxyIndex);
-                m_ProxyDrawCallGenarterMain.AddProxyData();
+                m_ProxyDrawCallGenerateMain.AddProxyData();
                 // Renderer::GetDrawContext().PopScope();
 
                 proxyIndex++;
             }
-            m_ProxyDrawCallGenarterMain.SetubShaderDrawList();
+            m_ProxyDrawCallGenerateMain.SetupShaderDrawList();
             // Renderer::GetDrawContext().PopScope();
             drawIndex++;
 
@@ -183,37 +183,37 @@ namespace Rynex {
 
             ProxyGroupView groupView = renderProxyVec.GetGroupView(renderProxyKey);
 #if 1
-            m_ProxyDrawCallGenarterMain.NextDrawCall(proxy);
+            m_ProxyDrawCallGenerateMain.NextDrawCall(proxy);
 
             // Renderer::GetDrawContext().PushScope("Entity", proxyIndex);
-            m_ProxyDrawCallGenarterMain.AddProxyData();
+            m_ProxyDrawCallGenerateMain.AddProxyData();
             // Renderer::GetDrawContext().PopScope();
 
             proxyIndex++;
 
-            while (CheckProxyFromIndex(proxyIndex, proxyCount, m_ProxyDrawCallGenarterMain))
+            while (CheckProxyFromIndex(proxyIndex, proxyCount, m_ProxyDrawCallGenerateMain))
             {
                 // Renderer::GetDrawContext().PushScope("Entity", proxyIndex);
-                m_ProxyDrawCallGenarterMain.AddProxyData();
+                m_ProxyDrawCallGenerateMain.AddProxyData();
                 // Renderer::GetDrawContext().PopScope();
 
                 proxyIndex++;
             }
-            m_ProxyDrawCallGenarterMain.SetubShaderDrawList();
+            m_ProxyDrawCallGenerateMain.SetupShaderDrawList();
             // Renderer::GetDrawContext().PopScope();
             drawIndex++;
 #else
-            m_ProxyDrawCallGenarterMain.NextDrawCall(groupView.At(0));
+            m_ProxyDrawCallGenerateMain.NextDrawCall(groupView.At(0));
 
-            m_ProxyDrawCallGenarterMain.AddProxyData();
+            m_ProxyDrawCallGenerateMain.AddProxyData();
             uint32_t curentFirstIndex = proxyIndex;
             proxyIndex++;
-            while (CheckProxyFromIndex(proxyIndex, proxyCount, m_ProxyDrawCallGenarterMain))
+            while (CheckProxyFromIndex(proxyIndex, proxyCount, m_ProxyDrawCallGenerateMain))
             {
                 RY_CORE_ASSERT(renderProxyKey == renderProxyVec.AtSortedProxy(proxyIndex).GetKey());
 
                 // Renderer::GetDrawContext().PushScope("Entity", proxyIndex);
-                m_ProxyDrawCallGenarterMain.AddProxyData();
+                m_ProxyDrawCallGenerateMain.AddProxyData();
                 // Renderer::GetDrawContext().PopScope();
 
                 proxyIndex++;
@@ -227,22 +227,22 @@ namespace Rynex {
 
 
             drawIndex++;
-            m_ProxyDrawCallGenarterMain.SetubShaderDrawList();
+            m_ProxyDrawCallGenerateMain.SetupShaderDrawList();
 #endif
         }
 #else
         
-        return CreateDrawList(&m_ProxyDrawCallGenarterMain);
+        return CreateDrawList(&m_ProxyDrawCallGenerateMain);
     }// cache
 
 
-    bool StaticeRenderProxys::CreateDrawListCurent()
+    bool StaticeRenderProxys::CreateDrawListCurrent()
     {
-        m_ProxyDrawCallGenarterCurent.SetRenderTargetLayout(BufferLayout({}));
-        return CreateDrawList(&m_ProxyDrawCallGenarterCurent);
+        m_ProxyDrawCallGenerateCurrent.SetRenderTargetLayout(BufferLayout({}));
+        return CreateDrawList(&m_ProxyDrawCallGenerateCurrent);
     }
 
-    bool StaticeRenderProxys::CreateDrawList(ProxyDrawCallGenarter* proxyDrawCallGenarter)
+    bool StaticeRenderProxys::CreateDrawList(ProxyDrawCallGenerate* proxyDrawCallGenerate)
     {
         using namespace Batch;
         auto& renderProxyVec = m_RenderProxysListData.GetRenderProxyVec();
@@ -255,26 +255,26 @@ namespace Rynex {
             RY_CORE_TRACE("Test proxy render print msg funktion.");
         }
         renderProxyVec.ForeachGroupView(
-            [this, proxyCount, &proxyIndex, proxyDrawCallGenarter](RenderProxyKey renderProxyKey, ProxyGroupView groupView)-> void
+            [this, proxyCount, &proxyIndex, proxyDrawCallGenerate](RenderProxyKey renderProxyKey, ProxyGroupView groupView)-> void
             {
 #if 1
-                proxyDrawCallGenarter->SetProxyData(groupView.At(0));
-                proxyDrawCallGenarter->NextDrawCall(groupView.At(0));
-                proxyDrawCallGenarter->AddProxyData();
+                proxyDrawCallGenerate->SetProxyData(groupView.At(0));
+                proxyDrawCallGenerate->NextDrawCall(groupView.At(0));
+                proxyDrawCallGenerate->AddProxyData();
                 proxyIndex++;
                 const uint32_t groupCount = groupView.Size();
                 for (uint32_t i = 1u; i < groupCount; i++)
                 {
                     RenderProxy& renderProxy = groupView.At(i);
-                    proxyDrawCallGenarter->SetProxyData(renderProxy);
-                    proxyDrawCallGenarter->AddProxyData();
+                    proxyDrawCallGenerate->SetProxyData(renderProxy);
+                    proxyDrawCallGenerate->AddProxyData();
                     proxyIndex++;
                 }
 
 
-                proxyDrawCallGenarter->SetubShaderDrawList();
+                proxyDrawCallGenerate->SetupShaderDrawList();
 #else
-                m_ProxyDrawCallGenarterMain.SubmiteDraw(groupView);
+                m_ProxyDrawCallGenerateMain.SubmitDraw(groupView);
 #endif
             }
         );
@@ -312,7 +312,7 @@ namespace Rynex {
         Shared<Texture> texture = materiel->GetAlbedoTextures();
         Batch3DKey batchHandle = Batch3DKey(materiel, meshSingle, drawResources.layoutOutPut, lodLevel);
 
-        BatchVAO& storeSubmiteVAO = m_BatchManager.GetBatchVAO(batchHandle);
+        BatchVAO& storeSubmiteVAO = m_BatchManager.GetBatchVertexAttributeObject(batchHandle);
         storeSubmiteVAO.Check();
         storeSubmiteVAO.Reset();
 
@@ -337,7 +337,7 @@ namespace Rynex {
         proxyIndex++;
 
 
-        if (!s_RenderProxyInstaecing)
+        if (!s_RenderProxyInstancing)
         {
             SetupVertexBufferRenderObject(*batchRendererObjectVAO, firstProxy.mesh, lodLevel);
 
@@ -350,10 +350,10 @@ namespace Rynex {
             };
 
 
-            GenarteDrawCall(drawResources, drawCallResource);
+            GenerateDrawCall(drawResources, drawCallResource);
 
             
-            storeSubmiteVAO.Incroment();
+            storeSubmiteVAO.Increment();
             storeSubmiteVAO.Check(); 
             batchRendererObjectVAO = storeSubmiteVAO.GetDataEndPtr();
             batchRendererObjectVAO->Reset();
@@ -365,7 +365,7 @@ namespace Rynex {
 
         while (proxyIndex < proxyCount)
         {
-            if (!s_RenderProxyInstaecing)
+            if (!s_RenderProxyInstancing)
             {
                 batchRendererObjectVAO->Reset();
                 batchRendererObjectVAO->materielUB = materielUniform;
@@ -387,7 +387,7 @@ namespace Rynex {
             batchRendererObjectVAO->AddRenderObject(renderObject);
 
             proxyIndex++;
-            if (!s_RenderProxyInstaecing)
+            if (!s_RenderProxyInstancing)
             {
                 SetupVertexBufferRenderObject(*batchRendererObjectVAO, firstProxy.mesh, lodLevel);
 
@@ -400,9 +400,9 @@ namespace Rynex {
                     renderMode
                 };
 
-                GenarteDrawCall(drawResources, drawCallResource);
+                GenerateDrawCall(drawResources, drawCallResource);
 
-                storeSubmiteVAO.Incroment();
+                storeSubmiteVAO.Increment();
                 storeSubmiteVAO.Check();
                 batchRendererObjectVAO = storeSubmiteVAO.GetDataEndPtr();
 
@@ -411,7 +411,7 @@ namespace Rynex {
             }
 
         }
-        if (s_RenderProxyInstaecing)
+        if (s_RenderProxyInstancing)
         {
 
             DrawCallResource drawCallResource{
@@ -423,7 +423,7 @@ namespace Rynex {
             };
 
             SetupVertexBufferRenderObject((*batchRendererObjectVAO), firstProxy.mesh, lodLevel);
-            GenarteDrawCall(drawResources, drawCallResource);
+            GenerateDrawCall(drawResources, drawCallResource);
         }
 
         storeSubmiteVAO.Reset();
@@ -438,7 +438,7 @@ namespace Rynex {
 
   
 
-    void StaticeRenderProxys::GenarteDrawCall(const DrawRenderResource& drawResources, const DrawCallResource& drawCallResource)
+    void StaticeRenderProxys::GenerateDrawCall(const DrawRenderResource& drawResources, const DrawCallResource& drawCallResource)
     {
 
         const BatchedRenderObjectVAO& batchVAO = drawCallResource.batchVAO;
@@ -482,7 +482,7 @@ namespace Rynex {
 
     void StaticeRenderProxys::SubmitDrawList()
     {
-        m_ProxyDrawCallGenarterMain.SubmiteShaderDrawListMain();
+        m_ProxyDrawCallGenerateMain.SubmitShaderDrawListMain();
 
     }
 
@@ -584,9 +584,9 @@ namespace Rynex {
     }
 
 
-   bool StaticeRenderProxys::CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenarter& drawCallGenrater)
+   bool StaticeRenderProxys::CheckProxyFromIndex(uint32_t proxyIndex, uint32_t proxyCount, ProxyDrawCallGenerate& drawCallGenerate)
    {
-        return m_RenderProxysListData.CheckProxyFromIndex(proxyIndex, proxyCount, drawCallGenrater);
+        return m_RenderProxysListData.CheckProxyFromIndex(proxyIndex, proxyCount, drawCallGenerate);
    }
 
 

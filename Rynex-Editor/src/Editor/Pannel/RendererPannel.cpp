@@ -16,7 +16,7 @@
 
 
 // #define IMGUI_BOOL_CHECK_BOX(value) { #value, &value }
-#define IMGUI_BOOL_CHECK_BOX(value) ImGuiFlagsUser::CheckBoxBool{ RY_STRINGIFY_MACRO(value), &value }
+#define IMGUI_BOOL_CHECK_BOX(valuePtr) ImGuiFlagsUser::CheckBoxBool{ RY_STRINGIFY_MACRO(valuePtr), valuePtr }
 
 
 namespace Rynex {
@@ -667,27 +667,22 @@ namespace Rynex {
 
 	void RendererPannel::ImGuiRenderSettings()
 	{
-		RenderSettings& setings = Renderer::GetRenderSettings();
-		bool& testDrawCall = StaticeRenderProxys::GetTestDrawCall();
-		bool& renderProxyInstancing = StaticeRenderProxys::GetRenderProxyInstaecing();
-		bool& useDynamicDatatStruct = StaticeRenderProxys::GetUseDyamincDatatStruct();
-        bool useDynamicDatatStructCopy = useDynamicDatatStruct;
-#ifdef RY_ALBEDO_TEXTURE_ARRAY
-		bool& testTextureArray = StaticeRenderProxys::GetTestTexturArray();
-#endif
+		RenderSettings& settings = Renderer::GetRenderSettings();
+		bool* testDrawCall = StaticeRenderProxys::GetTestDrawCall();
+		bool* renderProxyInstancing = StaticeRenderProxys::GetRenderProxyInstancing();
+		bool* useDynamicDatatStruct = StaticeRenderProxys::GetUseDynamicDatatStruct();
+
+
 
 		ImGuiFlagsUser::CheckBoxBoolListUI({ 
-			IMGUI_BOOL_CHECK_BOX(setings.useSceneRenderModeInMainPass)
-		    , IMGUI_BOOL_CHECK_BOX(setings.m_DrawRenderProxy)
-		    , IMGUI_BOOL_CHECK_BOX(setings.m_SubmitSceneEntityTo3DRender)
+			IMGUI_BOOL_CHECK_BOX(&(settings.useSceneRenderModeInMainPass))
+		    , IMGUI_BOOL_CHECK_BOX(&(settings.m_DrawRenderProxy))
+		    , IMGUI_BOOL_CHECK_BOX(&(settings.m_SubmitSceneEntityTo3DRender))
 
-			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawFromRenderPass)
+			, IMGUI_BOOL_CHECK_BOX(&(settings.m_DrawFromRenderPass))
 
-			, IMGUI_BOOL_CHECK_BOX(setings.m_DrawFromRenderTarget)
-		    , IMGUI_BOOL_CHECK_BOX(setings.m_RenderTarget_Sort_RenderPiplineBase_Before_Render)
-
-			, IMGUI_BOOL_CHECK_BOX(setings.m_RenderFromRenderPiplineBase)
-			, IMGUI_BOOL_CHECK_BOX(setings.m_RenderFromShaderDrawResource)
+			, IMGUI_BOOL_CHECK_BOX(&(settings.m_RenderFromRenderPiplineBase))
+			, IMGUI_BOOL_CHECK_BOX(&(settings.m_RenderFromShaderDrawResource))
 
 			, IMGUI_BOOL_CHECK_BOX(testDrawCall)
 			, IMGUI_BOOL_CHECK_BOX(renderProxyInstancing)

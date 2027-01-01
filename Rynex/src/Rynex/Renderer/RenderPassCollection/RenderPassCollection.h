@@ -1,6 +1,6 @@
 #pragma once
 // RenderPassCollection created in Project Rynex-Rendering on 25/12/2026.
-#include <Rynex/Renderer/Rendering/StoreSubmite.h>
+#include <Rynex/Renderer/Rendering/StoreSubmit.h>
 #include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionView.h>
 
 namespace Rynex {
@@ -73,7 +73,7 @@ namespace Rynex {
         void Prepare();
 
     // private member variable ------------------------------------------------------------------------------------------------
-        Memory::StoreSubmite<RenderPass> m_RenderPassStorage;
+        Memory::StoreSubmit<RenderPass> m_RenderPassStorage;
 
         // Read current RenderPass, no double implementation problem with getters methods.
         RenderPassCollectionScope m_RenderPassCollectionScope;

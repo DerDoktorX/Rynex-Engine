@@ -1,7 +1,7 @@
 #pragma once
 #include <Rynex/Memory/DynamicDataStruct.h>
 
-#include <Rynex/Renderer/Rendering/StoreSubmite.h>
+#include <Rynex/Renderer/Rendering/StoreSubmit.h>
 #include <Rynex/Renderer/Rendering/Batch3DKey.h>
 #include <Rynex/Renderer/PiplineObjects/Batching/BatchDataStructs.h>
 
@@ -9,7 +9,7 @@
 #define RY_BATCHING_UPDATE_BUFFER_RANGE_BASED
 namespace Rynex {
 
-	enum class RenderProxyDynamicElenenttData
+	enum class RenderProxyDynamicElementData
 	{
 		None = 0,
 		EntityID,
@@ -52,7 +52,7 @@ namespace Rynex {
 		std::vector<Batch::Render3DMeshObjectTransform> renderObjectTransformVec;
 
 		Memory::DynamicDataStruct renderObjectDynamicElementStruct;
-		std::vector<RenderProxyDynamicElenenttData> renderProxyDynamicDataTypeVec;
+		std::vector<RenderProxyDynamicElementData> renderProxyDynamicDataTypeVec;
 		uint32_t currentIndex;
 		bool needUpdate;
 
@@ -145,8 +145,8 @@ namespace Rynex {
 	};
 
 
-	using BatchVAO = Memory::StoreSubmite<BatchedRenderObjectVAO>;
-	using BatchTexture = Memory::StoreSubmite<BatchedTexture>;
+	using BatchVAO = Memory::StoreSubmit<BatchedRenderObjectVAO>;
+	using BatchTexture = Memory::StoreSubmit<BatchedTexture>;
 
 
 	class BatchManager
@@ -162,7 +162,7 @@ namespace Rynex {
 		~BatchManager();
 
 		BatchVAO* GetBatchPtrVAO(const Batch3DKey& key);
-		BatchVAO& GetBatchVAO(const Batch3DKey& key);
+		BatchVAO& GetBatchVertexAttributeObject(const Batch3DKey& key);
 
 		BatchTexture* GetBatchPtrTexture(const Batch3DKey& key);
 		BatchTexture& GetBatchTexture(const Batch3DKey& key);
