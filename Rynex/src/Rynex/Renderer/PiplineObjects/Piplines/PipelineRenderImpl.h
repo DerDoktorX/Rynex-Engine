@@ -4,7 +4,7 @@
 #include <Rynex/Renderer/RenderCommand.h>
 
 #include <Rynex/Renderer/PiplineObjects/Piplines/InstanceMeshPiplineRenderBase.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionScope.h>
 
 namespace Rynex {
 

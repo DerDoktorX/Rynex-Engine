@@ -1,6 +1,6 @@
 #pragma once
 // RenderPassCollectionView created in Project Rynex-Rendering on 27/12/2026.
-#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionScope.h>
 
 
 namespace Rynex {

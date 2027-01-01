@@ -2,7 +2,7 @@
 #include "InstanceMeshPiplineRenderBase.h"
 #include <Rynex/Renderer/API/Buffer.h>
 #include <Rynex/Renderer/API/Shader.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionScope.h>
 
 namespace Rynex {
 

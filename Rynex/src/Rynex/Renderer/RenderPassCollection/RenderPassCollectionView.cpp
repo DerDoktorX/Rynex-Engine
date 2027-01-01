@@ -1,7 +1,7 @@
 // RenderPassCollectionView created in Project Rynex-Rendering on 27/12/2026.
 #include <rypch.h>
 #include "RenderPassCollectionView.h"
-#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionScope.h>
 
 namespace Rynex {
 

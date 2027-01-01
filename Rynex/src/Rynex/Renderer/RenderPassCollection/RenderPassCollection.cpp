@@ -3,8 +3,8 @@
 #include "RenderPassCollection.h"
 
 #include <Rynex/Renderer/RenderMath.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionView.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionView.h>
 
 namespace Rynex {
     RenderPassCollection::RenderPassCollection()

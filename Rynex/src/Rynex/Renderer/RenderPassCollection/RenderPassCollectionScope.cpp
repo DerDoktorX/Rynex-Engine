@@ -3,7 +3,7 @@
 #include "RenderPassCollectionScope.h"
 
 #include <Rynex/Renderer/RenderMath.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollection.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollection.h>
 #include <Rynex/Renderer/Rendering/PiplineVec.h>
 
 namespace Rynex {

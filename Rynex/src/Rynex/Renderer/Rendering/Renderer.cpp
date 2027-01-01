@@ -11,8 +11,8 @@
 #include <Rynex/Renderer/Rendering/Render3D/Renderer3D.h>
 #include <Rynex/Asset/Base/AssetManager.h>
 #include <Rynex/Renderer/PiplineObjects/Piplines/PiplineBase.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionView.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionView.h>
 
 #define RY_MULTY_IMAGE_RENDERING 1
 

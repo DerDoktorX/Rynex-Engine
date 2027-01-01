@@ -3,7 +3,7 @@
 
 #include <Rynex/Renderer/Rendering/Renderer.h>
 #include <Rynex/Renderer/RenderCommand.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionScope.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionScope.h>
 
 namespace Rynex {
 

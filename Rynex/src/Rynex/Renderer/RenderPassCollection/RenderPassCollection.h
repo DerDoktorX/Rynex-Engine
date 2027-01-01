@@ -1,7 +1,7 @@
 #pragma once
 // RenderPassCollection created in Project Rynex-Rendering on 25/12/2026.
 #include <Rynex/Renderer/Rendering/StoreSubmite.h>
-#include <Rynex/Renderer/Rendering/RenderPassCollectionView.h>
+#include <Rynex/Renderer/RenderPassCollection/RenderPassCollectionView.h>
 
 namespace Rynex {
 
